@@ -15,11 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Ejecutar seeders en orden (respetar foreign keys)
+        $this->call([
+            UsuarioSeeder::class,
+            CicloSeeder::class,
+            CentroSeeder::class,
+            EmpresaSeeder::class,
+            AlumnoSeeder::class,
+            VacanteSeeder::class,
+            CandidaturaSeeder::class,
         ]);
     }
 }
