@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
+import { saveSession } from '../services/auth'
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -23,10 +24,10 @@ function LoginPage() {
 
     try {
       const response = await api.post('/login', form)
-      localStorage.setItem('dualconnect_user', JSON.stringify(response.data.user))
-      navigate('/dashboard')
+      saveSession(response.data.access_token, response.data.user)
+      navigate('/dashboard', { replace: true })
     } catch (requestError) {
-      setError(requestError?.response?.data?.message || 'No se pudo iniciar sesion.')
+      setError(requestError?.response?.data?.message || 'No se pudo iniciar sesion con JWT.')
     } finally {
       setLoading(false)
     }

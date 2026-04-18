@@ -1,19 +1,43 @@
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import api from '../services/api'
+import { clearSession, getUser } from '../services/auth'
 
 function DashboardPage() {
   const navigate = useNavigate()
-  const user = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem('dualconnect_user') || 'null')
-    } catch {
-      return null
-    }
-  }, [])
+  const [user, setUser] = useState(getUser())
 
-  const handleLogout = () => {
-    localStorage.removeItem('dualconnect_user')
-    navigate('/login')
+  useEffect(() => {
+    let active = true
+
+    const loadCurrentUser = async () => {
+      try {
+        const response = await api.get('/me')
+        if (active) {
+          setUser(response.data.user)
+        }
+      } catch {
+        clearSession()
+        navigate('/login', { replace: true })
+      }
+    }
+
+    loadCurrentUser()
+
+    return () => {
+      active = false
+    }
+  }, [navigate])
+
+  const handleLogout = async () => {
+    try {
+      await api.post('/logout')
+    } catch {
+      // Si el token ya expiró, igualmente se limpia sesión local.
+    } finally {
+      clearSession()
+      navigate('/login', { replace: true })
+    }
   }
 
   return (
