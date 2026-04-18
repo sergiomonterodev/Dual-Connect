@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import ProtectedRoute from './routes/ProtectedRoute'
+import PublicOnlyRoute from './routes/PublicOnlyRoute'
 import { isAuthenticated, subscribeAuthChange } from './services/auth'
 import './App.css'
 
@@ -24,12 +26,16 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={hasToken ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
-      <Route
-        path="/dashboard"
-        element={hasToken ? <DashboardPage /> : <Navigate to="/login" replace />}
-      />
+      <Route path="/" element={<Navigate to={hasToken ? '/dashboard' : '/login'} replace />} />
+
+      <Route element={<PublicOnlyRoute isAllowed={!hasToken} />}>
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute isAllowed={hasToken} />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+      </Route>
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

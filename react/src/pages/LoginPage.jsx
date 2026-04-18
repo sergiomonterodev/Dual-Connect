@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { saveSession } from '../services/auth'
+import dualConnectLogo from '../assets/logo-texto.jfif'
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -34,42 +35,54 @@ function LoginPage() {
   }
 
   return (
-    <main className="auth-shell">
-      <section className="auth-card">
-        <p className="eyebrow">DualConnect</p>
-        <h1>Acceso a la plataforma</h1>
+    <div className="login-page">
+      <header className="login-topbar">
+        <div className="brand-wrap">
+          <img className="brand-logo" src={dualConnectLogo} alt="DualConnect" />
+        </div>
+        <p className="brand-tagline">Conectando Centros, Empresas y Alumnos</p>
+      </header>
 
-        <form onSubmit={handleSubmit} className="auth-form">
-          <label htmlFor="email">Correo</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-            autoComplete="email"
-          />
+      <main className="login-main">
+        <section className="login-panel" aria-label="Formulario de inicio de sesion">
+          <form onSubmit={handleSubmit} className="login-form">
+            <label htmlFor="email" className="sr-only">Correo electronico</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Correo electronico"
+              value={form.email}
+              onChange={handleChange}
+              required
+              autoComplete="email"
+            />
 
-          <label htmlFor="password">Contrasena</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            required
-            autoComplete="current-password"
-          />
+            <label htmlFor="password" className="sr-only">Contrasena</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Contrasena"
+              value={form.password}
+              onChange={handleChange}
+              required
+              autoComplete="current-password"
+            />
 
-          {error ? <p className="error-box">{error}</p> : null}
+            {error ? <p className="error-box">{error}</p> : null}
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Entrando...' : 'Iniciar sesion'}
-          </button>
-        </form>
-      </section>
-    </main>
+            <button type="submit" className="login-button" disabled={loading}>
+              {loading ? 'Entrando...' : 'Iniciar Sesion'}
+            </button>
+          </form>
+
+          <p className="login-link-text">
+            No tienes cuenta? <a href="#">Crea una cuenta</a>
+          </p>
+        </section>
+      </main>
+    </div>
   )
 }
 
