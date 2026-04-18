@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { saveSession } from '../services/auth'
-import dualConnectLogo from '../assets/logo-texto.jfif'
+import BrandHeader from '../components/BrandHeader'
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -36,12 +36,7 @@ function LoginPage() {
 
   return (
     <div className="login-page">
-      <header className="login-topbar">
-        <div className="brand-wrap">
-          <img className="brand-logo" src={dualConnectLogo} alt="DualConnect" />
-        </div>
-        <p className="brand-tagline">Conectando Centros, Empresas y Alumnos</p>
-      </header>
+      <BrandHeader />
 
       <main className="login-main">
         <section className="login-panel" aria-label="Formulario de inicio de sesion">
