@@ -7,8 +7,8 @@ import BrandHeader from '../components/BrandHeader'
 function LoginPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState({
-    email: 'alumno1@example.com',
-    password: 'password',
+    email: '',
+    password: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')

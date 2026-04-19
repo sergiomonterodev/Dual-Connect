@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import BrandHeader from '../components/BrandHeader'
 
 const ROLE_OPTIONS = [
-  { key: 'empresa', label: 'Soy Empresa' },
-  { key: 'alumno', label: 'Soy Alumno' },
-  { key: 'centro', label: 'Soy Centro' },
+  { key: 'empresa', label: 'Soy Empresa', emoji: '🏢' },
+  { key: 'alumno', label: 'Soy Alumno', emoji: '🎓' },
+  { key: 'centro', label: 'Soy Centro', emoji: '🏫' },
 ]
 
 function RegisterPage() {
@@ -38,6 +38,7 @@ function RegisterPage() {
                   onClick={() => handleSelectRole(role.key)}
                   aria-pressed={isSelected}
                 >
+                  <span className="register-role-card-emoji" aria-hidden="true">{role.emoji}</span>
                   <span>{role.label}</span>
                 </button>
               )
