@@ -103,6 +103,11 @@
   background: #d9d9dc;
 }
 
+.register-page {
+  min-height: 100vh;
+  background: #d9d9dc;
+}
+
 .dashboard-page {
   min-height: 100vh;
   background: #d9d9dc;
@@ -135,7 +140,7 @@
 .brand-tagline {
   margin: 0;
   color: #1f2e90;
-  font-size: 32px;
+  font-size: 28px;
   letter-spacing: -0.2px;
   font-weight: 600;
   text-align: right;
@@ -149,6 +154,13 @@
   padding-top: 88px;
 }
 
+.register-main {
+  min-height: calc(100vh - 84px);
+  display: grid;
+  place-items: start center;
+  padding: 84px 24px 24px;
+}
+
 .dashboard-main {
   min-height: calc(100vh - 84px);
   display: grid;
@@ -157,7 +169,78 @@
 }
 
 .login-panel {
-  width: min(100%, 430px);
+  width: min(100%, 550px);
+  background: #ffffff;
+  border: 1px solid #d9d9dc;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+}
+
+.register-panel {
+  width: min(100%, 550px);
+  background: #ffffff;
+  border: 1px solid #d9d9dc;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+}
+
+.register-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.register-role-card {
+  height: 120px;
+  border: 1px solid #bfc0c5;
+  border-radius: 5px;
+  background: #f6f6f7;
+  color: #8a8a8c;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.register-role-card.is-selected {
+  border: 3px solid #222226;
+  box-shadow: inset 0 0 0 1px rgba(34, 34, 38, 0.1);
+}
+
+.register-role-card:hover {
+  transform: translateY(-1px);
+}
+
+.register-next-button {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin: 18px auto 0;
+  border: 1px solid #8e3cff;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #1f58db 0%, #3f56ff 48%, #5640ff 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-link-text {
+  margin: 22px 0 0;
+  text-align: center;
+  color: #666874;
+  font-size: 18px;
+}
+
+.register-link-text a {
+  color: #1f76dd;
+  text-decoration: none;
+}
+
+.register-link-text a:hover {
+  text-decoration: underline;
 }
 
 .login-form {
@@ -180,7 +263,7 @@
 .login-form input {
   height: 42px;
   border: 1px solid #bfc0c5;
-  border-radius: 3px;
+  border-radius: 5px;
   padding: 0 14px;
   text-align: center;
   background: #f6f6f7;
@@ -201,7 +284,7 @@
 .login-button {
   height: 42px;
   border: 1px solid #8e3cff;
-  border-radius: 0;
+  border-radius: 5px;
   background: linear-gradient(90deg, #1f58db 0%, #3f56ff 48%, #5640ff 100%);
   color: #ffffff;
   font-weight: 700;
@@ -218,7 +301,7 @@
   margin: 22px 0 0;
   text-align: center;
   color: #666874;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .login-link-text a {
@@ -265,6 +348,11 @@
     padding-top: 58px;
   }
 
+  .register-main {
+    min-height: calc(100vh - 118px);
+    padding-top: 58px;
+  }
+
   .dashboard-main {
     min-height: calc(100vh - 118px);
     padding-top: 38px;
@@ -290,6 +378,11 @@
     padding: 30px 14px 14px;
   }
 
+  .register-main {
+    min-height: calc(100vh - 104px);
+    padding: 30px 14px 14px;
+  }
+
   .dashboard-main {
     min-height: calc(100vh - 104px);
     padding: 22px 14px 14px;
@@ -297,7 +390,7 @@
 
   .login-panel {
     width: 100%;
-    max-width: 430px;
+    max-width: 550px;
   }
 
   .login-form {
@@ -313,6 +406,27 @@
   .login-link-text {
     margin-top: 18px;
   }
+
+  .register-role-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .register-role-card {
+    height: 88px;
+    font-size: 14px;
+  }
+
+  .register-next-button {
+    height: 40px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+
+  .register-link-text {
+    margin-top: 18px;
+    font-size: 18px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -325,6 +439,10 @@
   }
 
   .login-main {
+    padding-top: 24px;
+  }
+
+  .register-main {
     padding-top: 24px;
   }
 
