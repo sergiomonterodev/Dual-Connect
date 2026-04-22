@@ -15,6 +15,7 @@ class Alumno extends Model
         'id_usuario',
         'id_centro',
         'id_ciclo',
+        'dni',
         'curso',
         'disponibilidad',
         'municipio',

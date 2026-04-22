@@ -38,7 +38,7 @@ const FORM_CONFIG = {
     fields: [
       { name: 'nombreCentro', type: 'text', placeholder: 'Nombre del centro', autoComplete: 'organization' },
       { name: 'emailContacto', type: 'email', placeholder: 'Email de contacto', autoComplete: 'email' },
-      { name: 'codigoCentro', type: 'text', placeholder: 'Código de centro', autoComplete: 'off' },
+      { name: 'codigoCentro', type: 'text', placeholder: 'Código de centro (ej: MAD001)', autoComplete: 'off', pattern: '[A-Z]{3}[0-9]{3}', title: '3 letras mayúsculas y 3 números (ej: MAD001)' },
       { name: 'telefono', type: 'tel', placeholder: 'Teléfono (9 dígitos)', autoComplete: 'tel', pattern: '[0-9]{9}', title: 'Exactamente 9 dígitos' },
       { name: 'password', type: 'password', placeholder: 'Contraseña', autoComplete: 'new-password' },
       { name: 'confirmPassword', type: 'password', placeholder: 'Confirmar contraseña', autoComplete: 'new-password' },
@@ -96,7 +96,7 @@ function RegisterPage() {
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target
-    const normalizedValue = name === 'cif' || name === 'dni' ? value.toUpperCase() : value
+    const normalizedValue = name === 'cif' || name === 'dni' || name === 'codigoCentro' ? value.toUpperCase() : value
     setForms((prev) => ({
       ...prev,
       [selectedRole]: {
@@ -139,6 +139,11 @@ function RegisterPage() {
       return
     }
 
+    if (selectedRole === 'centro' && !/^[A-Z]{3}[0-9]{3}$/.test(values.codigoCentro)) {
+      setError('El código de centro debe tener 3 letras mayúsculas y 3 números (ej: MAD001).')
+      return
+    }
+
     const payloadByRole = {
       empresa: {
         nombreEmpresa: values.nombreEmpresa,
@@ -151,7 +156,7 @@ function RegisterPage() {
       alumno: {
         nombreCompleto: values.nombreCompleto,
         email: values.email,
-        dni: values.dni.toUpperCase(),
+        dni: values.dni?.toUpperCase(),
         centro: values.centro,
         password: values.password,
         password_confirmation: values.confirmPassword,
@@ -159,7 +164,7 @@ function RegisterPage() {
       centro: {
         nombreCentro: values.nombreCentro,
         emailContacto: values.emailContacto,
-        codigoCentro: values.codigoCentro,
+        codigoCentro: values.codigoCentro?.toUpperCase(),
         telefono: values.telefono,
         password: values.password,
         password_confirmation: values.confirmPassword,

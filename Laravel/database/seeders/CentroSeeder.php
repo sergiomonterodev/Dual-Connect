@@ -18,21 +18,22 @@ class CentroSeeder extends Seeder
         $municipios = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Bilbao', 'Málaga', 'Murcia', 'Palma', 'Las Palmas', 'Alicante'];
 
         $centros = [
-            ['nombre' => 'Centro Educativo Internacional Madrid', 'direccion' => 'Calle Principal 123'],
-            ['nombre' => 'Instituto Técnico Barcelona', 'direccion' => 'Avenida Diagonal 456'],
-            ['nombre' => 'Escuela Profesional Valencia', 'direccion' => 'Paseo Marítimo 789'],
-            ['nombre' => 'Colegio Técnico Sevilla', 'direccion' => 'Calle Nueva 101'],
-            ['nombre' => 'Academia Profesional Bilbao', 'direccion' => 'Gran Vía 202'],
-            ['nombre' => 'Instituto de Formación Málaga', 'direccion' => 'Calle Larios 303'],
-            ['nombre' => 'Centro de Estudios Murcia', 'direccion' => 'Calle Trapería 404'],
-            ['nombre' => 'Escuela de Negocios Palma', 'direccion' => 'Paseo Marítimo 505'],
-            ['nombre' => 'Instituto Las Palmas', 'direccion' => 'Avenida Vegueta 606'],
-            ['nombre' => 'Colegio Alicante', 'direccion' => 'Calle Óscar Esplá 707']
+            ['codigo_centro' => 'MAD001', 'nombre' => 'Centro Educativo Internacional Madrid', 'direccion' => 'Calle Principal 123'],
+            ['codigo_centro' => 'BCN001', 'nombre' => 'Instituto Técnico Barcelona', 'direccion' => 'Avenida Diagonal 456'],
+            ['codigo_centro' => 'VAL001', 'nombre' => 'Escuela Profesional Valencia', 'direccion' => 'Paseo Marítimo 789'],
+            ['codigo_centro' => 'SEV001', 'nombre' => 'Colegio Técnico Sevilla', 'direccion' => 'Calle Nueva 101'],
+            ['codigo_centro' => 'BIL001', 'nombre' => 'Academia Profesional Bilbao', 'direccion' => 'Gran Vía 202'],
+            ['codigo_centro' => 'MAL001', 'nombre' => 'Instituto de Formación Málaga', 'direccion' => 'Calle Larios 303'],
+            ['codigo_centro' => 'MUR001', 'nombre' => 'Centro de Estudios Murcia', 'direccion' => 'Calle Trapería 404'],
+            ['codigo_centro' => 'PAL001', 'nombre' => 'Escuela de Negocios Palma', 'direccion' => 'Paseo Marítimo 505'],
+            ['codigo_centro' => 'LPA001', 'nombre' => 'Instituto Las Palmas', 'direccion' => 'Avenida Vegueta 606'],
+            ['codigo_centro' => 'ALI001', 'nombre' => 'Colegio Alicante', 'direccion' => 'Calle Óscar Esplá 707']
         ];
 
         foreach ($centros as $index => $centro) {
             Centro::create([
                 'id_usuario' => $usuariosCentro[$index]->id_usuario,
+                'codigo_centro' => $centro['codigo_centro'],
                 'nombre' => $centro['nombre'],
                 'direccion' => $centro['direccion'],
                 'municipio' => $municipios[$index],

@@ -122,8 +122,8 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'nombreCentro' => ['required', 'string', 'max:255'],
-            'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
-            'codigoCentro' => ['required', 'string', 'max:50'],
+            'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email', 'unique:centros,email'],
+            'codigoCentro' => ['required', 'string', 'regex:/^[A-Z]{3}[0-9]{3}$/', 'unique:centros,codigo_centro'],
             'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
@@ -139,8 +139,9 @@ class AuthController extends Controller
 
             Centro::create([
                 'id_usuario' => $user->id_usuario,
+                'codigo_centro' => strtoupper($data['codigoCentro']),
                 'nombre' => $data['nombreCentro'],
-                'direccion' => 'Codigo centro: ' . $data['codigoCentro'],
+                'direccion' => 'Sin especificar',
                 'municipio' => 'Sin especificar',
                 'telefono' => $data['telefono'],
                 'email' => $data['emailContacto'],
@@ -159,7 +160,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'nombreCompleto' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
-            'dni' => ['required', 'string', 'regex:/^[0-9]{8}[A-Z]$/'],
+            'dni' => ['required', 'string', 'regex:/^[0-9]{8}[A-Z]$/', 'unique:alumnos,dni'],
             'centro' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
@@ -198,6 +199,7 @@ class AuthController extends Controller
                 'id_usuario' => $user->id_usuario,
                 'id_centro' => $targetCentro->id_centro,
                 'id_ciclo' => $targetCiclo->id_ciclo,
+                'dni' => strtoupper($data['dni']),
                 'curso' => 'Sin especificar',
                 'disponibilidad' => 'Sin especificar',
                 'municipio' => 'Sin especificar',
