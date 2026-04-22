@@ -86,9 +86,15 @@ class AuthController extends Controller
             'nombreEmpresa' => ['required', 'string', 'max:255'],
             'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email', 'unique:empresas,email'],
             'cif' => ['required', 'string', 'regex:/^[A-Z][0-9]{8}$/i', 'unique:empresas,cif'],
-            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
+            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/', 'unique:empresas,telefono'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
+
+        if (Centro::where('telefono', $data['telefono'])->exists()) {
+            throw ValidationException::withMessages([
+                'telefono' => ['El teléfono ya está en uso.'],
+            ]);
+        }
 
         $user = DB::transaction(function () use ($data): Usuario {
             $user = Usuario::create([
@@ -124,9 +130,15 @@ class AuthController extends Controller
             'nombreCentro' => ['required', 'string', 'max:255'],
             'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email', 'unique:centros,email'],
             'codigoCentro' => ['required', 'string', 'regex:/^[A-Z]{3}[0-9]{3}$/', 'unique:centros,codigo_centro'],
-            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
+            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/', 'unique:centros,telefono'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
+
+        if (Empresa::where('telefono', $data['telefono'])->exists()) {
+            throw ValidationException::withMessages([
+                'telefono' => ['El teléfono ya está en uso.'],
+            ]);
+        }
 
         $user = DB::transaction(function () use ($data): Usuario {
             $user = Usuario::create([
