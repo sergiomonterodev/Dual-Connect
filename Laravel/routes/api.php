@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register/centros', [AuthController::class, 'listCentros']);
 Route::post('/register/empresa', [AuthController::class, 'registerEmpresa']);
 Route::post('/register/alumno', [AuthController::class, 'registerAlumno']);
 Route::post('/register/centro', [AuthController::class, 'registerCentro']);

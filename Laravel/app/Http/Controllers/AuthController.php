@@ -60,6 +60,23 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $user = $this->guard()->user();
+
+        $roleRecordExists = match ($user->rol) {
+            'empresa' => $user->empresa()->exists(),
+            'alumno'  => $user->alumno()->exists(),
+            'centro'  => $user->centro()->exists(),
+            default   => true,
+        };
+
+        if (! $roleRecordExists) {
+            $this->guard()->logout();
+
+            return response()->json([
+                'message' => 'La cuenta está incompleta o ha sido eliminada. Contacta con el administrador.',
+            ], 403);
+        }
+
         return $this->tokenPayload($token);
     }
 
@@ -68,8 +85,8 @@ class AuthController extends Controller
         $data = $request->validate([
             'nombreEmpresa' => ['required', 'string', 'max:255'],
             'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email', 'unique:empresas,email'],
-            'cif' => ['required', 'string', 'max:30', 'unique:empresas,cif'],
-            'telefono' => ['required', 'string', 'max:30'],
+            'cif' => ['required', 'string', 'regex:/^[A-Z][0-9]{8}$/i', 'unique:empresas,cif'],
+            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
 
@@ -107,7 +124,7 @@ class AuthController extends Controller
             'nombreCentro' => ['required', 'string', 'max:255'],
             'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
             'codigoCentro' => ['required', 'string', 'max:50'],
-            'telefono' => ['required', 'string', 'max:30'],
+            'telefono' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
 
@@ -142,7 +159,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'nombreCompleto' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
-            'dni' => ['required', 'string', 'max:20'],
+            'dni' => ['required', 'string', 'regex:/^[0-9]{8}[A-Z]$/'],
             'centro' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ]);
@@ -193,6 +210,17 @@ class AuthController extends Controller
         $token = $this->guard()->login($user);
 
         return $this->tokenPayload($token);
+    }
+
+    public function listCentros(): JsonResponse
+    {
+        $centros = Centro::query()
+            ->orderBy('nombre')
+            ->get(['id_centro', 'nombre']);
+
+        return response()->json([
+            'centros' => $centros,
+        ]);
     }
 
     public function me(): JsonResponse
