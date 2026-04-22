@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_usuario');
             $table->unsignedBigInteger('id_centro');
             $table->unsignedBigInteger('id_ciclo');
+            $table->string('dni')->unique();
             $table->string('curso');
             $table->string('disponibilidad');
             $table->string('municipio');

@@ -13,6 +13,7 @@ class Centro extends Model
     public $timestamps = true;
     protected $fillable = [
         'id_usuario',
+        'codigo_centro',
         'nombre',
         'direccion',
         'municipio',

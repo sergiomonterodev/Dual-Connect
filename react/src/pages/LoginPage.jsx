@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { saveSession } from '../services/auth'
 import BrandHeader from '../components/BrandHeader'
@@ -7,8 +7,8 @@ import BrandHeader from '../components/BrandHeader'
 function LoginPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState({
-    email: 'alumno1@example.com',
-    password: 'password',
+    email: '',
+    password: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -39,26 +39,26 @@ function LoginPage() {
       <BrandHeader />
 
       <main className="login-main">
-        <section className="login-panel" aria-label="Formulario de inicio de sesion">
+        <section className="login-panel" aria-label="Formulario de inicio de sesión">
           <form onSubmit={handleSubmit} className="login-form">
-            <label htmlFor="email" className="sr-only">Correo electronico</label>
+            <label htmlFor="email" className="sr-only">Correo electrónico</label>
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Correo electronico"
+              placeholder="Correo electrónico"
               value={form.email}
               onChange={handleChange}
               required
               autoComplete="email"
             />
 
-            <label htmlFor="password" className="sr-only">Contrasena</label>
+            <label htmlFor="password" className="sr-only">Contraseña</label>
             <input
               id="password"
               name="password"
               type="password"
-              placeholder="Contrasena"
+              placeholder="Contraseña"
               value={form.password}
               onChange={handleChange}
               required
@@ -68,12 +68,12 @@ function LoginPage() {
             {error ? <p className="error-box">{error}</p> : null}
 
             <button type="submit" className="login-button" disabled={loading}>
-              {loading ? 'Entrando...' : 'Iniciar Sesion'}
+              {loading ? 'Entrando...' : 'Iniciar Sesión'}
             </button>
           </form>
 
           <p className="login-link-text">
-            No tienes cuenta? <a href="#">Crea una cuenta</a>
+            ¿No tienes cuenta? <Link to="/register">Crea una cuenta</Link>
           </p>
         </section>
       </main>

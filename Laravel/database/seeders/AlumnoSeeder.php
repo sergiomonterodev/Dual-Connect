@@ -27,6 +27,7 @@ class AlumnoSeeder extends Seeder
                 'id_usuario' => $usuario->id_usuario,
                 'id_centro' => $centros[$index % 10]->id_centro,
                 'id_ciclo' => $ciclos[$index % 10]->id_ciclo,
+                'dni' => str_pad((string) ($index + 1), 8, '0', STR_PAD_LEFT) . chr(65 + ($index % 26)),
                 'curso' => (rand(1, 2) === 1) ? '1º DAW' : '2º DAW',
                 'disponibilidad' => $disponibilidades[array_rand($disponibilidades)],
                 'municipio' => $municipios[$index],

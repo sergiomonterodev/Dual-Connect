@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('centros', function (Blueprint $table) {
             $table->bigIncrements('id_centro');
             $table->unsignedBigInteger('id_usuario');
+            $table->string('codigo_centro')->unique();
             $table->string('nombre');
             $table->string('direccion');
             $table->string('municipio');
