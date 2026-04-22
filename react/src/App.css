@@ -186,6 +186,10 @@
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
 }
 
+.register-panel--form {
+  width: min(100%, 760px);
+}
+
 .register-role-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -235,6 +239,69 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.register-form-header {
+  text-align: center;
+}
+
+.register-form-role {
+  margin: 0;
+  color: #5f6472;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.register-form-header h1 {
+  margin: 8px 0 0;
+  color: #4a4a4a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.register-change-role {
+  margin: 8px 0 0;
+  border: none;
+  background: transparent;
+  color: #1f76dd;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.register-form {
+  margin-top: 18px;
+}
+
+.register-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.register-form-grid input {
+  height: 42px;
+  border: 1px solid #bfc0c5;
+  border-radius: 5px;
+  padding: 0 14px;
+  text-align: center;
+  background: #f6f6f7;
+  color: #4a4a4a;
+  font-size: 14px;
+}
+
+.register-form-grid input::placeholder {
+  color: #8a8a8c;
+  font-weight: 600;
+}
+
+.register-form-grid input:focus {
+  outline: 2px solid rgba(66, 133, 244, 0.35);
+  border-color: #8ba4d8;
+}
+
+.register-form .register-next-button {
+  width: min(100%, 380px);
+  margin-top: 20px;
 }
 
 .register-link-text {
@@ -440,6 +507,20 @@
   .register-link-text {
     margin-top: 18px;
     font-size: 18px;
+  }
+
+  .register-panel--form {
+    width: 100%;
+  }
+
+  .register-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .register-form .register-next-button {
+    width: 100%;
+    margin-top: 14px;
   }
 }
 
