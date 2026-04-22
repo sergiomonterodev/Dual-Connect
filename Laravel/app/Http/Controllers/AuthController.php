@@ -2,9 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alumno;
+use App\Models\Centro;
+use App\Models\Ciclo;
+use App\Models\Empresa;
+use App\Models\Usuario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
 class AuthController extends Controller
@@ -52,6 +59,138 @@ class AuthController extends Controller
                 'message' => 'Credenciales incorrectas.',
             ], 401);
         }
+
+        return $this->tokenPayload($token);
+    }
+
+    public function registerEmpresa(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'nombreEmpresa' => ['required', 'string', 'max:255'],
+            'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email', 'unique:empresas,email'],
+            'cif' => ['required', 'string', 'max:30', 'unique:empresas,cif'],
+            'telefono' => ['required', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:4', 'confirmed'],
+        ]);
+
+        $user = DB::transaction(function () use ($data): Usuario {
+            $user = Usuario::create([
+                'nombre' => $data['nombreEmpresa'],
+                'apellidos' => 'Empresa',
+                'email' => $data['emailContacto'],
+                'password' => $data['password'],
+                'rol' => 'empresa',
+            ]);
+
+            Empresa::create([
+                'id_usuario' => $user->id_usuario,
+                'nombre' => $data['nombreEmpresa'],
+                'cif' => strtoupper($data['cif']),
+                'sector' => 'Sin especificar',
+                'direccion' => 'Sin especificar',
+                'municipio' => 'Sin especificar',
+                'telefono' => $data['telefono'],
+                'email' => $data['emailContacto'],
+            ]);
+
+            return $user;
+        });
+
+        $token = $this->guard()->login($user);
+
+        return $this->tokenPayload($token);
+    }
+
+    public function registerCentro(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'nombreCentro' => ['required', 'string', 'max:255'],
+            'emailContacto' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
+            'codigoCentro' => ['required', 'string', 'max:50'],
+            'telefono' => ['required', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:4', 'confirmed'],
+        ]);
+
+        $user = DB::transaction(function () use ($data): Usuario {
+            $user = Usuario::create([
+                'nombre' => $data['nombreCentro'],
+                'apellidos' => 'Centro',
+                'email' => $data['emailContacto'],
+                'password' => $data['password'],
+                'rol' => 'centro',
+            ]);
+
+            Centro::create([
+                'id_usuario' => $user->id_usuario,
+                'nombre' => $data['nombreCentro'],
+                'direccion' => 'Codigo centro: ' . $data['codigoCentro'],
+                'municipio' => 'Sin especificar',
+                'telefono' => $data['telefono'],
+                'email' => $data['emailContacto'],
+            ]);
+
+            return $user;
+        });
+
+        $token = $this->guard()->login($user);
+
+        return $this->tokenPayload($token);
+    }
+
+    public function registerAlumno(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'nombreCompleto' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:usuarios,email'],
+            'dni' => ['required', 'string', 'max:20'],
+            'centro' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:4', 'confirmed'],
+        ]);
+
+        $targetCentro = Centro::whereRaw('LOWER(nombre) = ?', [mb_strtolower($data['centro'])])->first();
+        if (! $targetCentro) {
+            throw ValidationException::withMessages([
+                'centro' => ['No existe un centro con ese nombre.'],
+            ]);
+        }
+
+        $targetCiclo = Ciclo::query()->orderBy('id_ciclo')->first();
+        if (! $targetCiclo) {
+            throw ValidationException::withMessages([
+                'centro' => ['No hay ciclos disponibles para registrar alumnos.'],
+            ]);
+        }
+
+        $fullName = preg_split('/\s+/', trim($data['nombreCompleto'])) ?: [];
+        $nombre = array_shift($fullName) ?: $data['nombreCompleto'];
+        $apellidos = trim(implode(' ', $fullName));
+        if ($apellidos === '') {
+            $apellidos = 'Alumno';
+        }
+
+        $user = DB::transaction(function () use ($data, $targetCentro, $targetCiclo, $nombre, $apellidos): Usuario {
+            $user = Usuario::create([
+                'nombre' => $nombre,
+                'apellidos' => $apellidos,
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'rol' => 'alumno',
+            ]);
+
+            Alumno::create([
+                'id_usuario' => $user->id_usuario,
+                'id_centro' => $targetCentro->id_centro,
+                'id_ciclo' => $targetCiclo->id_ciclo,
+                'curso' => 'Sin especificar',
+                'disponibilidad' => 'Sin especificar',
+                'municipio' => 'Sin especificar',
+                'cv_url' => null,
+            ]);
+
+            return $user;
+        });
+
+        $token = $this->guard()->login($user);
 
         return $this->tokenPayload($token);
     }

@@ -4,6 +4,9 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register/empresa', [AuthController::class, 'registerEmpresa']);
+Route::post('/register/alumno', [AuthController::class, 'registerAlumno']);
+Route::post('/register/centro', [AuthController::class, 'registerCentro']);
 
 Route::middleware('auth:api')->group(function (): void {
 	Route::get('/me', [AuthController::class, 'me']);

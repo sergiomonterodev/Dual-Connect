@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import BrandHeader from '../components/BrandHeader'
+import api from '../services/api'
+import { saveSession } from '../services/auth'
 
 const ROLE_OPTIONS = [
   { key: 'empresa', label: 'Soy Empresa', emoji: '🏢' },
@@ -52,19 +54,25 @@ const buildInitialFormState = () => Object.fromEntries(
 )
 
 function RegisterPage() {
+  const navigate = useNavigate()
   const [step, setStep] = useState('select-role')
   const [selectedRole, setSelectedRole] = useState('empresa')
   const [forms, setForms] = useState(buildInitialFormState)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSelectRole = (role) => {
     setSelectedRole(role)
+    setError('')
   }
 
   const handleNextStep = () => {
+    setError('')
     setStep('role-form')
   }
 
   const handleBackToRoles = () => {
+    setError('')
     setStep('select-role')
   }
 
@@ -81,6 +89,80 @@ function RegisterPage() {
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    setError('')
+
+    const values = forms[selectedRole]
+
+    const missingField = Object.values(values).some((value) => value.trim() === '')
+    if (missingField) {
+      setError('Completa todos los campos para continuar.')
+      return
+    }
+
+    if (!values.password || values.password.length < 4) {
+      setError('La contraseña debe tener al menos 4 caracteres.')
+      return
+    }
+
+    if (values.password !== values.confirmPassword) {
+      setError('Las contraseñas no coinciden.')
+      return
+    }
+
+    const emailValue = values.emailContacto || values.email
+    if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      setError('Introduce un correo electrónico válido.')
+      return
+    }
+
+    const payloadByRole = {
+      empresa: {
+        nombreEmpresa: values.nombreEmpresa,
+        emailContacto: values.emailContacto,
+        cif: values.cif,
+        telefono: values.telefono,
+        password: values.password,
+        password_confirmation: values.confirmPassword,
+      },
+      alumno: {
+        nombreCompleto: values.nombreCompleto,
+        email: values.email,
+        dni: values.dni,
+        centro: values.centro,
+        password: values.password,
+        password_confirmation: values.confirmPassword,
+      },
+      centro: {
+        nombreCentro: values.nombreCentro,
+        emailContacto: values.emailContacto,
+        codigoCentro: values.codigoCentro,
+        telefono: values.telefono,
+        password: values.password,
+        password_confirmation: values.confirmPassword,
+      },
+    }
+
+    const submit = async () => {
+      setLoading(true)
+
+      try {
+        const response = await api.post(`/register/${selectedRole}`, payloadByRole[selectedRole])
+        saveSession(response.data.access_token, response.data.user)
+        navigate('/dashboard', { replace: true })
+      } catch (requestError) {
+        const validationErrors = requestError?.response?.data?.errors
+        if (validationErrors && typeof validationErrors === 'object') {
+          const firstError = Object.values(validationErrors).flat()[0]
+          setError(firstError || 'No se pudo completar el registro.')
+        } else {
+          setError(requestError?.response?.data?.message || 'No se pudo completar el registro.')
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    submit()
   }
 
   const currentForm = FORM_CONFIG[selectedRole]
@@ -147,8 +229,10 @@ function RegisterPage() {
                   ))}
                 </div>
 
-                <button type="submit" className="register-next-button">
-                  Crear cuenta
+                {error ? <p className="error-box">{error}</p> : null}
+
+                <button type="submit" className="register-next-button" disabled={loading}>
+                  {loading ? 'Creando cuenta...' : 'Crear cuenta'}
                 </button>
               </form>
             </>
