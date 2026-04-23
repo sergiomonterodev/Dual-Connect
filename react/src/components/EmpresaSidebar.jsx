@@ -8,7 +8,7 @@ import iconPerfil from '../assets/perfil.png'
 import iconAjustes from '../assets/ajustes.png'
 
 const NAV_ITEMS = [
-  { label: 'Inicio', icon: iconInicio, active: true },
+  { label: 'Inicio', icon: iconInicio },
   { label: 'Candidatos', icon: iconCandidatos },
   { label: 'Vacantes', icon: iconVacantes },
   { label: 'Notificaciones', icon: iconNotificaciones },
@@ -16,7 +16,10 @@ const NAV_ITEMS = [
   { label: 'Ajustes', icon: iconAjustes },
 ]
 
+const CLICKABLE_TABS = new Set(['Inicio', 'Candidatos', 'Vacantes', 'Notificaciones'])
+
 function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
+  const [activeTab, setActiveTab] = useState('Inicio')
   const [perfilOpen, setPerfilOpen] = useState(false)
   const [ajustesOpen, setAjustesOpen] = useState(false)
 
@@ -27,6 +30,10 @@ function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
     } else if (label === 'Ajustes') {
       setAjustesOpen((prev) => !prev)
       setPerfilOpen(false)
+    } else if (CLICKABLE_TABS.has(label)) {
+      setActiveTab(label)
+      setPerfilOpen(false)
+      setAjustesOpen(false)
     }
   }
 
@@ -44,7 +51,7 @@ function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
           <div key={item.label} className="empresa-sidebar__nav-item">
             <button
               type="button"
-              className={`empresa-sidebar__link${item.active ? ' is-active' : ''}`}
+              className={`empresa-sidebar__link${activeTab === item.label ? ' is-active' : ''}`}
               onClick={() => handleNavClick(item.label)}
               aria-expanded={item.label === 'Perfil' ? perfilOpen : item.label === 'Ajustes' ? ajustesOpen : undefined}
             >
