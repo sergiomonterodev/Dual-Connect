@@ -168,6 +168,640 @@
   padding: 48px 18px 24px;
 }
 
+.dashboard-page--empresa {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  background:
+    radial-gradient(circle at top center, rgba(255, 255, 255, 0.95), rgba(232, 238, 255, 0.72) 34%, rgba(230, 236, 246, 0.98) 64%),
+    linear-gradient(180deg, #eef4ff 0%, #f5f8fd 100%);
+}
+
+.empresa-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 18px 14px;
+  background: linear-gradient(180deg, #0c63df 0%, #1b73ec 44%, #125fd7 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: 8px 0 26px rgba(18, 61, 124, 0.16);
+  overflow-y: auto;
+}
+
+.empresa-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 5px 0;
+}
+
+.empresa-sidebar__logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.empresa-sidebar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.empresa-sidebar__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.empresa-sidebar__nav-item {
+  position: relative;
+}
+
+.empresa-sidebar__dropdown {
+  margin-top: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.empresa-sidebar__dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.empresa-sidebar__dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.empresa-sidebar__dropdown-item--danger {
+  color: #f83d3d;
+}
+
+.empresa-sidebar__nav {
+  display: grid;
+  gap: 8px;
+}
+
+.empresa-sidebar__link {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.96);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.empresa-sidebar__link.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.empresa-sidebar__icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: brightness(0) invert(1);
+  opacity: 0.75;
+}
+
+.empresa-sidebar__link.is-active .empresa-sidebar__icon {
+  opacity: 1;
+}
+
+.empresa-sidebar__chevron {
+  margin-left: auto;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+  opacity: 0.75;
+}
+
+.empresa-sidebar__badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(53, 103, 255, 0.95);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.empresa-sidebar__profile {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1f3363;
+  padding: 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 16px 26px rgba(10, 48, 107, 0.18);
+}
+
+.empresa-sidebar__profile-copy h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.05;
+}
+
+.empresa-sidebar__profile-copy p {
+  margin: 4px 0 6px;
+  color: #66708c;
+  font-size: 12px;
+}
+
+.empresa-sidebar__profile-copy span {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4c78ff 0%, #5b8eff 100%);
+  color: #ffffff;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.empresa-sidebar__logout {
+  margin-top: auto;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.96);
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.empresa-shell {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.empresa-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 26px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(192, 204, 223, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+.empresa-search {
+  flex: 1;
+  max-width: 560px;
+  height: 44px;
+  border: 1px solid #d3dced;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6d7690;
+}
+
+.empresa-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #253353;
+  font-size: 15px;
+}
+
+.empresa-search input:focus {
+  outline: none;
+}
+
+.empresa-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.empresa-topbar__icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d6def0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3b4a68;
+  cursor: pointer;
+  position: relative;
+}
+
+.empresa-topbar__icon--badge {
+  background: linear-gradient(180deg, #ff8b5b 0%, #ff6f45 100%);
+  border: none;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.empresa-topbar__icon--dot::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff7548;
+}
+
+.empresa-dashboard {
+  padding: 18px 24px 24px;
+}
+
+.empresa-dashboard__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.empresa-dashboard__hero h1 {
+  margin: 0;
+  color: #1b2340;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.empresa-dashboard__hero p {
+  margin: 8px 0 0;
+  color: #5b6787;
+  font-size: 18px;
+}
+
+.empresa-primary-action {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #45ba56 0%, #33a847 100%);
+  color: #ffffff;
+  padding: 14px 22px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(54, 157, 72, 0.22);
+}
+
+.empresa-dashboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
+  gap: 18px;
+}
+
+.empresa-dashboard__column {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.empresa-panel {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(206, 217, 235, 0.82);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 16px 34px rgba(30, 48, 84, 0.1);
+}
+
+.empresa-panel--compact {
+  align-content: start;
+}
+
+.empresa-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.empresa-panel__header h2 {
+  margin: 0;
+  color: #202949;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+
+.empresa-card-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.empresa-card-grid--vacancies,
+.empresa-card-grid--candidates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.empresa-vacancy-card,
+.empresa-candidate-card,
+.empresa-side-card,
+.empresa-application-item {
+  border: 1px solid #dbe4f2;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.empresa-vacancy-card,
+.empresa-candidate-card {
+  padding: 14px;
+}
+
+.empresa-vacancy-card__top,
+.empresa-candidate-card__top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.empresa-vacancy-card__top h3,
+.empresa-candidate-card__top h3,
+.empresa-side-card h3,
+.empresa-application-item__body h3 {
+  margin: 0;
+  color: #1f2b46;
+  font-size: 16px;
+}
+
+.empresa-vacancy-card__top p,
+.empresa-candidate-card__top p,
+.empresa-side-card p,
+.empresa-application-item__body p {
+  margin: 4px 0 0;
+  color: #68758f;
+  font-size: 14px;
+}
+
+.empresa-vacancy-card__icon,
+.empresa-side-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #2d8fff 0%, #296fdd 100%);
+  color: #ffffff;
+  font-size: 20px;
+  box-shadow: 0 12px 20px rgba(32, 95, 193, 0.24);
+}
+
+.empresa-score-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #59be62 0%, #42a850 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.empresa-vacancy-card__meta,
+.empresa-vacancy-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.empresa-vacancy-card__meta {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e8edf6;
+  color: #6c7790;
+  font-size: 13px;
+}
+
+.empresa-vacancy-card__footer {
+  margin-top: 14px;
+}
+
+.empresa-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.empresa-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d2d8e6;
+}
+
+.empresa-mini-avatars {
+  display: flex;
+}
+
+.empresa-mini-avatars span,
+.empresa-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.empresa-mini-avatars span {
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #edf3ff 0%, #ccd9f4 100%);
+  color: #284266;
+  font-size: 10px;
+}
+
+.empresa-mini-avatars span:first-child {
+  margin-left: 0;
+}
+
+.empresa-cta {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.empresa-cta--blue {
+  background: linear-gradient(180deg, #4671ff 0%, #3358e8 100%);
+}
+
+.empresa-cta--green {
+  background: linear-gradient(180deg, #46bb5b 0%, #31a34b 100%);
+}
+
+.empresa-inline-link,
+.empresa-secondary-link {
+  border: none;
+  background: transparent;
+  color: #2d64db;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.empresa-inline-link {
+  margin-top: 12px;
+}
+
+.empresa-secondary-link {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #dbe4f2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.empresa-avatar {
+  background: linear-gradient(180deg, #e8f0ff 0%, #d1dcf4 100%);
+  color: #254166;
+}
+
+.empresa-avatar--sidebar {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+.empresa-avatar--topbar {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.empresa-avatar--candidate,
+.empresa-avatar--application {
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+}
+
+.empresa-candidate-card__meta {
+  margin: 14px 0 12px;
+  color: #68758f;
+  font-size: 14px;
+}
+
+.empresa-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empresa-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: #edf3ff;
+  color: #3f5d92;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empresa-side-card {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.empresa-side-card span {
+  display: block;
+  margin-top: 10px;
+  color: #79849c;
+  font-size: 13px;
+}
+
+.empresa-application-list {
+  display: grid;
+  gap: 12px;
+}
+
+.empresa-application-item {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.empresa-application-item > span {
+  color: #95a0b6;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.empresa-empty-state {
+  color: #95a0b6;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.empresa-estado-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empresa-estado-pill--abierta {
+  background: #e6f7ec;
+  color: #2a8a47;
+}
+
+.empresa-estado-pill--cerrada {
+  background: #fce8e8;
+  color: #c0392b;
+}
+
+.empresa-estado-pill--en-proceso {
+  background: #fff3e0;
+  color: #b37100;
+}
+
+.empresa-candidate-count {
+  font-size: 13px;
+  color: #68758f;
+}
+
 .login-panel {
   width: min(100%, 550px);
   background: #ffffff;
@@ -434,6 +1068,23 @@
     min-height: calc(100vh - 118px);
     padding-top: 38px;
   }
+
+  .dashboard-page--empresa {
+    grid-template-columns: 1fr;
+  }
+
+  .empresa-sidebar {
+    min-height: auto;
+    gap: 16px;
+  }
+
+  .empresa-sidebar__profile {
+    margin-top: 0;
+  }
+
+  .empresa-dashboard__grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -545,3 +1196,44 @@
     padding-top: 16px;
   }
 }
+
+
+  .empresa-topbar,
+  .empresa-dashboard {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .empresa-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .empresa-topbar__actions {
+    justify-content: space-between;
+  }
+
+  .empresa-dashboard__hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .empresa-card-grid--vacancies,
+  .empresa-card-grid--candidates {
+    grid-template-columns: 1fr;
+  }
+
+  .empresa-vacancy-card__footer,
+  .empresa-vacancy-card__meta,
+  .empresa-application-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .empresa-application-item {
+    grid-template-columns: auto 1fr;
+  }
+
+  .empresa-application-item > span {
+    grid-column: 2;
+  }
