@@ -1,29 +1,68 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import BrandHeader from '../components/BrandHeader'
 import api from '../services/api'
 import { clearSession, getUser } from '../services/auth'
+import EmpresaSidebar from '../components/EmpresaSidebar'
+
+function buildGreeting() {
+  const hour = new Date().getHours()
+
+  if (hour < 12) {
+    return 'Buenos dias'
+  }
+
+  if (hour < 20) {
+    return 'Buenas tardes'
+  }
+
+  return 'Buenas noches'
+}
+
+function initialsFromName(name) {
+  if (!name) {
+    return 'DC'
+  }
+
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
+}
 
 function DashboardPage() {
   const navigate = useNavigate()
   const [user, setUser] = useState(getUser())
+  const [vacantes, setVacantes] = useState([])
+  const [candidatos, setCandidatos] = useState([])
+  const [candidaturas, setCandidaturas] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
 
-    const loadCurrentUser = async () => {
+    const loadData = async () => {
       try {
-        const response = await api.get('/me')
+        const [meRes, dashRes] = await Promise.all([
+          api.get('/me'),
+          api.get('/empresa/dashboard'),
+        ])
         if (active) {
-          setUser(response.data.user)
+          setUser(meRes.data.user)
+          setVacantes(dashRes.data.vacantes)
+          setCandidatos(dashRes.data.candidatos_recomendados)
+          setCandidaturas(dashRes.data.candidaturas_recientes)
         }
       } catch {
         clearSession()
         navigate('/login', { replace: true })
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
-    loadCurrentUser()
+    loadData()
 
     return () => {
       active = false
@@ -41,24 +80,171 @@ function DashboardPage() {
     }
   }
 
+  const userName = user?.nombre || 'Empresa'
+  const companyName = user?.nombre || 'TechSol'
+  const greeting = buildGreeting()
+  const initials = initialsFromName(userName)
+
   return (
-    <div className="dashboard-page">
-      <BrandHeader />
+    <div className="dashboard-page dashboard-page--empresa">
+      <EmpresaSidebar vacantesCount={vacantes.length} onLogout={handleLogout} />
 
-      <main className="dashboard-main">
-        <section className="auth-card">
-          <p className="eyebrow">DualConnect</p>
-          <h1>Bienvenido{user?.nombre ? `, ${user.nombre}` : ''}</h1>
-          <p className="hint">Login inicial funcionando. Siguiente paso: proteger rutas por rol y token.</p>
-
-          <div className="user-meta">
-            <p><strong>Email:</strong> {user?.email || '-'}</p>
-            <p><strong>Rol:</strong> {user?.rol || '-'}</p>
+      <div className="empresa-shell">
+        <header className="empresa-topbar">
+          <div className="empresa-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="text" placeholder="Buscar" aria-label="Buscar" />
+            <span aria-hidden="true">▾</span>
           </div>
 
-          <button type="button" onClick={handleLogout}>Cerrar sesion</button>
-        </section>
-      </main>
+          <div className="empresa-topbar__actions">
+            <button type="button" className="empresa-topbar__icon" aria-label="Busqueda">⌕</button>
+            <button type="button" className="empresa-topbar__icon" aria-label="Panel">▣</button>
+            <button type="button" className="empresa-topbar__icon empresa-topbar__icon--badge" aria-label="Alertas">3</button>
+            <button type="button" className="empresa-topbar__icon empresa-topbar__icon--dot" aria-label="Mensajes">✉</button>
+            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+          </div>
+        </header>
+
+        <main className="empresa-dashboard">
+          <section className="empresa-dashboard__hero">
+            <div>
+              <h1>Hola, {userName} <span aria-hidden="true">👋</span></h1>
+              <p>{greeting}</p>
+            </div>
+          </section>
+
+          <div className="empresa-dashboard__grid">
+            <div className="empresa-dashboard__column empresa-dashboard__column--main">
+              <section className="empresa-panel">
+                <div className="empresa-panel__header">
+                  <h2>Vacantes Activas</h2>
+                </div>
+
+              <div className="empresa-card-grid empresa-card-grid--vacancies">
+                  {loading ? (
+                    <p className="empresa-empty-state">Cargando vacantes...</p>
+                  ) : vacantes.length === 0 ? (
+                    <p className="empresa-empty-state">No tienes vacantes publicadas aún.</p>
+                  ) : vacantes.map((vacancy) => (
+                    <article key={vacancy.id} className="empresa-vacancy-card">
+                      <div className="empresa-vacancy-card__top">
+                        <div className="empresa-vacancy-card__icon">▣</div>
+                        <div>
+                          <h3>{vacancy.titulo}</h3>
+                          <p>{vacancy.municipio} · {vacancy.modalidad}</p>
+                        </div>
+                        <span className={`empresa-estado-pill empresa-estado-pill--${vacancy.estado?.toLowerCase().replace(' ', '-')}`}>{vacancy.estado}</span>
+                      </div>
+
+                      <div className="empresa-vacancy-card__meta">
+                        <span>Ciclo: {vacancy.ciclo}</span>
+                        <div className="empresa-dots" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                      </div>
+
+                      <div className="empresa-vacancy-card__footer">
+                        <span className="empresa-candidate-count">{vacancy.candidaturas} candidatura{vacancy.candidaturas !== 1 ? 's' : ''}</span>
+                        <button type="button" className="empresa-cta empresa-cta--blue">Ver candidatos</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <button type="button" className="empresa-inline-link">Gestionar vacantes</button>
+              </section>
+
+              <section className="empresa-panel">
+                <div className="empresa-panel__header">
+                  <h2>Candidatos Recomendados</h2>
+                </div>
+
+                <div className="empresa-card-grid empresa-card-grid--candidates">
+                  {loading ? (
+                    <p className="empresa-empty-state">Cargando candidatos...</p>
+                  ) : candidatos.length === 0 ? (
+                    <p className="empresa-empty-state">No hay candidatos disponibles.</p>
+                  ) : candidatos.map((candidate) => (
+                    <article key={candidate.id} className="empresa-candidate-card">
+                      <div className="empresa-candidate-card__top">
+                        <div className="empresa-avatar empresa-avatar--candidate">{initialsFromName(candidate.nombre)}</div>
+                        <div>
+                          <h3>{candidate.nombre}</h3>
+                          <p>Ciclo: {candidate.ciclo}</p>
+                        </div>
+                      </div>
+
+                      <p className="empresa-candidate-card__meta">
+                        <strong>{candidate.municipio}</strong> &nbsp;Disponibilidad: {candidate.disponibilidad}
+                      </p>
+
+                      <div className="empresa-vacancy-card__footer">
+                        <button type="button" className="empresa-cta empresa-cta--blue">Ver Perfil</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <button type="button" className="empresa-inline-link">Gestionar vacantes</button>
+              </section>
+            </div>
+
+            <div className="empresa-dashboard__column empresa-dashboard__column--side">
+              <section className="empresa-panel empresa-panel--compact">
+                <div className="empresa-panel__header">
+                  <h2>Historial de Colaboraciones</h2>
+                </div>
+
+                {loading ? (
+                  <p className="empresa-empty-state">Cargando...</p>
+                ) : vacantes.length === 0 ? (
+                  <p className="empresa-empty-state">Sin historial aún.</p>
+                ) : vacantes.slice(0, 3).map((v) => (
+                  <article key={v.id} className="empresa-side-card">
+                    <div className="empresa-side-card__icon">⚲</div>
+                    <div>
+                      <h3>{v.titulo}</h3>
+                      <p>{v.ciclo}</p>
+                      <span>{v.municipio} · {v.modalidad}</span>
+                    </div>
+                  </article>
+                ))}
+
+                <button type="button" className="empresa-secondary-link">Ver Historial</button>
+              </section>
+
+              <section className="empresa-panel empresa-panel--compact">
+                <div className="empresa-panel__header">
+                  <h2>Candidaturas Recientes</h2>
+                </div>
+
+                <div className="empresa-application-list">
+                  {loading ? (
+                    <p className="empresa-empty-state">Cargando...</p>
+                  ) : candidaturas.length === 0 ? (
+                    <p className="empresa-empty-state">No hay candidaturas recientes.</p>
+                  ) : candidaturas.map((application) => (
+                    <article key={application.id} className="empresa-application-item">
+                      <div className="empresa-avatar empresa-avatar--application">{initialsFromName(application.candidato)}</div>
+                      <div className="empresa-application-item__body">
+                        <h3>{application.candidato}</h3>
+                        <p>{application.vacante} ({application.municipio} · {application.modalidad})</p>
+                      </div>
+                      <span>{application.fecha}</span>
+                    </article>
+                  ))}
+                </div>
+
+                <button type="button" className="empresa-secondary-link">Ver todas</button>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
