@@ -176,6 +176,245 @@
     linear-gradient(180deg, #eef4ff 0%, #f5f8fd 100%);
 }
 
+.dashboard-page--alumno,
+.dashboard-page--centro {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+
+.dashboard-page--alumno {
+  background:
+    radial-gradient(circle at top center, rgba(255, 255, 255, 0.96), rgba(230, 246, 255, 0.75) 36%, rgba(229, 240, 251, 0.98) 66%),
+    linear-gradient(180deg, #eef8ff 0%, #f2f7ff 100%);
+}
+
+.dashboard-page--centro {
+  background:
+    radial-gradient(circle at top center, rgba(255, 255, 255, 0.96), rgba(238, 243, 255, 0.76) 34%, rgba(233, 237, 248, 0.98) 66%),
+    linear-gradient(180deg, #f1f4ff 0%, #f5f7fd 100%);
+}
+
+.alumno-sidebar {
+  background: linear-gradient(180deg, #0863bf 0%, #1482d6 48%, #0e6cb9 100%);
+}
+
+.centro-sidebar {
+  background: linear-gradient(180deg, #27428f 0%, #3559b2 48%, #263f86 100%);
+}
+
+.role-topbar--alumno {
+  border-bottom-color: rgba(176, 206, 236, 0.8);
+}
+
+.role-topbar--centro {
+  border-bottom-color: rgba(181, 190, 230, 0.85);
+}
+
+.role-hero {
+  border-radius: 20px;
+  padding: 20px 22px;
+  color: #ffffff;
+}
+
+.role-hero--alumno {
+  background: linear-gradient(120deg, #0f7ccb 0%, #16a0e0 55%, #40b8f0 100%);
+}
+
+.role-hero--centro {
+  background: linear-gradient(120deg, #294693 0%, #3a61bb 55%, #5276ce 100%);
+}
+
+.role-hero h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.role-hero p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.role-dashboard {
+  width: min(1120px, 100%);
+  display: grid;
+  gap: 20px;
+}
+
+.role-dashboard__header {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.role-dashboard__header h1 {
+  margin: 0;
+  color: #14295f;
+  font-size: 28px;
+}
+
+.role-dashboard__header p {
+  margin: 4px 0 0;
+  color: #5f6c8e;
+}
+
+.role-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.role-kpi-card {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.role-kpi-card h2 {
+  margin: 0;
+  color: #677594;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.role-kpi-card p {
+  margin: 8px 0 4px;
+  color: #162d66;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.role-kpi-card span {
+  color: #66708c;
+  font-size: 13px;
+}
+
+.role-panel {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.role-panel--compact {
+  min-height: 200px;
+}
+
+.role-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.role-panel__header h2 {
+  margin: 0;
+  color: #1f3363;
+  font-size: 20px;
+}
+
+.role-table-wrap {
+  overflow-x: auto;
+}
+
+.role-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.role-table th,
+.role-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e6ecf5;
+  text-align: left;
+  color: #34405f;
+  font-size: 14px;
+}
+
+.role-table th {
+  color: #5c6988;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.role-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.role-profile-item {
+  background: #f5f8ff;
+  border: 1px solid #e1e8f6;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.role-profile-item span {
+  color: #6a7692;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.role-profile-item strong {
+  color: #1c315f;
+  font-size: 15px;
+}
+
+.role-list {
+  display: grid;
+  gap: 10px;
+}
+
+.role-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e1e8f6;
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+.role-list-item h3 {
+  margin: 0;
+  color: #1b3264;
+  font-size: 16px;
+}
+
+.role-list-item p {
+  margin: 4px 0 0;
+  color: #6b7590;
+  font-size: 13px;
+}
+
+.role-pill {
+  background: #eef2ff;
+  color: #3349a1;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.role-pill--blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .empresa-sidebar {
   position: sticky;
   top: 0;
@@ -1172,6 +1411,29 @@
   .register-form .register-next-button {
     width: 100%;
     margin-top: 14px;
+  }
+
+  .role-dashboard__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .role-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-page--alumno,
+  .dashboard-page--centro {
+    grid-template-columns: 1fr;
+  }
+
+  .role-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-list-item {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { clearSession, getUser } from '../services/auth'
+import AlumnoDashboard from '../components/dashboard/AlumnoDashboard'
+import CentroDashboard from '../components/dashboard/CentroDashboard'
 import EmpresaSidebar from '../components/EmpresaSidebar'
 
 function buildGreeting() {
@@ -37,13 +39,19 @@ function DashboardPage() {
   const [vacantes, setVacantes] = useState([])
   const [candidatos, setCandidatos] = useState([])
   const [candidaturas, setCandidaturas] = useState([])
+  const [alumnoPerfil, setAlumnoPerfil] = useState(null)
+  const [alumnoVacantes, setAlumnoVacantes] = useState([])
+  const [centroResumen, setCentroResumen] = useState(null)
+  const [centroAlumnos, setCentroAlumnos] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
 
     const loadData = async () => {
       try {
+        setError('')
         const meRes = await api.get('/me')
         const currentUser = meRes.data.user
 
@@ -62,14 +70,52 @@ function DashboardPage() {
           setVacantes(dashRes.data.vacantes)
           setCandidatos(dashRes.data.candidatos_recomendados)
           setCandidaturas(dashRes.data.candidaturas_recientes)
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
+        } else if (currentUser?.rol === 'alumno') {
+          const alumnoRes = await api.get('/alumno/dashboard')
+          if (!active) {
+            return
+          }
+
+          setAlumnoPerfil(alumnoRes.data.perfil)
+          setCandidaturas(alumnoRes.data.mis_candidaturas)
+          setAlumnoVacantes(alumnoRes.data.vacantes_sugeridas)
+          setVacantes([])
+          setCandidatos([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
+        } else if (currentUser?.rol === 'centro') {
+          const centroRes = await api.get('/centro/dashboard')
+          if (!active) {
+            return
+          }
+
+          setCentroResumen(centroRes.data.resumen)
+          setCentroAlumnos(centroRes.data.alumnos_recientes)
+          setVacantes([])
+          setCandidatos([])
+          setCandidaturas([])
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
         } else {
           setVacantes([])
           setCandidatos([])
           setCandidaturas([])
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
         }
-      } catch {
-        clearSession()
-        navigate('/login', { replace: true })
+      } catch (requestError) {
+        if (requestError?.response?.status === 401) {
+          clearSession()
+          navigate('/login', { replace: true })
+        } else {
+          setError(requestError?.response?.data?.message || 'No se pudieron cargar los datos del dashboard.')
+        }
       } finally {
         if (active) setLoading(false)
       }
@@ -98,6 +144,35 @@ function DashboardPage() {
   const greeting = buildGreeting()
   const initials = initialsFromName(userName)
 
+  if (userRole === 'centro') {
+    return (
+      <CentroDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        resumen={centroResumen}
+        alumnos={centroAlumnos}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
+  if (userRole === 'alumno') {
+    return (
+      <AlumnoDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        perfil={alumnoPerfil}
+        candidaturas={candidaturas}
+        vacantes={alumnoVacantes}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
   if (userRole !== 'empresa') {
     return (
       <div className="dashboard-page">
@@ -106,7 +181,7 @@ function DashboardPage() {
             <h1>Hola, {userName}</h1>
             <p>{greeting}</p>
             <p>Has iniciado sesión como {userRole}.</p>
-            <p>Tu panel específico estará disponible próximamente.</p>
+            {error && <p className="error-box">{error}</p>}
             <button type="button" className="login-button" onClick={handleLogout}>Cerrar sesión</button>
           </section>
         </main>
