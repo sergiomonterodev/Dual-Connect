@@ -345,6 +345,45 @@
   text-transform: uppercase;
 }
 
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 8px;
+  border: 1px solid #dce5f5;
+  border-radius: 14px;
+  background: #f6f9ff;
+}
+
+.role-tab {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #d6e0f2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3d4c6f;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-tab.is-active {
+  border-color: #2f61dc;
+  background: #e8efff;
+  color: #1f47aa;
+  box-shadow: 0 4px 10px rgba(47, 97, 220, 0.18);
+}
+
+@media (max-width: 900px) {
+  .role-tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
 .role-profile-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -405,6 +444,30 @@
   display: grid;
   gap: 10px;
   justify-items: end;
+}
+
+.role-vacancy-card__content {
+  min-width: 0;
+}
+
+.role-vacancy-details {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #d8e3f6;
+  background: #f4f8ff;
+}
+
+.role-vacancy-details p {
+  margin: 6px 0 0;
+}
+
+.role-details-toggle {
+  width: 100%;
+  margin-top: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .role-list-item__actions .empresa-cta {
