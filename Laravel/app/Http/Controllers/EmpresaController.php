@@ -4,12 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\Candidatura;
+use App\Models\Ciclo;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class EmpresaController extends Controller
 {
+    private function mapVacanteForDashboard(Vacante $vacante): array
+    {
+        $fechaPublicacion = $vacante->fecha_publicacion instanceof Carbon
+            ? $vacante->fecha_publicacion->copy()
+            : Carbon::parse($vacante->fecha_publicacion);
+
+        // Regla actual: cada vacante permanece abierta 30 dias desde su publicacion.
+        $fechaCierre = $fechaPublicacion->copy()->addDays(30);
+        $diasRestantes = max(0, Carbon::now()->startOfDay()->diffInDays($fechaCierre, false));
+
+        return [
+            'id'            => $vacante->id_vacante,
+            'titulo'        => $vacante->titulo,
+            'municipio'     => $vacante->municipio,
+            'modalidad'     => $vacante->modalidad,
+            'estado'        => $vacante->estado,
+            'ciclo'         => $vacante->ciclo?->nombre ?? '-',
+            'num_plazas'    => $vacante->num_plazas,
+            'fecha_cierre'  => $fechaCierre->toDateString(),
+            'dias_restantes' => $diasRestantes,
+            'candidaturas'  => $vacante->candidaturas_count,
+            'inscritos'     => $vacante->candidaturas
+                ->map(fn($candidatura) => [
+                    'id' => $candidatura->id_candidatura,
+                    'nombre' => $candidatura->alumno?->usuario?->nombre ?? 'Alumno',
+                    'estado' => $candidatura->estado,
+                    'fecha' => $candidatura->created_at?->diffForHumans() ?? '-',
+                ])
+                ->values(),
+        ];
+    }
+
     /**
      * Devuelve los datos del dashboard para la empresa autenticada:
      * - Sus vacantes activas con ciclo y número de candidaturas
@@ -37,25 +71,7 @@ class EmpresaController extends Controller
             ->withCount('candidaturas')
             ->orderByDesc('fecha_publicacion')
             ->get()
-            ->map(fn($v) => [
-                'id'           => $v->id_vacante,
-                'titulo'       => $v->titulo,
-                'municipio'    => $v->municipio,
-                'modalidad'    => $v->modalidad,
-                'estado'       => $v->estado,
-                'ciclo'        => $v->ciclo?->nombre ?? '-',
-                'num_plazas'   => $v->num_plazas,
-                'candidaturas' => $v->candidaturas_count,
-                'inscritos'    => $v->candidaturas
-                    ->take(10)
-                    ->map(fn($candidatura) => [
-                        'id' => $candidatura->id_candidatura,
-                        'nombre' => $candidatura->alumno?->usuario?->nombre ?? 'Alumno',
-                        'estado' => $candidatura->estado,
-                        'fecha' => $candidatura->created_at?->diffForHumans() ?? '-',
-                    ])
-                    ->values(),
-            ]);
+            ->map(fn($v) => $this->mapVacanteForDashboard($v));
 
         $vacanteIds = Vacante::where('id_empresa', $empresa->id_empresa)
             ->pluck('id_vacante');
@@ -97,9 +113,61 @@ class EmpresaController extends Controller
 
         return response()->json([
             'vacantes'              => $vacantes,
+            'ciclos'               => Ciclo::orderBy('nombre')->get(['id_ciclo', 'nombre'])
+                ->map(fn($ciclo) => [
+                    'id' => $ciclo->id_ciclo,
+                    'nombre' => $ciclo->nombre,
+                ])
+                ->values(),
             'candidaturas_recientes' => $candidaturasRecientes,
             'candidatos_recomendados' => $candidatos,
         ]);
+    }
+
+    public function createVacante(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $data = $request->validate([
+            'id_ciclo' => ['required', 'exists:ciclos,id_ciclo'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'descripcion' => ['required', 'string', 'min:20'],
+            'modalidad' => ['required', 'in:Presencial,Remoto,Híbrido'],
+            'municipio' => ['required', 'string', 'max:255'],
+            'num_plazas' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $vacante = Vacante::create([
+            'id_empresa' => $empresa->id_empresa,
+            'id_ciclo' => $data['id_ciclo'],
+            'titulo' => $data['titulo'],
+            'descripcion' => $data['descripcion'],
+            'modalidad' => $data['modalidad'],
+            'municipio' => $data['municipio'],
+            'num_plazas' => $data['num_plazas'],
+            'fecha_publicacion' => Carbon::today()->toDateString(),
+            'estado' => 'Abierta',
+            'sector_empresa' => $empresa->sector,
+            'lugar_practicas' => $empresa->direccion,
+        ]);
+
+        $vacante->load([
+            'ciclo:id_ciclo,nombre',
+            'candidaturas' => fn($query) => $query
+                ->with('alumno.usuario:id_usuario,nombre')
+                ->orderByDesc('created_at'),
+        ])->loadCount('candidaturas');
+
+        return response()->json([
+            'message' => 'Vacante creada correctamente.',
+            'vacante' => $this->mapVacanteForDashboard($vacante),
+        ], 201);
     }
 
     public function updateCandidaturaEstado(Request $request, Candidatura $candidatura): JsonResponse

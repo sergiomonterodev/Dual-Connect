@@ -379,7 +379,7 @@
 }
 
 .role-tabs--empresa {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .role-grid--empresa {
@@ -975,6 +975,47 @@
   margin: 2px 0 0;
   color: #6f7b95;
   font-size: 12px;
+}
+
+.empresa-vacancy-form {
+  display: grid;
+  gap: 12px;
+}
+
+.empresa-vacancy-form label {
+  display: grid;
+  gap: 6px;
+  color: #3a4766;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.empresa-vacancy-form input,
+.empresa-vacancy-form select,
+.empresa-vacancy-form textarea {
+  width: 100%;
+  border: 1px solid #d6e0f2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #22304e;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.empresa-vacancy-form textarea {
+  resize: vertical;
+}
+
+.empresa-vacancy-form__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .empresa-vacancy-form__row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .empresa-dots {

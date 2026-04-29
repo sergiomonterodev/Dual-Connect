@@ -33,10 +33,23 @@ function initialsFromName(name) {
     .join('')
 }
 
+function formatDate(dateString) {
+  if (!dateString) {
+    return '-'
+  }
+
+  return new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(dateString))
+}
+
 function DashboardPage() {
   const navigate = useNavigate()
   const [user, setUser] = useState(getUser())
   const [vacantes, setVacantes] = useState([])
+  const [ciclosEmpresa, setCiclosEmpresa] = useState([])
   const [candidatos, setCandidatos] = useState([])
   const [candidaturas, setCandidaturas] = useState([])
   const [alumnoPerfil, setAlumnoPerfil] = useState(null)
@@ -45,8 +58,17 @@ function DashboardPage() {
   const [centroAlumnos, setCentroAlumnos] = useState([])
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
   const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
-  const [activeEmpresaTab, setActiveEmpresaTab] = useState('vacantes')
   const [expandedVacancyCandidatesId, setExpandedVacancyCandidatesId] = useState(null)
+  const [activeEmpresaTab, setActiveEmpresaTab] = useState('vacantes')
+  const [creatingVacancy, setCreatingVacancy] = useState(false)
+  const [newVacancyForm, setNewVacancyForm] = useState({
+    id_ciclo: '',
+    titulo: '',
+    descripcion: '',
+    modalidad: 'Presencial',
+    municipio: '',
+    num_plazas: 1,
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -72,6 +94,7 @@ function DashboardPage() {
           }
 
           setVacantes(dashRes.data.vacantes)
+          setCiclosEmpresa(dashRes.data.ciclos || [])
           setCandidatos(dashRes.data.candidatos_recomendados)
           setCandidaturas(dashRes.data.candidaturas_recientes)
           setAlumnoPerfil(null)
@@ -190,6 +213,36 @@ function DashboardPage() {
     setExpandedVacancyCandidatesId((current) => (current === vacancyId ? null : vacancyId))
   }
 
+  const handleVacancyFormChange = (event) => {
+    const { name, value } = event.target
+    setNewVacancyForm((current) => ({
+      ...current,
+      [name]: name === 'num_plazas' ? Number(value) : value,
+    }))
+  }
+
+  const handleCreateVacancy = async (event) => {
+    event.preventDefault()
+
+    try {
+      setCreatingVacancy(true)
+      setError('')
+      const response = await api.post('/empresa/vacantes', newVacancyForm)
+      setVacantes((current) => [response.data.vacante, ...current])
+      setNewVacancyForm((current) => ({
+        ...current,
+        titulo: '',
+        descripcion: '',
+        num_plazas: 1,
+      }))
+      setActiveEmpresaTab('vacantes')
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo crear la vacante.')
+    } finally {
+      setCreatingVacancy(false)
+    }
+  }
+
   const userName = user?.nombre || 'Empresa'
   const userRole = user?.rol || 'usuario'
   const greeting = buildGreeting()
@@ -283,24 +336,10 @@ function DashboardPage() {
             </button>
             <button
               type="button"
-              className={`role-tab ${activeEmpresaTab === 'historial' ? 'is-active' : ''}`}
-              onClick={() => setActiveEmpresaTab('historial')}
+              className={`role-tab ${activeEmpresaTab === 'crear-vacante' ? 'is-active' : ''}`}
+              onClick={() => setActiveEmpresaTab('crear-vacante')}
             >
-              Historial de Colaboraciones
-            </button>
-            <button
-              type="button"
-              className={`role-tab ${activeEmpresaTab === 'candidatos' ? 'is-active' : ''}`}
-              onClick={() => setActiveEmpresaTab('candidatos')}
-            >
-              Candidatos Recomendados
-            </button>
-            <button
-              type="button"
-              className={`role-tab ${activeEmpresaTab === 'candidaturas' ? 'is-active' : ''}`}
-              onClick={() => setActiveEmpresaTab('candidaturas')}
-            >
-              Candidaturas Recientes
+              Crear Vacante
             </button>
           </section>
 
@@ -330,6 +369,8 @@ function DashboardPage() {
 
                         <div className="empresa-vacancy-card__meta">
                           <span>Ciclo: {vacancy.ciclo}</span>
+                          <span>Cierra: {formatDate(vacancy.fecha_cierre)}</span>
+                          <span>{vacancy.dias_restantes} dia{vacancy.dias_restantes === 1 ? '' : 's'} restantes</span>
                           <div className="empresa-dots" aria-hidden="true">
                             <span />
                             <span />
@@ -373,110 +414,97 @@ function DashboardPage() {
                 </section>
               )}
 
-              {activeEmpresaTab === 'historial' && (
+              {activeEmpresaTab === 'crear-vacante' && (
                 <section className="empresa-panel empresa-panel--compact">
                   <div className="empresa-panel__header">
-                    <h2>Historial de Colaboraciones</h2>
+                    <h2>Crear Vacante</h2>
                   </div>
 
-                  {loading ? (
-                    <p className="empresa-empty-state">Cargando...</p>
-                  ) : vacantes.length === 0 ? (
-                    <p className="empresa-empty-state">Sin historial aún.</p>
-                  ) : vacantes.slice(0, 6).map((v) => (
-                    <article key={v.id} className="empresa-side-card">
-                      <div className="empresa-side-card__icon">⚲</div>
-                      <div>
-                        <h3>{v.titulo}</h3>
-                        <p>{v.ciclo}</p>
-                        <span>{v.municipio} · {v.modalidad}</span>
-                      </div>
-                    </article>
-                  ))}
+                  <form className="empresa-vacancy-form" onSubmit={handleCreateVacancy}>
+                    <label>
+                      Titulo
+                      <input
+                        name="titulo"
+                        type="text"
+                        value={newVacancyForm.titulo}
+                        onChange={handleVacancyFormChange}
+                        required
+                      />
+                    </label>
 
-                  <button type="button" className="empresa-secondary-link">Ver Historial</button>
-                </section>
-              )}
+                    <label>
+                      Ciclo
+                      <select
+                        name="id_ciclo"
+                        value={newVacancyForm.id_ciclo}
+                        onChange={handleVacancyFormChange}
+                        required
+                      >
+                        <option value="">Selecciona un ciclo</option>
+                        {ciclosEmpresa.map((ciclo) => (
+                          <option key={ciclo.id} value={ciclo.id}>{ciclo.nombre}</option>
+                        ))}
+                      </select>
+                    </label>
 
-              {activeEmpresaTab === 'candidatos' && (
-                <section className="empresa-panel">
-                  <div className="empresa-panel__header">
-                    <h2>Candidatos Recomendados</h2>
-                  </div>
+                    <label>
+                      Descripcion
+                      <textarea
+                        name="descripcion"
+                        rows={4}
+                        value={newVacancyForm.descripcion}
+                        onChange={handleVacancyFormChange}
+                        required
+                      />
+                    </label>
 
-                  <div className="empresa-card-grid empresa-card-grid--candidates">
-                    {loading ? (
-                      <p className="empresa-empty-state">Cargando candidatos...</p>
-                    ) : candidatos.length === 0 ? (
-                      <p className="empresa-empty-state">No hay candidatos disponibles.</p>
-                    ) : candidatos.map((candidate) => (
-                      <article key={candidate.id} className="empresa-candidate-card">
-                        <div className="empresa-candidate-card__top">
-                          <div className="empresa-avatar empresa-avatar--candidate">{initialsFromName(candidate.nombre)}</div>
-                          <div>
-                            <h3>{candidate.nombre}</h3>
-                            <p>Ciclo: {candidate.ciclo}</p>
-                          </div>
-                        </div>
+                    <div className="empresa-vacancy-form__row">
+                      <label>
+                        Modalidad
+                        <select
+                          name="modalidad"
+                          value={newVacancyForm.modalidad}
+                          onChange={handleVacancyFormChange}
+                        >
+                          <option value="Presencial">Presencial</option>
+                          <option value="Remoto">Remoto</option>
+                          <option value="Híbrido">Híbrido</option>
+                        </select>
+                      </label>
 
-                        <p className="empresa-candidate-card__meta">
-                          <strong>{candidate.municipio}</strong> &nbsp;Disponibilidad: {candidate.disponibilidad}
-                        </p>
+                      <label>
+                        Municipio
+                        <input
+                          name="municipio"
+                          type="text"
+                          value={newVacancyForm.municipio}
+                          onChange={handleVacancyFormChange}
+                          required
+                        />
+                      </label>
 
-                        <div className="empresa-vacancy-card__footer">
-                          <button type="button" className="empresa-cta empresa-cta--blue">Ver Perfil</button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                      <label>
+                        Numero de plazas
+                        <input
+                          name="num_plazas"
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={newVacancyForm.num_plazas}
+                          onChange={handleVacancyFormChange}
+                          required
+                        />
+                      </label>
+                    </div>
 
-                  <button type="button" className="empresa-inline-link">Gestionar vacantes</button>
-                </section>
-              )}
-
-              {activeEmpresaTab === 'candidaturas' && (
-                <section className="empresa-panel empresa-panel--compact">
-                  <div className="empresa-panel__header">
-                    <h2>Candidaturas Recientes</h2>
-                  </div>
-
-                  <div className="empresa-application-list">
-                    {loading ? (
-                      <p className="empresa-empty-state">Cargando...</p>
-                    ) : candidaturas.length === 0 ? (
-                      <p className="empresa-empty-state">No hay candidaturas recientes.</p>
-                    ) : candidaturas.map((application) => (
-                      <article key={application.id} className="empresa-application-item">
-                        <div className="empresa-avatar empresa-avatar--application">{initialsFromName(application.candidato)}</div>
-                        <div className="empresa-application-item__body">
-                          <h3>{application.candidato}</h3>
-                          <p>{application.vacante} ({application.municipio} · {application.modalidad})</p>
-                          <div className="empresa-application-item__actions">
-                            <span className={`empresa-estado-pill empresa-estado-pill--${application.estado?.toLowerCase().replace(' ', '-')}`}>{application.estado}</span>
-                            <button
-                              type="button"
-                              className="empresa-cta empresa-cta--green"
-                              onClick={() => handleApplicationStatusChange(application.id, 'Aceptada')}
-                              disabled={updatingCandidaturaId === application.id || application.estado === 'Aceptada'}
-                            >
-                              Aceptar
-                            </button>
-                            <button
-                              type="button"
-                              className="empresa-cta empresa-cta--blue"
-                              onClick={() => handleApplicationStatusChange(application.id, 'Rechazada')}
-                              disabled={updatingCandidaturaId === application.id || application.estado === 'Rechazada'}
-                            >
-                              Rechazar
-                            </button>
-                          </div>
-                        </div>
-                        <span>{application.fecha}</span>
-                      </article>
-                    ))}
-                  </div>
-
-                  <button type="button" className="empresa-secondary-link">Ver todas</button>
+                    <button
+                      type="submit"
+                      className="empresa-cta empresa-cta--green"
+                      disabled={creatingVacancy}
+                    >
+                      {creatingVacancy ? 'Creando vacante...' : 'Crear vacante'}
+                    </button>
+                  </form>
                 </section>
               )}
             </div>
