@@ -122,11 +122,9 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                   )}
                 </section>
               )}
-            </div>
 
-            <div className="empresa-dashboard__column empresa-dashboard__column--side">
               {activeTab === 'vacantes' && (
-                <section className="role-panel role-panel--compact">
+                <section className="role-panel">
                   <div className="role-panel__header">
                     <h2>Vacantes Sugeridas</h2>
                   </div>
