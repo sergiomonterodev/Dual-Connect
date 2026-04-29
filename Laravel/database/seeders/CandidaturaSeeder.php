@@ -16,17 +16,31 @@ class CandidaturaSeeder extends Seeder
      */
     public function run(): void
     {
-        $alumnos = Alumno::limit(10)->get();
-        $vacantes = Vacante::limit(10)->get();
-        $estados = ['Pendiente', 'Aceptada', 'Rechazada', 'En entrevista'];
+        $alumnos = Alumno::orderBy('id_alumno')->get();
+        $vacantes = Vacante::orderBy('id_vacante')->get();
 
-        for ($i = 0; $i < 10; $i++) {
-            Candidatura::create([
-                'id_alumno' => $alumnos[$i]->id_alumno,
-                'id_vacante' => $vacantes[$i]->id_vacante,
-                'fecha_solicitud' => Carbon::now()->subDays(rand(1, 60)),
-                'estado' => $estados[array_rand($estados)]
-            ]);
+        if ($alumnos->isEmpty() || $vacantes->isEmpty()) {
+            return;
+        }
+
+        $estados = ['Pendiente', 'Aceptada', 'Rechazada'];
+        $candidaturasPorVacante = min(3, $alumnos->count());
+
+        foreach ($vacantes as $vacanteIndex => $vacante) {
+            for ($slot = 0; $slot < $candidaturasPorVacante; $slot++) {
+                $alumno = $alumnos[($vacanteIndex + $slot) % $alumnos->count()];
+
+                Candidatura::updateOrCreate(
+                    [
+                        'id_alumno' => $alumno->id_alumno,
+                        'id_vacante' => $vacante->id_vacante,
+                    ],
+                    [
+                        'fecha_solicitud' => Carbon::now()->subDays(($vacanteIndex * 3) + $slot + 1)->toDateString(),
+                        'estado' => $estados[$slot % count($estados)],
+                    ]
+                );
+            }
         }
     }
 }

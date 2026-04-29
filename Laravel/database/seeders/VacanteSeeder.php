@@ -152,6 +152,8 @@ class VacanteSeeder extends Seeder
             $ciclo = $ciclos[$index % $ciclos->count()];
             $modalidad = $modalidades[array_rand($modalidades)];
             $curso = $cursos[array_rand($cursos)];
+            $esCerrada = $index % 3 === 0;
+            $diasDesdePublicacion = $esCerrada ? rand(31, 90) : rand(1, 25);
 
             Vacante::create([
                 'id_empresa' => $empresa->id_empresa,
@@ -180,8 +182,8 @@ class VacanteSeeder extends Seeder
                 'permite_remoto_municipio' => $modalidad !== 'Presencial',
                 'municipio' => $empresa->municipio,
                 'num_plazas' => rand(1, 4),
-                'fecha_publicacion' => Carbon::now()->subDays($index + 1)->toDateString(),
-                'estado' => 'Abierta'
+                'fecha_publicacion' => Carbon::now()->subDays($diasDesdePublicacion)->toDateString(),
+                'estado' => $esCerrada ? 'Cerrada' : 'Abierta'
             ]);
         }
     }

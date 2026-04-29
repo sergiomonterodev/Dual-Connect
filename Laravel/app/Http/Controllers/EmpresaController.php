@@ -14,20 +14,25 @@ class EmpresaController extends Controller
 {
     private function mapVacanteForDashboard(Vacante $vacante): array
     {
+        $hoy = Carbon::now()->startOfDay();
         $fechaPublicacion = $vacante->fecha_publicacion instanceof Carbon
             ? $vacante->fecha_publicacion->copy()
             : Carbon::parse($vacante->fecha_publicacion);
 
         // Regla actual: cada vacante permanece abierta 30 dias desde su publicacion.
         $fechaCierre = $fechaPublicacion->copy()->addDays(30);
-        $diasRestantes = max(0, Carbon::now()->startOfDay()->diffInDays($fechaCierre, false));
+        $esCerrada = $hoy->greaterThanOrEqualTo($fechaCierre->copy()->startOfDay());
+        $diasRestantes = $esCerrada ? 0 : $hoy->diffInDays($fechaCierre, false);
 
         return [
             'id'            => $vacante->id_vacante,
+            'id_ciclo'      => $vacante->id_ciclo,
             'titulo'        => $vacante->titulo,
+            'descripcion'   => $vacante->descripcion,
             'municipio'     => $vacante->municipio,
             'modalidad'     => $vacante->modalidad,
-            'estado'        => $vacante->estado,
+            'estado'        => $esCerrada ? 'Cerrada' : 'Abierta',
+            'es_cerrada'    => $esCerrada,
             'ciclo'         => $vacante->ciclo?->nombre ?? '-',
             'num_plazas'    => $vacante->num_plazas,
             'fecha_cierre'  => $fechaCierre->toDateString(),
@@ -39,6 +44,14 @@ class EmpresaController extends Controller
                     'nombre' => $candidatura->alumno?->usuario?->nombre ?? 'Alumno',
                     'estado' => $candidatura->estado,
                     'fecha' => $candidatura->created_at?->diffForHumans() ?? '-',
+                    'detalles' => [
+                        'dni' => $candidatura->alumno?->dni,
+                        'curso' => $candidatura->alumno?->curso,
+                        'ciclo' => $candidatura->alumno?->ciclo?->nombre,
+                        'municipio' => $candidatura->alumno?->municipio,
+                        'disponibilidad' => $candidatura->alumno?->disponibilidad,
+                        'cv_url' => $candidatura->alumno?->cv_url,
+                    ],
                 ])
                 ->values(),
         ];
@@ -65,7 +78,11 @@ class EmpresaController extends Controller
             ->with([
                 'ciclo:id_ciclo,nombre',
                 'candidaturas' => fn($query) => $query
-                    ->with('alumno.usuario:id_usuario,nombre')
+                    ->with([
+                        'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                        'alumno.usuario:id_usuario,nombre',
+                        'alumno.ciclo:id_ciclo,nombre',
+                    ])
                     ->orderByDesc('created_at'),
             ])
             ->withCount('candidaturas')
@@ -113,6 +130,8 @@ class EmpresaController extends Controller
 
         return response()->json([
             'vacantes'              => $vacantes,
+            'vacantes_activas'      => $vacantes->where('es_cerrada', false)->values(),
+            'vacantes_cerradas'     => $vacantes->where('es_cerrada', true)->values(),
             'ciclos'               => Ciclo::orderBy('nombre')->get(['id_ciclo', 'nombre'])
                 ->map(fn($ciclo) => [
                     'id' => $ciclo->id_ciclo,
@@ -160,7 +179,11 @@ class EmpresaController extends Controller
         $vacante->load([
             'ciclo:id_ciclo,nombre',
             'candidaturas' => fn($query) => $query
-                ->with('alumno.usuario:id_usuario,nombre')
+                ->with([
+                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                    'alumno.usuario:id_usuario,nombre',
+                    'alumno.ciclo:id_ciclo,nombre',
+                ])
                 ->orderByDesc('created_at'),
         ])->loadCount('candidaturas');
 
@@ -168,6 +191,55 @@ class EmpresaController extends Controller
             'message' => 'Vacante creada correctamente.',
             'vacante' => $this->mapVacanteForDashboard($vacante),
         ], 201);
+    }
+
+    public function updateVacante(Request $request, Vacante $vacante): JsonResponse
+    {
+        /** @var \\App\\Models\\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        if ($vacante->id_empresa !== $empresa->id_empresa) {
+            return response()->json(['message' => 'No puedes editar esta vacante.'], 403);
+        }
+
+        $data = $request->validate([
+            'id_ciclo' => ['required', 'exists:ciclos,id_ciclo'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'descripcion' => ['required', 'string', 'min:20'],
+            'modalidad' => ['required', 'in:Presencial,Remoto,Híbrido'],
+            'municipio' => ['required', 'string', 'max:255'],
+            'num_plazas' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $vacante->update([
+            'id_ciclo' => $data['id_ciclo'],
+            'titulo' => $data['titulo'],
+            'descripcion' => $data['descripcion'],
+            'modalidad' => $data['modalidad'],
+            'municipio' => $data['municipio'],
+            'num_plazas' => $data['num_plazas'],
+        ]);
+
+        $vacante->load([
+            'ciclo:id_ciclo,nombre',
+            'candidaturas' => fn($query) => $query
+                ->with([
+                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                    'alumno.usuario:id_usuario,nombre',
+                    'alumno.ciclo:id_ciclo,nombre',
+                ])
+                ->orderByDesc('created_at'),
+        ])->loadCount('candidaturas');
+
+        return response()->json([
+            'message' => 'Vacante actualizada correctamente.',
+            'vacante' => $this->mapVacanteForDashboard($vacante),
+        ]);
     }
 
     public function updateCandidaturaEstado(Request $request, Candidatura $candidatura): JsonResponse
