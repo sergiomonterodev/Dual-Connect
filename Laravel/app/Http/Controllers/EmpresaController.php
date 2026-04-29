@@ -28,7 +28,12 @@ class EmpresaController extends Controller
 
         // Vacantes de la empresa con ciclo relacionado y contador de candidaturas
         $vacantes = Vacante::where('id_empresa', $empresa->id_empresa)
-            ->with('ciclo:id_ciclo,nombre')
+            ->with([
+                'ciclo:id_ciclo,nombre',
+                'candidaturas' => fn($query) => $query
+                    ->with('alumno.usuario:id_usuario,nombre')
+                    ->orderByDesc('created_at'),
+            ])
             ->withCount('candidaturas')
             ->orderByDesc('fecha_publicacion')
             ->get()
@@ -41,6 +46,15 @@ class EmpresaController extends Controller
                 'ciclo'        => $v->ciclo?->nombre ?? '-',
                 'num_plazas'   => $v->num_plazas,
                 'candidaturas' => $v->candidaturas_count,
+                'inscritos'    => $v->candidaturas
+                    ->take(10)
+                    ->map(fn($candidatura) => [
+                        'id' => $candidatura->id_candidatura,
+                        'nombre' => $candidatura->alumno?->usuario?->nombre ?? 'Alumno',
+                        'estado' => $candidatura->estado,
+                        'fecha' => $candidatura->created_at?->diffForHumans() ?? '-',
+                    ])
+                    ->values(),
             ]);
 
         $vacanteIds = Vacante::where('id_empresa', $empresa->id_empresa)
