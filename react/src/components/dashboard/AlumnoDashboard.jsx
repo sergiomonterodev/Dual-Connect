@@ -1,6 +1,22 @@
 import AlumnoSidebar from '../AlumnoSidebar'
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, onLogout }) {
+function formatDate(dateString) {
+  if (!dateString) {
+    return 'Fecha pendiente'
+  }
+
+  return new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(dateString))
+}
+
+function yesNo(value) {
+  return value ? 'Si' : 'No'
+}
+
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, onLogout, onApplyToVacancy, applyingVacancyId }) {
   return (
     <div className="dashboard-page dashboard-page--alumno">
       <AlumnoSidebar candidaturasCount={candidaturas.length} onLogout={onLogout} />
@@ -62,6 +78,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                         <div>
                           <h3>{candidatura.vacante}</h3>
                           <p>{candidatura.empresa} · {candidatura.municipio} · {candidatura.modalidad}</p>
+                          <p>Solicitada el {formatDate(candidatura.fecha_solicitud)}</p>
                         </div>
                         <span className="role-pill">{candidatura.estado}</span>
                       </article>
@@ -87,9 +104,39 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                       <article className="role-list-item" key={vacante.id}>
                         <div>
                           <h3>{vacante.titulo}</h3>
-                          <p>{vacante.empresa} · {vacante.municipio} · {vacante.modalidad}</p>
+                          <p>{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
+                          <p>{vacante.descripcion}</p>
+                          <p>{vacante.ciclo} · {vacante.num_plazas} plaza{vacante.num_plazas !== 1 ? 's' : ''} · Publicada el {formatDate(vacante.fecha_publicacion)}</p>
+                          <p>Curso objetivo: {vacante.curso_objetivo} · Modalidad: {vacante.modalidad}</p>
+                          <p>Detalle modalidad: {vacante.modalidad_detalle || 'No especificado'}</p>
+                          {vacante.dias_presenciales && <p>Dias presenciales: {vacante.dias_presenciales}</p>}
+                          <p>Lugar de practicas: {vacante.lugar_practicas || '-'}</p>
+                          <p>Remoto desde municipio del alumno: {yesNo(vacante.permite_remoto_municipio)}</p>
+                          <p>Centros colaboradores: {vacante.centros_colaboradores || 'No especificado'}</p>
+                          <p>Modulos relacionados: {vacante.modulos_relacionados || 'No especificado'}</p>
+                          <p>Competencias: {vacante.competencias || 'No especificado'}</p>
+                          <p>Tareas principales: {vacante.tareas_principales || 'No especificado'}</p>
+                          <p>Herramientas: {vacante.herramientas || 'No especificado'}</p>
+                          <p>Objetivos formativos: {vacante.objetivos_formativos || 'No especificado'}</p>
+                          <p>Requisitos tecnicos: {vacante.requisitos_tecnicos || 'No especificado'}</p>
+                          <p>Requisitos personales: {vacante.requisitos_personales || 'No especificado'}</p>
+                          <p>Requisitos adicionales: {vacante.requisitos_adicionales || 'No especificado'}</p>
                         </div>
-                        <span className="role-pill role-pill--blue">{vacante.estado}</span>
+                        <div className="role-list-item__actions">
+                          <span className="role-pill role-pill--blue">{vacante.estado}</span>
+                          <button
+                            type="button"
+                            className={`empresa-cta ${vacante.aplicada ? 'empresa-cta--green' : 'empresa-cta--blue'}`}
+                            onClick={() => onApplyToVacancy(vacante.id)}
+                            disabled={vacante.aplicada || applyingVacancyId === vacante.id}
+                          >
+                            {vacante.aplicada
+                              ? 'Inscrito'
+                              : applyingVacancyId === vacante.id
+                                ? 'Enviando...'
+                                : 'Inscribirme'}
+                          </button>
+                        </div>
                       </article>
                     ))}
                   </div>

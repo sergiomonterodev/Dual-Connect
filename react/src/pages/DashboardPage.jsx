@@ -43,6 +43,8 @@ function DashboardPage() {
   const [alumnoVacantes, setAlumnoVacantes] = useState([])
   const [centroResumen, setCentroResumen] = useState(null)
   const [centroAlumnos, setCentroAlumnos] = useState([])
+  const [applyingVacancyId, setApplyingVacancyId] = useState(null)
+  const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -139,6 +141,49 @@ function DashboardPage() {
     }
   }
 
+  const handleApplyToVacancy = async (vacanteId) => {
+    try {
+      setApplyingVacancyId(vacanteId)
+      setError('')
+      const response = await api.post(`/alumno/vacantes/${vacanteId}/candidaturas`)
+      const nuevaCandidatura = response.data.candidatura
+
+      setCandidaturas((current) => [nuevaCandidatura, ...current])
+      setAlumnoVacantes((current) => current.map((vacante) => {
+        if (vacante.id !== vacanteId) {
+          return vacante
+        }
+
+        return {
+          ...vacante,
+          aplicada: true,
+          candidaturas: (vacante.candidaturas ?? 0) + 1,
+        }
+      }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo enviar la candidatura.')
+    } finally {
+      setApplyingVacancyId(null)
+    }
+  }
+
+  const handleApplicationStatusChange = async (candidaturaId, estado) => {
+    try {
+      setUpdatingCandidaturaId(candidaturaId)
+      setError('')
+      await api.patch(`/empresa/candidaturas/${candidaturaId}`, { estado })
+      setCandidaturas((current) => current.map((application) => (
+        application.id === candidaturaId
+          ? { ...application, estado }
+          : application
+      )))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar la candidatura.')
+    } finally {
+      setUpdatingCandidaturaId(null)
+    }
+  }
+
   const userName = user?.nombre || 'Empresa'
   const userRole = user?.rol || 'usuario'
   const greeting = buildGreeting()
@@ -169,6 +214,8 @@ function DashboardPage() {
         candidaturas={candidaturas}
         vacantes={alumnoVacantes}
         onLogout={handleLogout}
+        onApplyToVacancy={handleApplyToVacancy}
+        applyingVacancyId={applyingVacancyId}
       />
     )
   }
@@ -217,6 +264,8 @@ function DashboardPage() {
               <p>{greeting}</p>
             </div>
           </section>
+
+          {error && <p className="error-box">{error}</p>}
 
           <div className="empresa-dashboard__grid">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
@@ -337,6 +386,25 @@ function DashboardPage() {
                       <div className="empresa-application-item__body">
                         <h3>{application.candidato}</h3>
                         <p>{application.vacante} ({application.municipio} · {application.modalidad})</p>
+                        <div className="empresa-application-item__actions">
+                          <span className={`empresa-estado-pill empresa-estado-pill--${application.estado?.toLowerCase().replace(' ', '-')}`}>{application.estado}</span>
+                          <button
+                            type="button"
+                            className="empresa-cta empresa-cta--green"
+                            onClick={() => handleApplicationStatusChange(application.id, 'Aceptada')}
+                            disabled={updatingCandidaturaId === application.id || application.estado === 'Aceptada'}
+                          >
+                            Aceptar
+                          </button>
+                          <button
+                            type="button"
+                            className="empresa-cta empresa-cta--blue"
+                            onClick={() => handleApplicationStatusChange(application.id, 'Rechazada')}
+                            disabled={updatingCandidaturaId === application.id || application.estado === 'Rechazada'}
+                          >
+                            Rechazar
+                          </button>
+                        </div>
                       </div>
                       <span>{application.fecha}</span>
                     </article>

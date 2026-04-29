@@ -380,7 +380,7 @@
 .role-list-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 14px;
   border: 1px solid #e1e8f6;
@@ -398,6 +398,18 @@
   margin: 4px 0 0;
   color: #6b7590;
   font-size: 13px;
+}
+
+.role-list-item__actions {
+  min-width: 132px;
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+
+.role-list-item__actions .empresa-cta {
+  width: 100%;
+  padding: 10px 14px;
 }
 
 .role-pill {
@@ -798,6 +810,18 @@
   margin: 4px 0 0;
   color: #68758f;
   font-size: 14px;
+}
+
+.empresa-application-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.empresa-application-item__actions .empresa-cta {
+  padding: 8px 12px;
+  font-size: 13px;
 }
 
 .empresa-vacancy-card__icon,

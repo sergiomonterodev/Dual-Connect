@@ -14,9 +14,24 @@ class Vacante extends Model
     protected $fillable = [
         'id_empresa',
         'id_ciclo',
+        'curso_objetivo',
         'titulo',
+        'sector_empresa',
+        'centros_colaboradores',
         'descripcion',
+        'modulos_relacionados',
+        'competencias',
+        'tareas_principales',
+        'herramientas',
+        'objetivos_formativos',
+        'requisitos_tecnicos',
+        'requisitos_personales',
+        'requisitos_adicionales',
         'modalidad',
+        'modalidad_detalle',
+        'dias_presenciales',
+        'lugar_practicas',
+        'permite_remoto_municipio',
         'municipio',
         'num_plazas',
         'fecha_publicacion',
@@ -24,7 +39,8 @@ class Vacante extends Model
     ];
 
     protected $casts = [
-        'fecha_publicacion' => 'date'
+        'fecha_publicacion' => 'date',
+        'permite_remoto_municipio' => 'boolean',
     ];
 
     /**

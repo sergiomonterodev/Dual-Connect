@@ -6,6 +6,7 @@ use App\Models\Alumno;
 use App\Models\Candidatura;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class EmpresaController extends Controller
 {
@@ -52,7 +53,7 @@ class EmpresaController extends Controller
                 'vacante:id_vacante,titulo,municipio,modalidad',
             ])
             ->orderByDesc('created_at')
-            ->limit(5)
+            ->limit(10)
             ->get()
             ->map(fn($c) => [
                 'id'        => $c->id_candidatura,
@@ -84,6 +85,39 @@ class EmpresaController extends Controller
             'vacantes'              => $vacantes,
             'candidaturas_recientes' => $candidaturasRecientes,
             'candidatos_recomendados' => $candidatos,
+        ]);
+    }
+
+    public function updateCandidaturaEstado(Request $request, Candidatura $candidatura): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $data = $request->validate([
+            'estado' => ['required', 'in:Aceptada,Rechazada'],
+        ]);
+
+        $candidatura->load('vacante:id_vacante,id_empresa');
+
+        if (! $candidatura->vacante || $candidatura->vacante->id_empresa !== $empresa->id_empresa) {
+            return response()->json(['message' => 'No puedes gestionar esta candidatura.'], 403);
+        }
+
+        $candidatura->update([
+            'estado' => $data['estado'],
+        ]);
+
+        return response()->json([
+            'message' => 'Estado de la candidatura actualizado.',
+            'candidatura' => [
+                'id' => $candidatura->id_candidatura,
+                'estado' => $candidatura->estado,
+            ],
         ]);
     }
 }
