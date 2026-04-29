@@ -44,15 +44,28 @@ function DashboardPage() {
 
     const loadData = async () => {
       try {
-        const [meRes, dashRes] = await Promise.all([
-          api.get('/me'),
-          api.get('/empresa/dashboard'),
-        ])
-        if (active) {
-          setUser(meRes.data.user)
+        const meRes = await api.get('/me')
+        const currentUser = meRes.data.user
+
+        if (!active) {
+          return
+        }
+
+        setUser(currentUser)
+
+        if (currentUser?.rol === 'empresa') {
+          const dashRes = await api.get('/empresa/dashboard')
+          if (!active) {
+            return
+          }
+
           setVacantes(dashRes.data.vacantes)
           setCandidatos(dashRes.data.candidatos_recomendados)
           setCandidaturas(dashRes.data.candidaturas_recientes)
+        } else {
+          setVacantes([])
+          setCandidatos([])
+          setCandidaturas([])
         }
       } catch {
         clearSession()
@@ -81,9 +94,25 @@ function DashboardPage() {
   }
 
   const userName = user?.nombre || 'Empresa'
-  const companyName = user?.nombre || 'TechSol'
+  const userRole = user?.rol || 'usuario'
   const greeting = buildGreeting()
   const initials = initialsFromName(userName)
+
+  if (userRole !== 'empresa') {
+    return (
+      <div className="dashboard-page">
+        <main className="login-main">
+          <section className="login-panel" aria-label="Panel de usuario">
+            <h1>Hola, {userName}</h1>
+            <p>{greeting}</p>
+            <p>Has iniciado sesión como {userRole}.</p>
+            <p>Tu panel específico estará disponible próximamente.</p>
+            <button type="button" className="login-button" onClick={handleLogout}>Cerrar sesión</button>
+          </section>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="dashboard-page dashboard-page--empresa">
