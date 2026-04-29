@@ -202,6 +202,14 @@ function DashboardPage() {
           ? { ...application, estado }
           : application
       )))
+      setVacantes((current) => current.map((vacancy) => ({
+        ...vacancy,
+        inscritos: (vacancy.inscritos || []).map((inscrito) => (
+          inscrito.id === candidaturaId
+            ? { ...inscrito, estado }
+            : inscrito
+        )),
+      })))
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo actualizar la candidatura.')
     } finally {
@@ -341,6 +349,13 @@ function DashboardPage() {
             >
               Crear Vacante
             </button>
+            <button
+              type="button"
+              className={`role-tab ${activeEmpresaTab === 'gestionar-vacantes' ? 'is-active' : ''}`}
+              onClick={() => setActiveEmpresaTab('gestionar-vacantes')}
+            >
+              Gestionar Vacantes
+            </button>
           </section>
 
           <div className="empresa-dashboard__grid role-grid role-grid--empresa">
@@ -410,7 +425,13 @@ function DashboardPage() {
                     ))}
                   </div>
 
-                  <button type="button" className="empresa-inline-link">Gestionar vacantes</button>
+                  <button
+                    type="button"
+                    className="empresa-inline-link"
+                    onClick={() => setActiveEmpresaTab('gestionar-vacantes')}
+                  >
+                    Gestionar vacantes
+                  </button>
                 </section>
               )}
 
@@ -505,6 +526,66 @@ function DashboardPage() {
                       {creatingVacancy ? 'Creando vacante...' : 'Crear vacante'}
                     </button>
                   </form>
+                </section>
+              )}
+
+              {activeEmpresaTab === 'gestionar-vacantes' && (
+                <section className="empresa-panel empresa-panel--compact">
+                  <div className="empresa-panel__header">
+                    <h2>Gestionar Vacantes</h2>
+                  </div>
+
+                  {loading ? (
+                    <p className="empresa-empty-state">Cargando inscriptos...</p>
+                  ) : vacantes.length === 0 ? (
+                    <p className="empresa-empty-state">No tienes vacantes para gestionar.</p>
+                  ) : (
+                    <div className="empresa-management-list">
+                      {vacantes.map((vacancy) => (
+                        <article key={vacancy.id} className="empresa-management-card">
+                          <header className="empresa-management-card__header">
+                            <h3>{vacancy.titulo}</h3>
+                            <p>{vacancy.ciclo} · {vacancy.municipio} · {vacancy.modalidad}</p>
+                          </header>
+
+                          {!vacancy.inscritos?.length ? (
+                            <p className="empresa-empty-state">Sin inscriptos en esta vacante.</p>
+                          ) : (
+                            <div className="empresa-management-applications">
+                              {vacancy.inscritos.map((inscrito) => (
+                                <article key={inscrito.id} className="empresa-management-application">
+                                  <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
+                                  <div>
+                                    <h4>{inscrito.nombre}</h4>
+                                    <p>{inscrito.fecha}</p>
+                                  </div>
+                                  <span className={`empresa-estado-pill empresa-estado-pill--${inscrito.estado?.toLowerCase().replace(' ', '-')}`}>{inscrito.estado}</span>
+                                  <div className="empresa-management-application__actions">
+                                    <button
+                                      type="button"
+                                      className="empresa-cta empresa-cta--green"
+                                      disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Aceptada'}
+                                      onClick={() => handleApplicationStatusChange(inscrito.id, 'Aceptada')}
+                                    >
+                                      Aprobar
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="empresa-cta empresa-cta--red"
+                                      disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Rechazada'}
+                                      onClick={() => handleApplicationStatusChange(inscrito.id, 'Rechazada')}
+                                    >
+                                      Denegar
+                                    </button>
+                                  </div>
+                                </article>
+                              ))}
+                            </div>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
             </div>
