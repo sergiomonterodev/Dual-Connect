@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CentroController;
 use App\Http\Controllers\EmpresaController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,5 +17,7 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::post('/refresh', [AuthController::class, 'refresh']);
 	Route::post('/logout', [AuthController::class, 'logout']);
 
+	Route::get('/alumno/dashboard', [AlumnoController::class, 'dashboard']);
+	Route::get('/centro/dashboard', [CentroController::class, 'dashboard']);
 	Route::get('/empresa/dashboard', [EmpresaController::class, 'dashboard']);
 });
