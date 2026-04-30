@@ -1,0 +1,250 @@
+import { useEffect, useState } from 'react'
+import api from '../../services/api'
+import EmpresaSidebar from '../EmpresaSidebar'
+import EmpresaTopbar from './EmpresaTopbar'
+import EmpresaDashboardTabs from './EmpresaDashboardTabs'
+import EmpresaVacantesActivas from './EmpresaVacantesActivas'
+import EmpresaCrearVacanteSection from './EmpresaCrearVacanteSection'
+import EmpresaVacantesCerradas from './EmpresaVacantesCerradas'
+import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
+
+function formatDate(dateString) {
+  if (!dateString) {
+    return '-'
+  }
+
+  return new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(dateString))
+}
+
+function EmpresaDashboard({
+  userName,
+  greeting,
+  loading,
+  error: initialError,
+  vacantes: initialVacantes,
+  candidatos,
+  candidaturas: initialCandidaturas,
+  ciclosEmpresa,
+  onLogout,
+}) {
+  const [vacantes, setVacantes] = useState(initialVacantes)
+  const [candidaturas, setCandidaturas] = useState(initialCandidaturas)
+  const [error, setError] = useState(initialError)
+
+  const [activeEmpresaTab, setActiveEmpresaTab] = useState('vacantes')
+  const [expandedManagedVacancyId, setExpandedManagedVacancyId] = useState(null)
+  const [expandedCandidateDetailsId, setExpandedCandidateDetailsId] = useState(null)
+  const [editingVacancyId, setEditingVacancyId] = useState(null)
+  const [updatingVacancy, setUpdatingVacancy] = useState(false)
+  const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
+  const [creatingVacancy, setCreatingVacancy] = useState(false)
+  const [newVacancyForm, setNewVacancyForm] = useState({
+    id_ciclo: '',
+    titulo: '',
+    descripcion: '',
+    modalidad: 'Presencial',
+    municipio: '',
+    num_plazas: 1,
+  })
+  const [editVacancyForm, setEditVacancyForm] = useState({
+    id_ciclo: '',
+    titulo: '',
+    descripcion: '',
+    modalidad: 'Presencial',
+    municipio: '',
+    num_plazas: 1,
+  })
+
+  useEffect(() => { setVacantes(initialVacantes) }, [initialVacantes])
+  useEffect(() => { setCandidaturas(initialCandidaturas) }, [initialCandidaturas])
+  useEffect(() => { setError(initialError) }, [initialError])
+
+  const handleApplicationStatusChange = async (candidaturaId, estado) => {
+    try {
+      setUpdatingCandidaturaId(candidaturaId)
+      setError('')
+      await api.patch(`/empresa/candidaturas/${candidaturaId}`, { estado })
+      setCandidaturas((current) => current.map((application) => (
+        application.id === candidaturaId
+          ? { ...application, estado }
+          : application
+      )))
+      setVacantes((current) => current.map((vacancy) => ({
+        ...vacancy,
+        inscritos: (vacancy.inscritos || []).map((inscrito) => (
+          inscrito.id === candidaturaId
+            ? { ...inscrito, estado }
+            : inscrito
+        )),
+      })))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar la candidatura.')
+    } finally {
+      setUpdatingCandidaturaId(null)
+    }
+  }
+
+  const toggleManagedVacancy = (vacancyId) => {
+    setExpandedManagedVacancyId((current) => (current === vacancyId ? null : vacancyId))
+    setExpandedCandidateDetailsId(null)
+  }
+
+  const toggleCandidateDetails = (candidaturaId) => {
+    setExpandedCandidateDetailsId((current) => (current === candidaturaId ? null : candidaturaId))
+  }
+
+  const handleVacancyFormChange = (event) => {
+    const { name, value } = event.target
+    setNewVacancyForm((current) => ({
+      ...current,
+      [name]: name === 'num_plazas' ? Number(value) : value,
+    }))
+  }
+
+  const handleCreateVacancy = async (event) => {
+    event.preventDefault()
+
+    try {
+      setCreatingVacancy(true)
+      setError('')
+      const response = await api.post('/empresa/vacantes', newVacancyForm)
+      setVacantes((current) => [response.data.vacante, ...current])
+      setNewVacancyForm((current) => ({
+        ...current,
+        titulo: '',
+        descripcion: '',
+        num_plazas: 1,
+      }))
+      setActiveEmpresaTab('vacantes')
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo crear la vacante.')
+    } finally {
+      setCreatingVacancy(false)
+    }
+  }
+
+  const handleStartEditVacancy = (vacancy) => {
+    setError('')
+    setEditingVacancyId(vacancy.id)
+    setEditVacancyForm({
+      id_ciclo: vacancy.id_ciclo || '',
+      titulo: vacancy.titulo || '',
+      descripcion: vacancy.descripcion || '',
+      modalidad: vacancy.modalidad || 'Presencial',
+      municipio: vacancy.municipio || '',
+      num_plazas: vacancy.num_plazas || 1,
+    })
+  }
+
+  const handleEditVacancyFormChange = (event) => {
+    const { name, value } = event.target
+    setEditVacancyForm((current) => ({
+      ...current,
+      [name]: name === 'num_plazas' ? Number(value) : value,
+    }))
+  }
+
+  const handleUpdateVacancy = async (event) => {
+    event.preventDefault()
+
+    if (!editingVacancyId) {
+      return
+    }
+
+    try {
+      setUpdatingVacancy(true)
+      setError('')
+      const response = await api.patch(`/empresa/vacantes/${editingVacancyId}`, editVacancyForm)
+      setVacantes((current) => current.map((vacancy) => (
+        vacancy.id === editingVacancyId ? response.data.vacante : vacancy
+      )))
+      setEditingVacancyId(null)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar la vacante.')
+    } finally {
+      setUpdatingVacancy(false)
+    }
+  }
+
+  const handleCloseEditVacancyModal = () => {
+    if (updatingVacancy) {
+      return
+    }
+
+    setEditingVacancyId(null)
+  }
+
+  const vacantesActivas = vacantes.filter((vacancy) => !vacancy.es_cerrada)
+  const vacantesCerradas = vacantes.filter((vacancy) => vacancy.es_cerrada)
+
+  return (
+    <div className="dashboard-page dashboard-page--empresa">
+      <EmpresaSidebar vacantesCount={vacantes.length} onLogout={onLogout} />
+
+      <div className="empresa-shell">
+        <EmpresaTopbar userName={userName} greeting={greeting} onLogout={onLogout} />
+
+        <main className="empresa-dashboard">
+
+          {error && <p className="error-box">{error}</p>}
+
+          <EmpresaDashboardTabs activeTab={activeEmpresaTab} onChange={setActiveEmpresaTab} />
+
+          <div className="empresa-dashboard__grid role-grid role-grid--empresa">
+            <div className="empresa-dashboard__column empresa-dashboard__column--main">
+              {activeEmpresaTab === 'vacantes' && (
+                <EmpresaVacantesActivas
+                  loading={loading}
+                  vacantes={vacantesActivas}
+                  editingVacancyId={editingVacancyId}
+                  onEditVacancy={handleStartEditVacancy}
+                  onShowClosed={() => setActiveEmpresaTab('vacantes-cerradas')}
+                  formatDate={formatDate}
+                />
+              )}
+
+              {activeEmpresaTab === 'crear-vacante' && (
+                <EmpresaCrearVacanteSection
+                  formData={newVacancyForm}
+                  ciclosEmpresa={ciclosEmpresa}
+                  onChange={handleVacancyFormChange}
+                  onSubmit={handleCreateVacancy}
+                  creatingVacancy={creatingVacancy}
+                />
+              )}
+
+              {activeEmpresaTab === 'vacantes-cerradas' && (
+                <EmpresaVacantesCerradas
+                  loading={loading}
+                  vacantes={vacantesCerradas}
+                  expandedManagedVacancyId={expandedManagedVacancyId}
+                  expandedCandidateDetailsId={expandedCandidateDetailsId}
+                  updatingCandidaturaId={updatingCandidaturaId}
+                  onToggleManagedVacancy={toggleManagedVacancy}
+                  onToggleCandidateDetails={toggleCandidateDetails}
+                  onApplicationStatusChange={handleApplicationStatusChange}
+                />
+              )}
+
+              <EmpresaEditVacancyModal
+                isOpen={Boolean(editingVacancyId)}
+                updatingVacancy={updatingVacancy}
+                formData={editVacancyForm}
+                ciclosEmpresa={ciclosEmpresa}
+                onChange={handleEditVacancyFormChange}
+                onSubmit={handleUpdateVacancy}
+                onClose={handleCloseEditVacancyModal}
+              />
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export default EmpresaDashboard
