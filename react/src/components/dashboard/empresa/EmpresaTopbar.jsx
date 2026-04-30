@@ -76,14 +76,18 @@ function EmpresaTopbar({ userName, greeting, onLogout }) {
                 <strong>{userName}</strong>
                 <span>Empresa</span>
               </div>
-
+              
+              <button type="button" className="empresa-profile-dropdown__item" role="menuitem">
+                <span>Ver perfil de empresa</span>
+                <img className="empresa-profile-dropdown__icon" src="/icons/eye.png" alt="" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 className="empresa-profile-dropdown__item empresa-profile-dropdown__item--danger"
                 onClick={onLogout}
                 role="menuitem"
               >
-                <span>Cerrar sesion</span>
+                <span>Cerrar sesión</span>
                 <img className="empresa-profile-dropdown__icon" src={logoutIcon} alt="" aria-hidden="true" />
               </button>
             </div>
