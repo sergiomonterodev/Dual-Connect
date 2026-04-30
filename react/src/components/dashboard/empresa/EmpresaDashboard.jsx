@@ -7,6 +7,7 @@ import EmpresaActiveVacanciesPanel from './EmpresaActiveVacanciesPanel'
 import EmpresaCrearVacanteSection from './EmpresaCrearVacanteSection'
 import EmpresaClosedVacanciesPanel from './EmpresaClosedVacanciesPanel'
 import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
+import EmpresaConfirmModal from './EmpresaConfirmModal'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -42,6 +43,7 @@ function EmpresaDashboard({
   const [updatingVacancy, setUpdatingVacancy] = useState(false)
   const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
   const [creatingVacancy, setCreatingVacancy] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [newVacancyForm, setNewVacancyForm] = useState({
     id_ciclo: '',
     titulo: '',
@@ -127,6 +129,18 @@ function EmpresaDashboard({
     }
   }
 
+  const handleDeleteVacancy = async () => {
+    try {
+      setError('')
+      await api.delete(`/empresa/vacantes/${confirmDeleteId}`)
+      setVacantes((current) => current.filter((v) => v.id !== confirmDeleteId))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo eliminar la vacante.')
+    } finally {
+      setConfirmDeleteId(null)
+    }
+  }
+
   const handleStartEditVacancy = (vacancy) => {
     setError('')
     setEditingVacancyId(vacancy.id)
@@ -194,26 +208,29 @@ function EmpresaDashboard({
 
           <EmpresaDashboardTabs activeTab={activeEmpresaTab} onChange={setActiveEmpresaTab} />
 
-          <div className="empresa-dashboard__grid role-grid role-grid--empresa">
-            <div className="empresa-dashboard__column empresa-dashboard__column--main">
-              {activeEmpresaTab === 'vacantes' && (
-                <EmpresaActiveVacanciesPanel
-                  loading={loading}
-                  vacantes={vacantesActivas}
-                  editingVacancyId={editingVacancyId}
-                  onEditVacancy={handleStartEditVacancy}
-                  onShowClosed={() => setActiveEmpresaTab('vacantes-cerradas')}
-                  formatDate={formatDate}
-                />
-              )}
-
-              {activeEmpresaTab === 'crear-vacante' && (
+          {activeEmpresaTab === 'crear-vacante' ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, padding: '32px 24px' }}>
+              <div style={{ width: '100%', maxWidth: '680px' }}>
                 <EmpresaCrearVacanteSection
                   formData={newVacancyForm}
                   ciclosEmpresa={ciclosEmpresa}
                   onChange={handleVacancyFormChange}
                   onSubmit={handleCreateVacancy}
                   creatingVacancy={creatingVacancy}
+                />
+              </div>
+            </div>
+          ) : (
+          <div className="empresa-dashboard__column">
+              {activeEmpresaTab === 'vacantes' && (
+                <EmpresaActiveVacanciesPanel
+                  loading={loading}
+                  vacantes={vacantesActivas}
+                  editingVacancyId={editingVacancyId}
+                  onEditVacancy={handleStartEditVacancy}
+                  onDeleteVacancy={(id) => setConfirmDeleteId(id)}
+                  onShowClosed={() => setActiveEmpresaTab('vacantes-cerradas')}
+                  formatDate={formatDate}
                 />
               )}
 
@@ -239,8 +256,18 @@ function EmpresaDashboard({
                 onSubmit={handleUpdateVacancy}
                 onClose={handleCloseEditVacancyModal}
               />
+
+              <EmpresaConfirmModal
+                isOpen={Boolean(confirmDeleteId)}
+                title="Eliminar vacante"
+                message="¿Seguro que quieres eliminar esta vacante? Esta acción no se puede deshacer."
+                confirmLabel="Eliminar"
+                danger
+                onConfirm={handleDeleteVacancy}
+                onCancel={() => setConfirmDeleteId(null)}
+              />
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>

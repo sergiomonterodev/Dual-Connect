@@ -46,17 +46,6 @@ function EmpresaEditVacancyModal({
           submitLabel={updatingVacancy ? 'Guardando...' : 'Guardar cambios'}
           disabled={updatingVacancy}
         />
-
-        <div className="empresa-modal__actions">
-          <button
-            type="button"
-            className="empresa-cta empresa-cta--red"
-            onClick={onClose}
-            disabled={updatingVacancy}
-          >
-            Cancelar
-          </button>
-        </div>
       </section>
     </div>
   )

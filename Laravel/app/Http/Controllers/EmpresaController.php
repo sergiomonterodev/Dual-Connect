@@ -172,8 +172,6 @@ class EmpresaController extends Controller
             'num_plazas' => $data['num_plazas'],
             'fecha_publicacion' => Carbon::today()->toDateString(),
             'estado' => 'Abierta',
-            'sector_empresa' => $empresa->sector,
-            'lugar_practicas' => $empresa->direccion,
         ]);
 
         $vacante->load([
@@ -240,6 +238,25 @@ class EmpresaController extends Controller
             'message' => 'Vacante actualizada correctamente.',
             'vacante' => $this->mapVacanteForDashboard($vacante),
         ]);
+    }
+
+    public function deleteVacante(Request $request, Vacante $vacante): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        if ($vacante->id_empresa !== $empresa->id_empresa) {
+            return response()->json(['message' => 'No puedes eliminar esta vacante.'], 403);
+        }
+
+        $vacante->delete();
+
+        return response()->json(['message' => 'Vacante eliminada correctamente.']);
     }
 
     public function updateCandidaturaEstado(Request $request, Candidatura $candidatura): JsonResponse

@@ -169,6 +169,8 @@
 }
 
 .dashboard-page--empresa {
+  height: 100vh;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
   background:
@@ -943,6 +945,10 @@
 
 .empresa-dashboard {
   padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .empresa-dashboard__hero {
@@ -982,6 +988,9 @@
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
   gap: 18px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
 }
 
 .empresa-dashboard__column {
@@ -996,6 +1005,8 @@
   border-radius: 18px;
   padding: 16px;
   box-shadow: 0 16px 34px rgba(30, 48, 84, 0.1);
+  display: flex;
+  flex-direction: column;
 }
 
 .empresa-panel--compact {
@@ -1019,11 +1030,17 @@
 .empresa-card-grid {
   display: grid;
   gap: 14px;
+  width: 100%;
 }
 
 .empresa-card-grid--vacancies,
 .empresa-card-grid--candidates {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.empresa-card-grid--vacancies .empresa-vacancy-card:only-child,
+.empresa-card-grid--candidates .empresa-candidate-card:only-child {
+  grid-column: 1 / -1;
 }
 
 .empresa-vacancy-card,
@@ -1038,6 +1055,8 @@
 .empresa-vacancy-card,
 .empresa-candidate-card {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
 }
 
 .empresa-vacancy-card__top,
@@ -1104,24 +1123,39 @@
   font-weight: 800;
 }
 
-.empresa-vacancy-card__meta,
-.empresa-vacancy-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.empresa-vacancy-card__meta {
-  margin-top: 16px;
+.empresa-vacancy-card__ciclo {
+  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid #e8edf6;
   color: #6c7790;
   font-size: 13px;
 }
 
+.empresa-vacancy-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  color: #6c7790;
+  font-size: 13px;
+}
+
 .empresa-vacancy-card__footer {
-  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  flex-wrap: wrap;
+}
+
+.empresa-vacancy-card__footer > div {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .empresa-vacancy-candidates {
@@ -1318,6 +1352,12 @@
   background: linear-gradient(180deg, #ea5b5b 0%, #d14545 100%);
 }
 
+.empresa-cta--ghost {
+  background: transparent;
+  border: 1px solid #d6e0f2;
+  color: #3a4766;
+}
+
 .empresa-cta:disabled {
   opacity: 0.65;
   cursor: not-allowed;
@@ -1325,6 +1365,7 @@
 
 .empresa-management-list {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2026,16 +2067,27 @@
   }
 }
 
+@media (max-width: 900px) {
   .empresa-card-grid--vacancies,
   .empresa-card-grid--candidates {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .empresa-vacancy-card__footer,
   .empresa-vacancy-card__meta,
   .empresa-application-item {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .empresa-vacancy-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .empresa-vacancy-card__footer > div {
+    display: flex;
+    gap: 8px;
   }
 
   .empresa-application-item {
@@ -2045,3 +2097,4 @@
   .empresa-application-item > span {
     grid-column: 2;
   }
+}

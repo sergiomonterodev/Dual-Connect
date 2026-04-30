@@ -3,6 +3,7 @@ function EmpresaActiveVacanciesPanel({
   vacantes,
   editingVacancyId,
   onEditVacancy,
+  onDeleteVacancy,
   onShowClosed,
   formatDate,
 }) {
@@ -28,8 +29,9 @@ function EmpresaActiveVacanciesPanel({
               <span className={`empresa-estado-pill empresa-estado-pill--${vacancy.estado?.toLowerCase().replace(' ', '-')}`}>{vacancy.estado}</span>
             </div>
 
+            <span className="empresa-vacancy-card__ciclo">Ciclo: {vacancy.ciclo}</span>
+
             <div className="empresa-vacancy-card__meta">
-              <span>Ciclo: {vacancy.ciclo}</span>
               <span>Cierra: {formatDate(vacancy.fecha_cierre)}</span>
               <span>{vacancy.dias_restantes} dia{vacancy.dias_restantes === 1 ? '' : 's'} restantes</span>
               <div className="empresa-dots" aria-hidden="true">
@@ -42,13 +44,22 @@ function EmpresaActiveVacanciesPanel({
 
             <div className="empresa-vacancy-card__footer">
               <span className="empresa-candidate-count">{vacancy.candidaturas} candidatura{vacancy.candidaturas !== 1 ? 's' : ''}</span>
-              <button
-                type="button"
-                className="empresa-cta empresa-cta--blue"
-                onClick={() => onEditVacancy(vacancy)}
-              >
-                {editingVacancyId === vacancy.id ? 'Editando...' : 'Editar vacante'}
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="empresa-cta empresa-cta--blue"
+                  onClick={() => onEditVacancy(vacancy)}
+                >
+                  {editingVacancyId === vacancy.id ? 'Editando...' : 'Editar vacante'}
+                </button>
+                <button
+                  type="button"
+                  className="empresa-cta empresa-cta--red"
+                  onClick={() => onDeleteVacancy(vacancy.id)}
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           </article>
         ))}
