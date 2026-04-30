@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import logoutIcon from '../../assets/cerrar-sesion.png'
+import logoutIcon from '../../../assets/cerrar-sesion.png'
 
 function initialsFromName(name) {
   if (!name) {

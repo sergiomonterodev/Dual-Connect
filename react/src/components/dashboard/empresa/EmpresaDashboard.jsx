@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import api from '../../services/api'
-import EmpresaSidebar from '../EmpresaSidebar'
+import api from '../../../services/api'
+import EmpresaSidebar from '../../sidebar/EmpresaSidebar'
 import EmpresaTopbar from './EmpresaTopbar'
 import EmpresaDashboardTabs from './EmpresaDashboardTabs'
-import EmpresaVacantesActivas from './EmpresaVacantesActivas'
+import EmpresaActiveVacanciesPanel from './EmpresaActiveVacanciesPanel'
 import EmpresaCrearVacanteSection from './EmpresaCrearVacanteSection'
-import EmpresaVacantesCerradas from './EmpresaVacantesCerradas'
+import EmpresaClosedVacanciesPanel from './EmpresaClosedVacanciesPanel'
 import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
 
 function formatDate(dateString) {
@@ -197,7 +197,7 @@ function EmpresaDashboard({
           <div className="empresa-dashboard__grid role-grid role-grid--empresa">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
               {activeEmpresaTab === 'vacantes' && (
-                <EmpresaVacantesActivas
+                <EmpresaActiveVacanciesPanel
                   loading={loading}
                   vacantes={vacantesActivas}
                   editingVacancyId={editingVacancyId}
@@ -218,7 +218,7 @@ function EmpresaDashboard({
               )}
 
               {activeEmpresaTab === 'vacantes-cerradas' && (
-                <EmpresaVacantesCerradas
+                <EmpresaClosedVacanciesPanel
                   loading={loading}
                   vacantes={vacantesCerradas}
                   expandedManagedVacancyId={expandedManagedVacancyId}

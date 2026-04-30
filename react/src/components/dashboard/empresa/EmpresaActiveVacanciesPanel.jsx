@@ -1,4 +1,4 @@
-function EmpresaVacantesActivas({
+function EmpresaActiveVacanciesPanel({
   loading,
   vacantes,
   editingVacancyId,
@@ -65,4 +65,4 @@ function EmpresaVacantesActivas({
   )
 }
 
-export default EmpresaVacantesActivas
+export default EmpresaActiveVacanciesPanel

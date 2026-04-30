@@ -2,9 +2,9 @@
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { clearSession, getUser } from '../services/auth'
-import AlumnoDashboard from '../components/dashboard/AlumnoDashboard'
-import CentroDashboard from '../components/dashboard/CentroDashboard'
-import EmpresaDashboard from '../components/dashboard/EmpresaDashboard'
+import AlumnoDashboard from '../components/dashboard/alumno/AlumnoDashboard'
+import CentroDashboard from '../components/dashboard/centro/CentroDashboard'
+import EmpresaDashboard from '../components/dashboard/empresa/EmpresaDashboard'
 
 function buildGreeting() {
   const hour = new Date().getHours()

@@ -11,7 +11,7 @@ function initialsFromName(name) {
     .join('')
 }
 
-function EmpresaVacantesCerradas({
+function EmpresaClosedVacanciesPanel({
   loading,
   vacantes,
   expandedManagedVacancyId,
@@ -109,4 +109,4 @@ function EmpresaVacantesCerradas({
   )
 }
 
-export default EmpresaVacantesCerradas
+export default EmpresaClosedVacanciesPanel
