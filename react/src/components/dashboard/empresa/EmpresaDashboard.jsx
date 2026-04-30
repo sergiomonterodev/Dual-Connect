@@ -115,12 +115,14 @@ function EmpresaDashboard({
       setError('')
       const response = await api.post('/empresa/vacantes', newVacancyForm)
       setVacantes((current) => [response.data.vacante, ...current])
-      setNewVacancyForm((current) => ({
-        ...current,
+      setNewVacancyForm({
+        id_ciclo: '',
         titulo: '',
         descripcion: '',
+        modalidad: 'Presencial',
+        municipio: '',
         num_plazas: 1,
-      }))
+      })
       setActiveEmpresaTab('vacantes')
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo crear la vacante.')
@@ -209,7 +211,7 @@ function EmpresaDashboard({
           <EmpresaDashboardTabs activeTab={activeEmpresaTab} onChange={setActiveEmpresaTab} />
 
           {activeEmpresaTab === 'crear-vacante' ? (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, padding: '32px 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '24px' }}>
               <div style={{ width: '100%', maxWidth: '680px' }}>
                 <EmpresaCrearVacanteSection
                   formData={newVacancyForm}
