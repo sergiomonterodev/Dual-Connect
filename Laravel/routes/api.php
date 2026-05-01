@@ -18,6 +18,8 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::post('/logout', [AuthController::class, 'logout']);
 
 	Route::get('/alumno/dashboard', [AlumnoController::class, 'dashboard']);
+	Route::patch('/alumno/perfil', [AlumnoController::class, 'updatePerfil']);
+	Route::post('/alumno/perfil/cv', [AlumnoController::class, 'uploadCv']);
 	Route::post('/alumno/vacantes/{vacante}/candidaturas', [AlumnoController::class, 'applyToVacancy']);
 	Route::get('/centro/dashboard', [CentroController::class, 'dashboard']);
 	Route::get('/empresa/dashboard', [EmpresaController::class, 'dashboard']);

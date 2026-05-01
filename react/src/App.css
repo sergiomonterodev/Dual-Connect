@@ -403,7 +403,7 @@
 
 .role-profile-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -426,6 +426,44 @@
 .role-profile-item strong {
   color: #1c315f;
   font-size: 15px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+que.role-panel__divider {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e8f6;
+}
+
+.role-panel__divider h3 {
+  margin: 0 0 14px;
+  color: #1f3363;
+  font-size: 16px;
+}
+
+.role-panel__cv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.role-panel__cv-success {
+  color: #31a34b;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.role-panel__cv-empty {
+  margin: 0;
+  color: #6a7692;
+  font-size: 14px;
+}
+
+.role-panel__form-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .role-list {
@@ -508,7 +546,11 @@
 }
 
 .role-grid--alumno {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.role-dashboard--alumno {
+  width: 100%;
 }
 
 .empresa-sidebar {
