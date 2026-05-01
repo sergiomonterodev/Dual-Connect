@@ -1,0 +1,250 @@
+﻿import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import api from '../services/api'
+import { clearSession, getUser } from '../services/auth'
+import AlumnoDashboard from '../components/dashboard/alumno/AlumnoDashboard'
+import CentroDashboard from '../components/dashboard/centro/CentroDashboard'
+import EmpresaDashboard from '../components/dashboard/empresa/EmpresaDashboard'
+
+function buildGreeting() {
+  const hour = new Date().getHours()
+
+  if (hour < 12) {
+    return 'Buenos dias'
+  }
+
+  if (hour < 20) {
+    return 'Buenas tardes'
+  }
+
+  return 'Buenas noches'
+}
+
+function DashboardPage() {
+  const navigate = useNavigate()
+  const [user, setUser] = useState(getUser())
+  const [vacantes, setVacantes] = useState([])
+  const [ciclosEmpresa, setCiclosEmpresa] = useState([])
+  const [candidatos, setCandidatos] = useState([])
+  const [candidaturas, setCandidaturas] = useState([])
+  const [alumnoPerfil, setAlumnoPerfil] = useState(null)
+  const [alumnoVacantes, setAlumnoVacantes] = useState([])
+  const [centroResumen, setCentroResumen] = useState(null)
+  const [centroAlumnos, setCentroAlumnos] = useState([])
+  const [applyingVacancyId, setApplyingVacancyId] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    const loadData = async () => {
+      try {
+        setError('')
+        const meRes = await api.get('/me')
+        const currentUser = meRes.data.user
+
+        if (!active) {
+          return
+        }
+
+        setUser(currentUser)
+
+        if (currentUser?.rol === 'empresa') {
+          const dashRes = await api.get('/empresa/dashboard')
+          if (!active) {
+            return
+          }
+
+          setVacantes(dashRes.data.vacantes)
+          setCiclosEmpresa(dashRes.data.ciclos || [])
+          setCandidatos(dashRes.data.candidatos_recomendados)
+          setCandidaturas(dashRes.data.candidaturas_recientes)
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
+        } else if (currentUser?.rol === 'alumno') {
+          const alumnoRes = await api.get('/alumno/dashboard')
+          if (!active) {
+            return
+          }
+
+          setAlumnoPerfil(alumnoRes.data.perfil)
+          setCandidaturas(alumnoRes.data.mis_candidaturas)
+          setAlumnoVacantes(alumnoRes.data.vacantes_sugeridas)
+          setVacantes([])
+          setCandidatos([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
+        } else if (currentUser?.rol === 'centro') {
+          const centroRes = await api.get('/centro/dashboard')
+          if (!active) {
+            return
+          }
+
+          setCentroResumen(centroRes.data.resumen)
+          setCentroAlumnos(centroRes.data.alumnos_recientes)
+          setVacantes([])
+          setCandidatos([])
+          setCandidaturas([])
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
+        } else {
+          setVacantes([])
+          setCandidatos([])
+          setCandidaturas([])
+          setAlumnoPerfil(null)
+          setAlumnoVacantes([])
+          setCentroResumen(null)
+          setCentroAlumnos([])
+        }
+      } catch (requestError) {
+        if (requestError?.response?.status === 401) {
+          clearSession()
+          navigate('/login', { replace: true })
+        } else {
+          setError(requestError?.response?.data?.message || 'No se pudieron cargar los datos del dashboard.')
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadData()
+
+    return () => {
+      active = false
+    }
+  }, [navigate])
+
+  const handleLogout = async () => {
+    try {
+      await api.post('/logout')
+    } catch {
+      // Si el token ya expiró, igualmente se limpia sesión local.
+    } finally {
+      clearSession()
+      navigate('/login', { replace: true })
+    }
+  }
+
+  const handleUpdatePerfil = async (formData) => {
+    try {
+      setError('')
+      const response = await api.patch('/alumno/perfil', formData)
+      setAlumnoPerfil(response.data.perfil)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el perfil.')
+    }
+  }
+
+  const handleUploadCv = async (file) => {
+    try {
+      setError('')
+      const form = new FormData()
+      form.append('cv', file)
+      const response = await api.post('/alumno/perfil/cv', form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setAlumnoPerfil((current) => ({ ...current, cv_url: response.data.cv_url }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo subir el CV.')
+    }
+  }
+
+  const handleApplyToVacancy = async (vacanteId) => {
+    try {
+      setApplyingVacancyId(vacanteId)
+      setError('')
+      const response = await api.post(`/alumno/vacantes/${vacanteId}/candidaturas`)
+      const nuevaCandidatura = response.data.candidatura
+
+      setCandidaturas((current) => [nuevaCandidatura, ...current])
+      setAlumnoVacantes((current) => current.map((vacante) => {
+        if (vacante.id !== vacanteId) {
+          return vacante
+        }
+
+        return {
+          ...vacante,
+          aplicada: true,
+          candidaturas: (vacante.candidaturas ?? 0) + 1,
+        }
+      }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo enviar la candidatura.')
+    } finally {
+      setApplyingVacancyId(null)
+    }
+  }
+
+  const userName = user?.nombre || 'Empresa'
+  const userRole = user?.rol || 'usuario'
+  const greeting = buildGreeting()
+
+  if (userRole === 'centro') {
+    return (
+      <CentroDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        resumen={centroResumen}
+        alumnos={centroAlumnos}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
+  if (userRole === 'alumno') {
+    return (
+      <AlumnoDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        perfil={alumnoPerfil}
+        candidaturas={candidaturas}
+        vacantes={alumnoVacantes}
+        onLogout={handleLogout}
+        onApplyToVacancy={handleApplyToVacancy}
+        applyingVacancyId={applyingVacancyId}
+        onUpdatePerfil={handleUpdatePerfil}
+        onUploadCv={handleUploadCv}
+      />
+    )
+  }
+
+  if (userRole === 'empresa') {
+    return (
+      <EmpresaDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        vacantes={vacantes}
+        candidatos={candidatos}
+        candidaturas={candidaturas}
+        ciclosEmpresa={ciclosEmpresa}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
+  return (
+    <div className="dashboard-page">
+      <main className="login-main">
+        <section className="login-panel" aria-label="Panel de usuario">
+          <h1>Hola, {userName}</h1>
+          <p>{greeting}</p>
+          <p>Has iniciado sesión como {userRole}.</p>
+          {error && <p className="error-box">{error}</p>}
+          <button type="button" className="login-button" onClick={handleLogout}>Cerrar sesión</button>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default DashboardPage
