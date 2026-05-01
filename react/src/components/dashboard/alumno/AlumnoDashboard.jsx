@@ -5,6 +5,7 @@ import AlumnoDashboardTabs from './AlumnoDashboardTabs'
 import AlumnoPerfilPanel from './AlumnoPerfilPanel'
 import AlumnoCandidaturasPanel from './AlumnoCandidaturasPanel'
 import AlumnoVacantesPanel from './AlumnoVacantesPanel'
+import AlumnoDiarioPanel from './AlumnoDiarioPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -22,7 +23,7 @@ function yesNo(value) {
   return value ? 'Si' : 'No'
 }
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv }) {
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('perfil')
 
@@ -77,6 +78,17 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                   onApplyToVacancy={onApplyToVacancy}
                   formatDate={formatDate}
                   yesNo={yesNo}
+                />
+              )}
+
+              {activeTab === 'diario' && (
+                <AlumnoDiarioPanel
+                  loading={loading}
+                  entradas={entradas}
+                  onCrearEntrada={onCrearEntrada}
+                  onUpdateEntrada={onUpdateEntrada}
+                  onDeleteEntrada={onDeleteEntrada}
+                  formatDate={formatDate}
                 />
               )}
             </div>

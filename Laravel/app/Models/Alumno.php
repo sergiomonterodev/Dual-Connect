@@ -53,4 +53,9 @@ class Alumno extends Model
     {
         return $this->hasMany(Candidatura::class, 'id_alumno', 'id_alumno');
     }
+
+    public function entradasDiario(): HasMany
+    {
+        return $this->hasMany(EntradaDiario::class, 'id_alumno', 'id_alumno');
+    }
 }

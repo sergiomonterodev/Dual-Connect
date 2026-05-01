@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { clearSession, getUser } from '../services/auth'
@@ -29,6 +29,7 @@ function DashboardPage() {
   const [candidaturas, setCandidaturas] = useState([])
   const [alumnoPerfil, setAlumnoPerfil] = useState(null)
   const [alumnoVacantes, setAlumnoVacantes] = useState([])
+  const [alumnoEntradas, setAlumnoEntradas] = useState([])
   const [centroResumen, setCentroResumen] = useState(null)
   const [centroAlumnos, setCentroAlumnos] = useState([])
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
@@ -70,9 +71,13 @@ function DashboardPage() {
             return
           }
 
+          const diarioRes = await api.get('/alumno/diario')
+          if (!active) return
+
           setAlumnoPerfil(alumnoRes.data.perfil)
           setCandidaturas(alumnoRes.data.mis_candidaturas)
           setAlumnoVacantes(alumnoRes.data.vacantes_sugeridas)
+          setAlumnoEntradas(diarioRes.data.entradas)
           setVacantes([])
           setCandidatos([])
           setCentroResumen(null)
@@ -153,6 +158,36 @@ function DashboardPage() {
     }
   }
 
+  const handleCrearEntrada = async (formData) => {
+    try {
+      setError('')
+      const response = await api.post('/alumno/diario', formData)
+      setAlumnoEntradas((current) => [response.data.entrada, ...current])
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo crear la entrada.')
+    }
+  }
+
+  const handleUpdateEntrada = async (id, formData) => {
+    try {
+      setError('')
+      const response = await api.patch(`/alumno/diario/${id}`, formData)
+      setAlumnoEntradas((current) => current.map((e) => e.id === id ? response.data.entrada : e))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar la entrada.')
+    }
+  }
+
+  const handleDeleteEntrada = async (id) => {
+    try {
+      setError('')
+      await api.delete(`/alumno/diario/${id}`)
+      setAlumnoEntradas((current) => current.filter((e) => e.id !== id))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo eliminar la entrada.')
+    }
+  }
+
   const handleApplyToVacancy = async (vacanteId) => {
     try {
       setApplyingVacancyId(vacanteId)
@@ -207,11 +242,15 @@ function DashboardPage() {
         perfil={alumnoPerfil}
         candidaturas={candidaturas}
         vacantes={alumnoVacantes}
+        entradas={alumnoEntradas}
         onLogout={handleLogout}
         onApplyToVacancy={handleApplyToVacancy}
         applyingVacancyId={applyingVacancyId}
         onUpdatePerfil={handleUpdatePerfil}
         onUploadCv={handleUploadCv}
+        onCrearEntrada={handleCrearEntrada}
+        onUpdateEntrada={handleUpdateEntrada}
+        onDeleteEntrada={handleDeleteEntrada}
       />
     )
   }
