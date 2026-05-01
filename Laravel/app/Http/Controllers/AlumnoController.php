@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Candidatura;
+use App\Models\EntradaDiario;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -102,6 +103,127 @@ class AlumnoController extends Controller
             'mis_candidaturas' => $misCandidaturas,
             'vacantes_sugeridas' => $vacantesSugeridas,
         ]);
+    }
+
+    public function diario(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $entradas = EntradaDiario::where('id_alumno', $alumno->id_alumno)
+            ->orderByDesc('fecha')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($e) => [
+                'id'        => $e->id_entrada,
+                'titulo'    => $e->titulo,
+                'contenido' => $e->contenido,
+                'fecha'     => $e->fecha,
+                'horas'     => $e->horas,
+            ]);
+
+        return response()->json(['entradas' => $entradas]);
+    }
+
+    public function crearEntrada(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $data = $request->validate([
+            'titulo'    => ['required', 'string', 'max:255'],
+            'contenido' => ['required', 'string'],
+            'fecha'     => ['required', 'date'],
+            'horas'     => ['nullable', 'integer', 'min:1', 'max:24'],
+        ]);
+
+        $entrada = EntradaDiario::create([
+            'id_alumno' => $alumno->id_alumno,
+            'titulo'    => $data['titulo'],
+            'contenido' => $data['contenido'],
+            'fecha'     => $data['fecha'],
+            'horas'     => $data['horas'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Entrada creada correctamente.',
+            'entrada' => [
+                'id'        => $entrada->id_entrada,
+                'titulo'    => $entrada->titulo,
+                'contenido' => $entrada->contenido,
+                'fecha'     => $entrada->fecha,
+                'horas'     => $entrada->horas,
+            ],
+        ], 201);
+    }
+
+    public function updateEntrada(Request $request, EntradaDiario $entrada): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        if ($entrada->id_alumno !== $alumno->id_alumno) {
+            return response()->json(['message' => 'No puedes editar esta entrada.'], 403);
+        }
+
+        $data = $request->validate([
+            'titulo'    => ['required', 'string', 'max:255'],
+            'contenido' => ['required', 'string'],
+            'fecha'     => ['required', 'date'],
+            'horas'     => ['nullable', 'integer', 'min:1', 'max:24'],
+        ]);
+
+        $entrada->update([
+            'titulo'    => $data['titulo'],
+            'contenido' => $data['contenido'],
+            'fecha'     => $data['fecha'],
+            'horas'     => $data['horas'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Entrada actualizada correctamente.',
+            'entrada' => [
+                'id'        => $entrada->id_entrada,
+                'titulo'    => $entrada->titulo,
+                'contenido' => $entrada->contenido,
+                'fecha'     => $entrada->fecha,
+                'horas'     => $entrada->horas,
+            ],
+        ]);
+    }
+
+    public function deleteEntrada(Request $request, EntradaDiario $entrada): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        if ($entrada->id_alumno !== $alumno->id_alumno) {
+            return response()->json(['message' => 'No puedes eliminar esta entrada.'], 403);
+        }
+
+        $entrada->delete();
+
+        return response()->json(['message' => 'Entrada eliminada correctamente.']);
     }
 
     public function applyToVacancy(Request $request, Vacante $vacante): JsonResponse

@@ -380,6 +380,10 @@
   box-shadow: 0 4px 10px rgba(47, 97, 220, 0.18);
 }
 
+.role-tabs--alumno {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .role-tabs--empresa {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
