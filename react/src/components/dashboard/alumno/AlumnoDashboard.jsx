@@ -23,7 +23,7 @@ function yesNo(value) {
   return value ? 'Si' : 'No'
 }
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, onLogout, onApplyToVacancy, applyingVacancyId, onCrearEntrada, onUpdateEntrada, onDeleteEntrada }) {
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('perfil')
 
@@ -53,7 +53,11 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
           <div className="empresa-dashboard__grid role-grid role-grid--alumno">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
               {activeTab === 'perfil' && (
-                <AlumnoPerfilPanel perfil={perfil} />
+                <AlumnoPerfilPanel
+                  perfil={perfil}
+                  onUpdatePerfil={onUpdatePerfil}
+                  onUploadCv={onUploadCv}
+                />
               )}
 
               {activeTab === 'candidaturas' && (

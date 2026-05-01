@@ -10,9 +10,6 @@ use Illuminate\Http\Request;
 
 class AlumnoController extends Controller
 {
-    /**
-     * Devuelve datos del dashboard para el alumno autenticado.
-     */
     public function dashboard(): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
@@ -93,12 +90,16 @@ class AlumnoController extends Controller
 
         return response()->json([
             'perfil' => [
+                'nombre' => $usuario->nombre,
+                'apellidos' => $usuario->apellidos,
+                'email' => $usuario->email,
                 'dni' => $alumno->dni,
                 'curso' => $alumno->curso,
                 'disponibilidad' => $alumno->disponibilidad,
                 'municipio' => $alumno->municipio,
                 'centro' => $alumno->centro?->nombre ?? '-',
                 'ciclo' => $alumno->ciclo?->nombre ?? '-',
+                'cv_url' => $alumno->cv_url,
             ],
             'mis_candidaturas' => $misCandidaturas,
             'vacantes_sugeridas' => $vacantesSugeridas,
@@ -226,6 +227,82 @@ class AlumnoController extends Controller
         return response()->json(['message' => 'Entrada eliminada correctamente.']);
     }
 
+    public function updatePerfil(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno()->with([
+            'centro:id_centro,nombre',
+            'ciclo:id_ciclo,nombre',
+        ])->first();
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $data = $request->validate([
+            'nombre'        => ['required', 'string', 'max:255'],
+            'apellidos'     => ['required', 'string', 'max:255'],
+            'email'         => ['required', 'email', 'max:255', 'unique:usuarios,email,' . $usuario->id_usuario . ',id_usuario'],
+            'curso'         => ['required', 'string', 'max:255'],
+            'disponibilidad' => ['required', 'string', 'in:Jornada Completa,Media Jornada Mañana,Media Jornada Tarde,Flexible,Sin especificar'],
+            'municipio'     => ['required', 'string', 'max:255'],
+        ]);
+
+        $usuario->update([
+            'nombre'    => $data['nombre'],
+            'apellidos' => $data['apellidos'],
+            'email'     => $data['email'],
+        ]);
+
+        $alumno->update([
+            'curso'          => $data['curso'],
+            'disponibilidad' => $data['disponibilidad'],
+            'municipio'      => $data['municipio'],
+        ]);
+
+        return response()->json([
+            'message' => 'Perfil actualizado correctamente.',
+            'perfil'  => [
+                'nombre'        => $usuario->nombre,
+                'apellidos'     => $usuario->apellidos,
+                'email'         => $usuario->email,
+                'dni'           => $alumno->dni,
+                'curso'         => $alumno->curso,
+                'disponibilidad' => $alumno->disponibilidad,
+                'municipio'     => $alumno->municipio,
+                'centro'        => $alumno->centro?->nombre ?? '-',
+                'ciclo'         => $alumno->ciclo?->nombre ?? '-',
+                'cv_url'        => $alumno->cv_url,
+            ],
+        ]);
+    }
+
+    public function uploadCv(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $request->validate([
+            'cv' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ]);
+
+        $path = $request->file('cv')->store('cvs', 'public');
+        $url = asset('storage/' . $path);
+
+        $alumno->update(['cv_url' => $url]);
+
+        return response()->json([
+            'message' => 'CV subido correctamente.',
+            'cv_url'  => $url,
+        ]);
+    }
+
     public function applyToVacancy(Request $request, Vacante $vacante): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
@@ -249,10 +326,10 @@ class AlumnoController extends Controller
         }
 
         $candidatura = Candidatura::create([
-            'id_alumno' => $alumno->id_alumno,
-            'id_vacante' => $vacante->id_vacante,
+            'id_alumno'      => $alumno->id_alumno,
+            'id_vacante'     => $vacante->id_vacante,
             'fecha_solicitud' => now()->toDateString(),
-            'estado' => 'Pendiente',
+            'estado'         => 'Pendiente',
         ]);
 
         $candidatura->load([
@@ -264,15 +341,15 @@ class AlumnoController extends Controller
         return response()->json([
             'message' => 'Inscripcion enviada correctamente.',
             'candidatura' => [
-                'id' => $candidatura->id_candidatura,
-                'vacante_id' => $candidatura->id_vacante,
-                'estado' => $candidatura->estado,
+                'id'             => $candidatura->id_candidatura,
+                'vacante_id'     => $candidatura->id_vacante,
+                'estado'         => $candidatura->estado,
                 'fecha_solicitud' => $candidatura->fecha_solicitud?->format('Y-m-d'),
-                'vacante' => $candidatura->vacante?->titulo ?? '-',
-                'empresa' => $candidatura->vacante?->empresa?->nombre ?? '-',
-                'ciclo' => $candidatura->vacante?->ciclo?->nombre ?? '-',
-                'municipio' => $candidatura->vacante?->municipio ?? '-',
-                'modalidad' => $candidatura->vacante?->modalidad ?? '-',
+                'vacante'        => $candidatura->vacante?->titulo ?? '-',
+                'empresa'        => $candidatura->vacante?->empresa?->nombre ?? '-',
+                'ciclo'          => $candidatura->vacante?->ciclo?->nombre ?? '-',
+                'municipio'      => $candidatura->vacante?->municipio ?? '-',
+                'modalidad'      => $candidatura->vacante?->modalidad ?? '-',
             ],
         ], 201);
     }

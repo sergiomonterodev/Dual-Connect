@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { clearSession, getUser } from '../services/auth'
@@ -134,6 +134,30 @@ function DashboardPage() {
     }
   }
 
+  const handleUpdatePerfil = async (formData) => {
+    try {
+      setError('')
+      const response = await api.patch('/alumno/perfil', formData)
+      setAlumnoPerfil(response.data.perfil)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el perfil.')
+    }
+  }
+
+  const handleUploadCv = async (file) => {
+    try {
+      setError('')
+      const form = new FormData()
+      form.append('cv', file)
+      const response = await api.post('/alumno/perfil/cv', form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setAlumnoPerfil((current) => ({ ...current, cv_url: response.data.cv_url }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo subir el CV.')
+    }
+  }
+
   const handleCrearEntrada = async (formData) => {
     try {
       setError('')
@@ -222,6 +246,8 @@ function DashboardPage() {
         onLogout={handleLogout}
         onApplyToVacancy={handleApplyToVacancy}
         applyingVacancyId={applyingVacancyId}
+        onUpdatePerfil={handleUpdatePerfil}
+        onUploadCv={handleUploadCv}
         onCrearEntrada={handleCrearEntrada}
         onUpdateEntrada={handleUpdateEntrada}
         onDeleteEntrada={handleDeleteEntrada}
