@@ -14,7 +14,7 @@ function initialsFromName(name) {
     .join('')
 }
 
-function AlumnoTopbar({ userName, greeting, onLogout }) {
+function AlumnoTopbar({ userName, greeting, onLogout, onOpenProfile }) {
   const initials = initialsFromName(userName)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
@@ -77,7 +77,15 @@ function AlumnoTopbar({ userName, greeting, onLogout }) {
                 <span>Alumno</span>
               </div>
 
-              <button type="button" className="empresa-profile-dropdown__item" role="menuitem">
+              <button
+                type="button"
+                className="empresa-profile-dropdown__item"
+                role="menuitem"
+                onClick={() => {
+                  onOpenProfile?.()
+                  setIsProfileMenuOpen(false)
+                }}
+              >
                 <span>Ver perfil de alumno</span>
               </button>
               <button
