@@ -9,6 +9,7 @@ import EmpresaClosedVacanciesPanel from './EmpresaClosedVacanciesPanel'
 import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
 import EmpresaConfirmModal from './EmpresaConfirmModal'
 import EmpresaCandidatosPanel from './EmpresaCandidatosPanel'
+import EmpresaPerfilPanel from './EmpresaPerfilPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -27,12 +28,15 @@ function EmpresaDashboard({
   greeting,
   loading,
   error: initialError,
+  perfil: initialPerfil,
   vacantes: initialVacantes,
   candidatos,
   candidaturas: initialCandidaturas,
   ciclosEmpresa,
+  onUpdatePerfil,
   onLogout,
 }) {
+  const [perfil, setPerfil] = useState(initialPerfil)
   const [vacantes, setVacantes] = useState(initialVacantes)
   const [candidaturas, setCandidaturas] = useState(initialCandidaturas)
   const [error, setError] = useState(initialError)
@@ -62,9 +66,11 @@ function EmpresaDashboard({
     num_plazas: 1,
   })
 
+  useEffect(() => { setPerfil(initialPerfil) }, [initialPerfil])
   useEffect(() => { setVacantes(initialVacantes) }, [initialVacantes])
   useEffect(() => { setCandidaturas(initialCandidaturas) }, [initialCandidaturas])
   useEffect(() => { setError(initialError) }, [initialError])
+
 
   const handleApplicationStatusChange = async (candidaturaId, estado) => {
     try {
@@ -258,6 +264,13 @@ function EmpresaDashboard({
                   updatingCandidaturaId={updatingCandidaturaId}
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
+                />
+              )}
+
+              {activeEmpresaTab === 'perfil' && (
+                <EmpresaPerfilPanel
+                  perfil={perfil}
+                  onUpdatePerfil={onUpdatePerfil}
                 />
               )}
 

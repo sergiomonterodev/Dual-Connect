@@ -129,6 +129,15 @@ class EmpresaController extends Controller
             ]);
 
         return response()->json([
+            'perfil' => [
+                'nombre'    => $empresa->nombre,
+                'sector'    => $empresa->sector,
+                'municipio' => $empresa->municipio,
+                'direccion' => $empresa->direccion,
+                'telefono'  => $empresa->telefono,
+                'email'     => $empresa->email,
+                'cif'       => $empresa->cif,
+            ],
             'vacantes'              => $vacantes,
             'vacantes_activas'      => $vacantes->where('es_cerrada', false)->values(),
             'vacantes_cerradas'     => $vacantes->where('es_cerrada', true)->values(),
@@ -140,6 +149,49 @@ class EmpresaController extends Controller
                 ->values(),
             'candidaturas_recientes' => $candidaturasRecientes,
             'candidatos_recomendados' => $candidatos,
+        ]);
+    }
+
+    public function updatePerfil(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $data = $request->validate([
+            'nombre'    => ['required', 'string', 'max:255'],
+            'sector'    => ['required', 'string', 'max:255'],
+            'municipio' => ['required', 'string', 'max:255'],
+            'direccion' => ['required', 'string', 'max:255'],
+            'telefono'  => ['required', 'string', 'regex:/^[0-9]{9}$/'],
+            'email'     => ['required', 'email', 'max:255'],
+        ]);
+
+        $usuario->update(['nombre' => $data['nombre'], 'email' => $data['email']]);
+        $empresa->update([
+            'nombre'    => $data['nombre'],
+            'sector'    => $data['sector'],
+            'municipio' => $data['municipio'],
+            'direccion' => $data['direccion'],
+            'telefono'  => $data['telefono'],
+            'email'     => $data['email'],
+        ]);
+
+        return response()->json([
+            'message' => 'Perfil actualizado correctamente.',
+            'perfil'  => [
+                'nombre'    => $empresa->nombre,
+                'sector'    => $empresa->sector,
+                'municipio' => $empresa->municipio,
+                'direccion' => $empresa->direccion,
+                'telefono'  => $empresa->telefono,
+                'email'     => $empresa->email,
+                'cif'       => $empresa->cif,
+            ],
         ]);
     }
 
