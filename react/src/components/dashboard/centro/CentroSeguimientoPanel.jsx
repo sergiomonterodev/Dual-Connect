@@ -1,0 +1,104 @@
+import { useState } from 'react'
+
+function initialsFromName(nombre) {
+  return nombre
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('')
+}
+
+function estadoBadgeClass(estado) {
+  if (estado === 'En prácticas') return 'empresa-badge empresa-badge--green'
+  if (estado === 'Con candidaturas') return 'empresa-badge empresa-badge--orange'
+  return 'empresa-badge empresa-badge--grey'
+}
+
+function CentroSeguimientoPanel({ loading, alumnos }) {
+  const [filtroEstado, setFiltroEstado] = useState('')
+
+  const alumnosFiltrados = filtroEstado
+    ? alumnos.filter((a) => a.estado === filtroEstado)
+    : alumnos
+
+  const enPracticas = alumnos.filter((a) => a.estado === 'En prácticas').length
+  const conCandidaturas = alumnos.filter((a) => a.estado === 'Con candidaturas').length
+  const sinAsignar = alumnos.filter((a) => a.estado === 'Sin candidaturas').length
+
+  return (
+    <section className="role-panel">
+      <div className="role-panel__header">
+        <h2>Seguimiento de Prácticas</h2>
+      </div>
+
+      {loading ? (
+        <p className="empresa-empty-state">Cargando seguimiento...</p>
+      ) : (
+        <>
+          <div className="centro-seguimiento__stats">
+            <div className="centro-seguimiento__stat">
+              <span className="empresa-badge empresa-badge--green">{enPracticas}</span>
+              <span>En prácticas</span>
+            </div>
+            <div className="centro-seguimiento__stat">
+              <span className="empresa-badge empresa-badge--orange">{conCandidaturas}</span>
+              <span>Con candidaturas</span>
+            </div>
+            <div className="centro-seguimiento__stat">
+              <span className="empresa-badge empresa-badge--grey">{sinAsignar}</span>
+              <span>Sin asignar</span>
+            </div>
+          </div>
+
+          <div className="centro-seguimiento__filtro">
+            <select
+              value={filtroEstado}
+              onChange={(e) => setFiltroEstado(e.target.value)}
+            >
+              <option value="">Todos los alumnos</option>
+              <option value="En prácticas">En prácticas</option>
+              <option value="Con candidaturas">Con candidaturas</option>
+              <option value="Sin candidaturas">Sin asignar</option>
+            </select>
+          </div>
+
+          {alumnosFiltrados.length === 0 ? (
+            <p className="empresa-empty-state">No hay alumnos en esta categoría.</p>
+          ) : (
+            <ul className="role-list">
+              {alumnosFiltrados.map((alumno) => (
+                <li key={alumno.id} className="role-list-item">
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                    <div className="empresa-avatar empresa-avatar--candidate" aria-hidden="true">
+                      {initialsFromName(alumno.nombre || '?')}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <h3>{alumno.nombre || '-'}</h3>
+                      <p>{alumno.ciclo} · {alumno.curso} · {alumno.disponibilidad || '-'}</p>
+                      {alumno.empresa_asignada && (
+                        <p style={{ color: '#1a7a3c', fontWeight: 600, marginTop: '4px' }}>
+                          {alumno.empresa_asignada.nombre} — {alumno.empresa_asignada.vacante_titulo}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="role-list-item__actions" style={{ alignSelf: 'center' }}>
+                    <span className={estadoBadgeClass(alumno.estado)}>{alumno.estado}</span>
+                    {alumno.total_candidaturas > 0 && (
+                      <p style={{ fontSize: '12px', color: '#6b7590', textAlign: 'right', margin: '4px 0 0' }}>
+                        {alumno.total_candidaturas} candidatura{alumno.total_candidaturas !== 1 ? 's' : ''}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+export default CentroSeguimientoPanel

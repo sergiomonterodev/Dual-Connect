@@ -15,6 +15,13 @@ function CentroDashboardTabs({ activeTab, onChange }) {
       >
         Convenios
       </button>
+      <button
+        type="button"
+        className={`role-tab ${activeTab === 'seguimiento' ? 'is-active' : ''}`}
+        onClick={() => onChange('seguimiento')}
+      >
+        Seguimiento
+      </button>
     </section>
   )
 }

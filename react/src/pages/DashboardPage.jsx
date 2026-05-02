@@ -34,6 +34,7 @@ function DashboardPage() {
   const [centroResumen, setCentroResumen] = useState(null)
   const [centroAlumnos, setCentroAlumnos] = useState([])
   const [centroConvenios, setCentroConvenios] = useState([])
+  const [centroSeguimiento, setCentroSeguimiento] = useState([])
   const [centroEmpresasDisponibles, setCentroEmpresasDisponibles] = useState([])
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -95,9 +96,13 @@ function DashboardPage() {
           const conveniosRes = await api.get('/centro/convenios')
           if (!active) return
 
+          const seguimientoRes = await api.get('/centro/seguimiento')
+          if (!active) return
+
           setCentroResumen(centroRes.data.resumen)
           setCentroAlumnos(centroRes.data.alumnos_recientes)
           setCentroConvenios(conveniosRes.data.convenios)
+          setCentroSeguimiento(seguimientoRes.data.alumnos)
           setVacantes([])
           setCandidatos([])
           setCandidaturas([])
@@ -283,6 +288,7 @@ function DashboardPage() {
         resumen={centroResumen}
         alumnos={centroAlumnos}
         convenios={centroConvenios}
+        seguimiento={centroSeguimiento}
         empresasDisponibles={centroEmpresasDisponibles}
         onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
         onCreateConvenio={handleCreateConvenio}
