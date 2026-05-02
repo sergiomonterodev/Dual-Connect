@@ -7,6 +7,8 @@ use App\Http\Controllers\EmpresaController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/password/forgot', [AuthController::class, 'forgotPassword']);
+Route::post('/password/reset', [AuthController::class, 'resetPassword']);
 Route::get('/register/centros', [AuthController::class, 'listCentros']);
 Route::post('/register/empresa', [AuthController::class, 'registerEmpresa']);
 Route::post('/register/alumno', [AuthController::class, 'registerAlumno']);
