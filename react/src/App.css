@@ -1940,6 +1940,57 @@
   text-decoration: underline;
 }
 
+.success-box {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 14px;
+}
+
+.login-panel__title {
+  margin: 0 0 18px;
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.forgot-password__token-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+
+.forgot-password__info {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+}
+
+.forgot-password__token {
+  display: block;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  word-break: break-all;
+  color: #1e293b;
+  width: 100%;
+  text-align: left;
+}
+
+.forgot-password__reset-link {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+  width: 100%;
+}
+
 @media (max-width: 1280px) {
   .brand-logo {
     height: clamp(42px, 4vw, 56px);

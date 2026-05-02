@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
@@ -256,5 +257,65 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Sesion cerrada correctamente.',
         ]);
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $user = Usuario::where('email', $data['email'])->first();
+
+        if (! $user) {
+            return response()->json(['message' => 'No existe ninguna cuenta con ese email.'], 404);
+        }
+
+        $token = Str::random(64);
+
+        DB::table('password_reset_tokens')->upsert(
+            [['email' => $data['email'], 'token' => $token, 'created_at' => now()]],
+            ['email'],
+            ['token', 'created_at']
+        );
+
+        return response()->json([
+            'message' => 'Token generado. En producción se enviaría por email.',
+            'token' => $token,
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email'                 => ['required', 'email'],
+            'token'                 => ['required', 'string'],
+            'password'              => ['required', 'string', 'min:4', 'confirmed'],
+        ]);
+
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $data['email'])
+            ->where('token', $data['token'])
+            ->first();
+
+        if (! $record) {
+            return response()->json(['message' => 'Token inválido o email incorrecto.'], 422);
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 60) {
+            return response()->json(['message' => 'El token ha expirado. Solicita uno nuevo.'], 422);
+        }
+
+        $user = Usuario::where('email', $data['email'])->first();
+
+        if (! $user) {
+            return response()->json(['message' => 'No existe ninguna cuenta con ese email.'], 404);
+        }
+
+        $user->update(['password' => $data['password']]);
+
+        DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+
+        return response()->json(['message' => 'Contraseña actualizada correctamente.']);
     }
 }

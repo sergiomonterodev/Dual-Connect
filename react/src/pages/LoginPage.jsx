@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { saveSession } from '../services/auth'
 import BrandHeader from '../components/BrandHeader'
 
 function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const successMessage = location.state?.successMessage || ''
   const [form, setForm] = useState({
     email: '',
     password: '',
@@ -65,12 +67,17 @@ function LoginPage() {
               autoComplete="current-password"
             />
 
+            {successMessage && <p className="success-box">{successMessage}</p>}
             {error ? <p className="error-box">{error}</p> : null}
 
             <button type="submit" className="login-button" disabled={loading}>
               {loading ? 'Entrando...' : 'Iniciar Sesión'}
             </button>
           </form>
+
+          <p className="login-link-text">
+            <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
+          </p>
 
           <p className="login-link-text">
             ¿No tienes cuenta? <Link to="/register">Crea una cuenta</Link>
