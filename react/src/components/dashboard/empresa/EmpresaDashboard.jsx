@@ -8,6 +8,7 @@ import EmpresaCrearVacanteSection from './EmpresaCrearVacanteSection'
 import EmpresaClosedVacanciesPanel from './EmpresaClosedVacanciesPanel'
 import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
 import EmpresaConfirmModal from './EmpresaConfirmModal'
+import EmpresaCandidatosPanel from './EmpresaCandidatosPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -244,6 +245,17 @@ function EmpresaDashboard({
                   expandedCandidateDetailsId={expandedCandidateDetailsId}
                   updatingCandidaturaId={updatingCandidaturaId}
                   onToggleManagedVacancy={toggleManagedVacancy}
+                  onToggleCandidateDetails={toggleCandidateDetails}
+                  onApplicationStatusChange={handleApplicationStatusChange}
+                />
+              )}
+
+              {activeEmpresaTab === 'candidatos' && (
+                <EmpresaCandidatosPanel
+                  loading={loading}
+                  vacantes={vacantes}
+                  expandedCandidateDetailsId={expandedCandidateDetailsId}
+                  updatingCandidaturaId={updatingCandidaturaId}
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
                 />
