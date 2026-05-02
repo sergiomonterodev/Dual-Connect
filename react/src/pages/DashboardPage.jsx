@@ -32,6 +32,8 @@ function DashboardPage() {
   const [alumnoEntradas, setAlumnoEntradas] = useState([])
   const [centroResumen, setCentroResumen] = useState(null)
   const [centroAlumnos, setCentroAlumnos] = useState([])
+  const [centroConvenios, setCentroConvenios] = useState([])
+  const [centroEmpresasDisponibles, setCentroEmpresasDisponibles] = useState([])
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -88,8 +90,12 @@ function DashboardPage() {
             return
           }
 
+          const conveniosRes = await api.get('/centro/convenios')
+          if (!active) return
+
           setCentroResumen(centroRes.data.resumen)
           setCentroAlumnos(centroRes.data.alumnos_recientes)
+          setCentroConvenios(conveniosRes.data.convenios)
           setVacantes([])
           setCandidatos([])
           setCandidaturas([])
@@ -122,6 +128,43 @@ function DashboardPage() {
       active = false
     }
   }, [navigate])
+
+  const handleLoadEmpresasDisponibles = async () => {
+    try {
+      const res = await api.get('/centro/empresas')
+      setCentroEmpresasDisponibles(res.data.empresas)
+    } catch {
+      // silencioso
+    }
+  }
+
+  const handleCreateConvenio = async (formData) => {
+    try {
+      setError('')
+      const response = await api.post('/centro/convenios', formData)
+      setCentroConvenios((current) => [response.data.convenio, ...current])
+      setCentroEmpresasDisponibles((current) => current.filter((e) => e.id !== formData.id_empresa))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo crear el convenio.')
+    }
+  }
+
+  const handleDeleteConvenio = async (id) => {
+    try {
+      setError('')
+      await api.delete(`/centro/convenios/${id}`)
+      const eliminado = centroConvenios.find((c) => c.id === id)
+      setCentroConvenios((current) => current.filter((c) => c.id !== id))
+      if (eliminado) {
+        setCentroEmpresasDisponibles((current) => [
+          ...current,
+          { id: eliminado.empresa_id, nombre: eliminado.empresa, sector: eliminado.sector, municipio: eliminado.municipio },
+        ])
+      }
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo eliminar el convenio.')
+    }
+  }
 
   const handleLogout = async () => {
     try {
@@ -227,6 +270,11 @@ function DashboardPage() {
         error={error}
         resumen={centroResumen}
         alumnos={centroAlumnos}
+        convenios={centroConvenios}
+        empresasDisponibles={centroEmpresasDisponibles}
+        onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
+        onCreateConvenio={handleCreateConvenio}
+        onDeleteConvenio={handleDeleteConvenio}
         onLogout={handleLogout}
       />
     )

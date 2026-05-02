@@ -393,6 +393,18 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.role-tabs--centro {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.role-grid--centro {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.role-dashboard--centro {
+  width: 100%;
+}
+
 .role-tabs--empresa {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
@@ -1434,6 +1446,25 @@
 .empresa-cta:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.empresa-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.empresa-badge--green {
+  background: #e6f7ec;
+  color: #1a7a3c;
+}
+
+.empresa-badge--grey {
+  background: #eef0f5;
+  color: #6a7692;
 }
 
 .empresa-management-list {
