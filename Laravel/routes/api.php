@@ -26,6 +26,10 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::delete('/alumno/diario/{entrada}', [AlumnoController::class, 'deleteEntrada']);
 	Route::post('/alumno/vacantes/{vacante}/candidaturas', [AlumnoController::class, 'applyToVacancy']);
 	Route::get('/centro/dashboard', [CentroController::class, 'dashboard']);
+	Route::get('/centro/convenios', [CentroController::class, 'convenios']);
+	Route::post('/centro/convenios', [CentroController::class, 'createConvenio']);
+	Route::delete('/centro/convenios/{convenio}', [CentroController::class, 'deleteConvenio']);
+	Route::get('/centro/empresas', [CentroController::class, 'empresasDisponibles']);
 	Route::get('/empresa/dashboard', [EmpresaController::class, 'dashboard']);
 	Route::post('/empresa/vacantes', [EmpresaController::class, 'createVacante']);
 	Route::patch('/empresa/vacantes/{vacante}', [EmpresaController::class, 'updateVacante']);

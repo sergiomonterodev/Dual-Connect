@@ -1,9 +1,14 @@
+import { useState } from 'react'
 import CentroSidebar from '../../sidebar/CentroSidebar'
 import CentroTopbar from './CentroTopbar'
 import CentroDashboardStats from './CentroDashboardStats'
+import CentroDashboardTabs from './CentroDashboardTabs'
 import CentroRecentStudentsPanel from './CentroRecentStudentsPanel'
+import CentroConveniosPanel from './CentroConveniosPanel'
 
-function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos, onLogout }) {
+function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos, convenios, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onLogout }) {
+  const [activeTab, setActiveTab] = useState('alumnos')
+
   return (
     <div className="dashboard-page dashboard-page--centro">
       <CentroSidebar alumnosCount={resumen?.alumnos_totales ?? alumnos.length} onLogout={onLogout} />
@@ -23,7 +28,26 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos,
 
           <CentroDashboardStats resumen={resumen} />
 
-          <CentroRecentStudentsPanel loading={loading} alumnos={alumnos} />
+          <CentroDashboardTabs activeTab={activeTab} onChange={setActiveTab} />
+
+          <div className="empresa-dashboard__grid role-grid role-grid--centro">
+            <div className="empresa-dashboard__column empresa-dashboard__column--main">
+              {activeTab === 'alumnos' && (
+                <CentroRecentStudentsPanel loading={loading} alumnos={alumnos} />
+              )}
+
+              {activeTab === 'convenios' && (
+                <CentroConveniosPanel
+                  loading={loading}
+                  convenios={convenios}
+                  empresasDisponibles={empresasDisponibles}
+                  onLoadEmpresasDisponibles={onLoadEmpresasDisponibles}
+                  onCreateConvenio={onCreateConvenio}
+                  onDeleteConvenio={onDeleteConvenio}
+                />
+              )}
+            </div>
+          </div>
         </main>
       </div>
     </div>

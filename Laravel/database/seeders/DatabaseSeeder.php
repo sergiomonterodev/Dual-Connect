@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             AlumnoSeeder::class,
             VacanteSeeder::class,
             CandidaturaSeeder::class,
+            ConvenioSeeder::class,
         ]);
     }
 }

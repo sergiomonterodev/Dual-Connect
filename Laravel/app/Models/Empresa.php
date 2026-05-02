@@ -37,4 +37,9 @@ class Empresa extends Model
     {
         return $this->hasMany(Vacante::class, 'id_empresa', 'id_empresa');
     }
+
+    public function convenios(): HasMany
+    {
+        return $this->hasMany(Convenio::class, 'id_empresa', 'id_empresa');
+    }
 }

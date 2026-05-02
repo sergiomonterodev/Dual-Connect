@@ -36,4 +36,9 @@ class Centro extends Model
     {
         return $this->hasMany(Alumno::class, 'id_centro', 'id_centro');
     }
+
+    public function convenios(): HasMany
+    {
+        return $this->hasMany(Convenio::class, 'id_centro', 'id_centro');
+    }
 }

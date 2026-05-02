@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\Candidatura;
+use App\Models\Convenio;
+use App\Models\Empresa;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CentroController extends Controller
 {
-    /**
-     * Devuelve métricas y alumnos del centro autenticado.
-     */
     public function dashboard(): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
@@ -46,6 +46,8 @@ class CentroController extends Controller
             ->distinct('id_alumno')
             ->count('id_alumno');
 
+        $conveniosTotales = Convenio::where('id_centro', $centro->id_centro)->count();
+
         return response()->json([
             'resumen' => [
                 'nombre' => $centro->nombre,
@@ -54,8 +56,134 @@ class CentroController extends Controller
                 'alumnos_totales' => $alumnoIds->count(),
                 'alumnos_con_candidaturas' => $alumnosConCandidaturas,
                 'candidaturas_totales' => $candidaturasTotales,
+                'convenios_totales' => $conveniosTotales,
             ],
             'alumnos_recientes' => $alumnosRecientes,
         ]);
+    }
+
+    public function convenios(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+        $centro = $usuario->centro;
+
+        if (!$centro) {
+            return response()->json(['error' => 'No centro record found for this user.'], 403);
+        }
+
+        $alumnoIds = Alumno::where('id_centro', $centro->id_centro)->pluck('id_alumno');
+
+        $convenios = Convenio::where('id_centro', $centro->id_centro)
+            ->with('empresa:id_empresa,nombre,sector,municipio')
+            ->orderByDesc('fecha_inicio')
+            ->get()
+            ->map(function ($convenio) use ($alumnoIds) {
+                $alumnosEnPracticas = Candidatura::whereIn('id_alumno', $alumnoIds)
+                    ->whereHas('vacante', fn($q) => $q->where('id_empresa', $convenio->id_empresa))
+                    ->where('estado', 'Aceptada')
+                    ->count();
+
+                return [
+                    'id' => $convenio->id_convenio,
+                    'empresa_id' => $convenio->id_empresa,
+                    'empresa' => $convenio->empresa?->nombre ?? '-',
+                    'sector' => $convenio->empresa?->sector ?? '-',
+                    'municipio' => $convenio->empresa?->municipio ?? '-',
+                    'fecha_inicio' => $convenio->fecha_inicio,
+                    'estado' => $convenio->estado,
+                    'alumnos_en_practicas' => $alumnosEnPracticas,
+                ];
+            });
+
+        return response()->json(['convenios' => $convenios]);
+    }
+
+    public function createConvenio(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (!$centro) {
+            return response()->json(['error' => 'No centro record found for this user.'], 403);
+        }
+
+        $data = $request->validate([
+            'id_empresa' => ['required', 'integer', 'exists:empresas,id_empresa'],
+            'fecha_inicio' => ['required', 'date'],
+            'estado' => ['required', 'string', 'in:Activo,Inactivo'],
+        ]);
+
+        $exists = Convenio::where('id_centro', $centro->id_centro)
+            ->where('id_empresa', $data['id_empresa'])
+            ->exists();
+
+        if ($exists) {
+            return response()->json(['message' => 'Ya existe un convenio con esta empresa.'], 409);
+        }
+
+        $convenio = Convenio::create([
+            'id_centro' => $centro->id_centro,
+            'id_empresa' => $data['id_empresa'],
+            'fecha_inicio' => $data['fecha_inicio'],
+            'estado' => $data['estado'],
+        ]);
+
+        $convenio->load('empresa:id_empresa,nombre,sector,municipio');
+
+        return response()->json([
+            'message' => 'Convenio creado correctamente.',
+            'convenio' => [
+                'id' => $convenio->id_convenio,
+                'empresa_id' => $convenio->id_empresa,
+                'empresa' => $convenio->empresa?->nombre ?? '-',
+                'sector' => $convenio->empresa?->sector ?? '-',
+                'municipio' => $convenio->empresa?->municipio ?? '-',
+                'fecha_inicio' => $convenio->fecha_inicio,
+                'estado' => $convenio->estado,
+                'alumnos_en_practicas' => 0,
+            ],
+        ], 201);
+    }
+
+    public function deleteConvenio(Request $request, Convenio $convenio): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (!$centro || $convenio->id_centro !== $centro->id_centro) {
+            return response()->json(['message' => 'No puedes eliminar este convenio.'], 403);
+        }
+
+        $convenio->delete();
+
+        return response()->json(['message' => 'Convenio eliminado correctamente.']);
+    }
+
+    public function empresasDisponibles(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+        $centro = $usuario->centro;
+
+        if (!$centro) {
+            return response()->json(['error' => 'No centro record found for this user.'], 403);
+        }
+
+        $empresasConConvenio = Convenio::where('id_centro', $centro->id_centro)->pluck('id_empresa');
+
+        $empresas = Empresa::whereNotIn('id_empresa', $empresasConConvenio)
+            ->orderBy('nombre')
+            ->get(['id_empresa', 'nombre', 'sector', 'municipio'])
+            ->map(fn($e) => [
+                'id' => $e->id_empresa,
+                'nombre' => $e->nombre,
+                'sector' => $e->sector,
+                'municipio' => $e->municipio,
+            ]);
+
+        return response()->json(['empresas' => $empresas]);
     }
 }
