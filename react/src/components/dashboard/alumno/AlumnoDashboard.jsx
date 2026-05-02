@@ -36,15 +36,9 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
       <AlumnoSidebar candidaturasCount={candidaturas.length} onLogout={onLogout} />
 
       <div className="empresa-shell role-shell role-shell--alumno">
-        <AlumnoTopbar />
+        <AlumnoTopbar userName={userName} greeting={greeting} onLogout={onLogout} />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--alumno">
-          <section className="empresa-dashboard__hero role-hero role-hero--alumno">
-            <div>
-              <h1>Hola, {userName}</h1>
-              <p>{greeting}. Sigue avanzando en tus candidaturas.</p>
-            </div>
-          </section>
 
           {error && <p className="error-box">{error}</p>}
 

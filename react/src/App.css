@@ -181,6 +181,15 @@
 .dashboard-page--alumno,
 .dashboard-page--centro {
   display: grid;
+}
+
+.dashboard-page--alumno {
+  height: 100vh;
+  overflow: hidden;
+  grid-template-columns: 255px minmax(0, 1fr);
+}
+
+.dashboard-page--centro {
   grid-template-columns: 190px minmax(0, 1fr);
 }
 
@@ -434,7 +443,7 @@
   word-break: break-word;
 }
 
-que.role-panel__divider {
+.role-panel__divider {
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid #e1e8f6;
@@ -561,7 +570,8 @@ que.role-panel__divider {
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 18px 14px;
+  box-sizing: border-box;
+  padding: 18px 16px;
   background: linear-gradient(180deg, #0c63df 0%, #1b73ec 44%, #125fd7 100%);
   color: #ffffff;
   display: flex;
@@ -612,6 +622,7 @@ que.role-panel__divider {
 
 .empresa-sidebar__dropdown-item {
   width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -639,6 +650,7 @@ que.role-panel__divider {
 
 .empresa-sidebar__link {
   width: 100%;
+  box-sizing: border-box;
   border: none;
   border-radius: 14px;
   background: transparent;
@@ -651,6 +663,14 @@ que.role-panel__divider {
   font-weight: 700;
   cursor: pointer;
   text-align: left;
+}
+
+.empresa-sidebar__link > span {
+  min-width: 0;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .empresa-sidebar__link.is-active {
@@ -681,6 +701,7 @@ que.role-panel__divider {
 
 .empresa-sidebar__badge {
   margin-left: auto;
+  flex-shrink: 0;
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
