@@ -1,3 +1,7 @@
+import { useState } from 'react'
+
+const FILTROS_VACIOS = { ciclo: '', modalidad: '', municipio: '' }
+
 function AlumnoVacantesPanel({
   loading,
   vacantes,
@@ -8,19 +12,69 @@ function AlumnoVacantesPanel({
   formatDate,
   yesNo,
 }) {
+  const [filtros, setFiltros] = useState(FILTROS_VACIOS)
+
+  const ciclosDisponibles = [...new Set(vacantes.map((v) => v.ciclo))].filter(Boolean)
+  const modalidadesDisponibles = [...new Set(vacantes.map((v) => v.modalidad))].filter(Boolean)
+  const municipiosDisponibles = [...new Set(vacantes.map((v) => v.municipio))].filter(Boolean)
+
+  const vacantesFiltradas = vacantes.filter((v) =>
+    (!filtros.ciclo || v.ciclo === filtros.ciclo) &&
+    (!filtros.modalidad || v.modalidad === filtros.modalidad) &&
+    (!filtros.municipio || v.municipio === filtros.municipio)
+  )
+
+  const hayFiltros = filtros.ciclo || filtros.modalidad || filtros.municipio
+
+  const handleFiltroChange = (e) => {
+    const { name, value } = e.target
+    setFiltros((prev) => ({ ...prev, [name]: value }))
+  }
+
   return (
     <section className="role-panel">
       <div className="role-panel__header">
         <h2>Vacantes Sugeridas</h2>
       </div>
 
+      {!loading && vacantes.length > 0 && (
+        <div className="alumno-filtros">
+          <div className="alumno-filtros__selects">
+            <select name="ciclo" value={filtros.ciclo} onChange={handleFiltroChange}>
+              <option value="">Todos los ciclos</option>
+              {ciclosDisponibles.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select name="modalidad" value={filtros.modalidad} onChange={handleFiltroChange}>
+              <option value="">Todas las modalidades</option>
+              {modalidadesDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <select name="municipio" value={filtros.municipio} onChange={handleFiltroChange}>
+              <option value="">Todos los municipios</option>
+              {municipiosDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </div>
+          <div className="alumno-filtros__meta">
+            <span className="alumno-filtros__count">
+              Mostrando {vacantesFiltradas.length} de {vacantes.length} vacantes
+            </span>
+            {hayFiltros && (
+              <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setFiltros(FILTROS_VACIOS)}>
+                Limpiar filtros
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <p className="empresa-empty-state">Cargando vacantes...</p>
       ) : vacantes.length === 0 ? (
         <p className="empresa-empty-state">No hay vacantes sugeridas por ahora.</p>
+      ) : vacantesFiltradas.length === 0 ? (
+        <p className="empresa-empty-state">Ninguna vacante coincide con los filtros aplicados.</p>
       ) : (
         <div className="role-list">
-          {vacantes.map((vacante) => (
+          {vacantesFiltradas.map((vacante) => (
             <article className="role-list-item" key={vacante.id}>
               <div className="role-vacancy-card__content">
                 <h3>{vacante.titulo}</h3>
