@@ -186,4 +186,64 @@ class CentroController extends Controller
 
         return response()->json(['empresas' => $empresas]);
     }
+
+    public function seguimiento(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+        $centro = $usuario->centro;
+
+        if (!$centro) {
+            return response()->json(['error' => 'No centro record found for this user.'], 403);
+        }
+
+        $alumnos = Alumno::where('id_centro', $centro->id_centro)
+            ->with([
+                'usuario:id_usuario,nombre,apellidos,email',
+                'ciclo:id_ciclo,nombre',
+                'candidaturas' => fn($q) => $q
+                    ->with([
+                        'vacante' => fn($q2) => $q2
+                            ->select('id_vacante', 'id_empresa', 'titulo', 'municipio')
+                            ->with('empresa:id_empresa,nombre,sector,municipio'),
+                    ])
+                    ->orderByDesc('fecha_solicitud'),
+            ])
+            ->orderBy('id_alumno')
+            ->get()
+            ->map(function ($alumno) {
+                $candidaturas = $alumno->candidaturas;
+                $aceptada = $candidaturas->firstWhere('estado', 'Aceptada');
+
+                $estado = 'Sin candidaturas';
+                $empresa_asignada = null;
+
+                if ($aceptada) {
+                    $estado = 'En prácticas';
+                    $empresa_asignada = [
+                        'nombre' => $aceptada->vacante?->empresa?->nombre ?? '-',
+                        'sector' => $aceptada->vacante?->empresa?->sector ?? '-',
+                        'municipio' => $aceptada->vacante?->municipio ?? '-',
+                        'vacante_titulo' => $aceptada->vacante?->titulo ?? '-',
+                    ];
+                } elseif ($candidaturas->isNotEmpty()) {
+                    $estado = 'Con candidaturas';
+                }
+
+                return [
+                    'id' => $alumno->id_alumno,
+                    'nombre' => trim(($alumno->usuario?->nombre ?? '') . ' ' . ($alumno->usuario?->apellidos ?? '')),
+                    'email' => $alumno->usuario?->email,
+                    'ciclo' => $alumno->ciclo?->nombre ?? '-',
+                    'curso' => $alumno->curso,
+                    'municipio' => $alumno->municipio,
+                    'disponibilidad' => $alumno->disponibilidad,
+                    'total_candidaturas' => $candidaturas->count(),
+                    'estado' => $estado,
+                    'empresa_asignada' => $empresa_asignada,
+                ];
+            });
+
+        return response()->json(['alumnos' => $alumnos]);
+    }
 }
