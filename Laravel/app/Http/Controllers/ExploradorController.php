@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Centro;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,5 +46,40 @@ class ExploradorController extends Controller
         ]);
 
         return response()->json(['vacantes' => $vacantes]);
+    }
+
+    public function directorio(): JsonResponse
+    {
+        $centros = Centro::with([
+            'convenios' => fn($q) => $q->where('estado', 'Activo')
+                ->with('empresa:id_empresa,nombre,sector,municipio'),
+            'alumnos' => fn($q) => $q->with('ciclo:id_ciclo,nombre'),
+        ])
+            ->orderBy('nombre')
+            ->get()
+            ->map(function ($centro) {
+                $ciclos = $centro->alumnos
+                    ->pluck('ciclo.nombre')
+                    ->filter()
+                    ->unique()
+                    ->values();
+
+                $empresas = $centro->convenios->map(fn($c) => [
+                    'nombre' => $c->empresa?->nombre ?? '-',
+                    'sector' => $c->empresa?->sector ?? '-',
+                    'municipio' => $c->empresa?->municipio ?? '-',
+                ])->values();
+
+                return [
+                    'id' => $centro->id_centro,
+                    'nombre' => $centro->nombre,
+                    'municipio' => $centro->municipio,
+                    'codigo' => $centro->codigo_centro,
+                    'ciclos' => $ciclos,
+                    'empresas' => $empresas,
+                ];
+            });
+
+        return response()->json(['centros' => $centros]);
     }
 }
