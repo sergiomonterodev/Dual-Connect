@@ -22,6 +22,13 @@ function EmpresaDashboardTabs({ activeTab, onChange }) {
       >
         Vacantes Cerradas
       </button>
+      <button
+        type="button"
+        className={`role-tab ${activeTab === 'candidatos' ? 'is-active' : ''}`}
+        onClick={() => onChange('candidatos')}
+      >
+        Candidatos
+      </button>
     </section>
   )
 }
