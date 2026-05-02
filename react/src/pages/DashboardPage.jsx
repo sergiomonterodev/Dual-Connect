@@ -27,6 +27,7 @@ function DashboardPage() {
   const [ciclosEmpresa, setCiclosEmpresa] = useState([])
   const [candidatos, setCandidatos] = useState([])
   const [candidaturas, setCandidaturas] = useState([])
+  const [empresaPerfil, setEmpresaPerfil] = useState(null)
   const [alumnoPerfil, setAlumnoPerfil] = useState(null)
   const [alumnoVacantes, setAlumnoVacantes] = useState([])
   const [alumnoEntradas, setAlumnoEntradas] = useState([])
@@ -59,6 +60,7 @@ function DashboardPage() {
             return
           }
 
+          setEmpresaPerfil(dashRes.data.perfil)
           setVacantes(dashRes.data.vacantes)
           setCiclosEmpresa(dashRes.data.ciclos || [])
           setCandidatos(dashRes.data.candidatos_recomendados)
@@ -163,6 +165,16 @@ function DashboardPage() {
       }
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo eliminar el convenio.')
+    }
+  }
+
+  const handleUpdateEmpresaPerfil = async (formData) => {
+    try {
+      setError('')
+      const response = await api.patch('/empresa/perfil', formData)
+      setEmpresaPerfil(response.data.perfil)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el perfil.')
     }
   }
 
@@ -310,10 +322,12 @@ function DashboardPage() {
         greeting={greeting}
         loading={loading}
         error={error}
+        perfil={empresaPerfil}
         vacantes={vacantes}
         candidatos={candidatos}
         candidaturas={candidaturas}
         ciclosEmpresa={ciclosEmpresa}
+        onUpdatePerfil={handleUpdateEmpresaPerfil}
         onLogout={handleLogout}
       />
     )
