@@ -25,7 +25,8 @@ function yesNo(value) {
 
 function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
-  const [activeTab, setActiveTab] = useState('perfil')
+  const [activeTab, setActiveTab] = useState('vacantes')
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 
   const toggleVacancyDetails = (vacancyId) => {
     setExpandedVacancyId((current) => (current === vacancyId ? null : vacancyId))
@@ -36,15 +37,14 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
       <AlumnoSidebar candidaturasCount={candidaturas.length} onLogout={onLogout} />
 
       <div className="empresa-shell role-shell role-shell--alumno">
-        <AlumnoTopbar />
+        <AlumnoTopbar
+          userName={userName}
+          greeting={greeting}
+          onLogout={onLogout}
+          onOpenProfile={() => setIsProfileModalOpen(true)}
+        />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--alumno">
-          <section className="empresa-dashboard__hero role-hero role-hero--alumno">
-            <div>
-              <h1>Hola, {userName}</h1>
-              <p>{greeting}. Sigue avanzando en tus candidaturas.</p>
-            </div>
-          </section>
 
           {error && <p className="error-box">{error}</p>}
 
@@ -52,14 +52,6 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
           <div className="empresa-dashboard__grid role-grid role-grid--alumno">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
-              {activeTab === 'perfil' && (
-                <AlumnoPerfilPanel
-                  perfil={perfil}
-                  onUpdatePerfil={onUpdatePerfil}
-                  onUploadCv={onUploadCv}
-                />
-              )}
-
               {activeTab === 'candidaturas' && (
                 <AlumnoCandidaturasPanel
                   loading={loading}
@@ -93,6 +85,30 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
               )}
             </div>
           </div>
+
+          {isProfileModalOpen && (
+            <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+              <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
+                <div className="empresa-modal__header">
+                  <h2>Perfil de Alumno</h2>
+                  <button
+                    type="button"
+                    className="empresa-modal__close alumno-profile-modal__close"
+                    onClick={() => setIsProfileModalOpen(false)}
+                    aria-label="Cerrar"
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <AlumnoPerfilPanel
+                  perfil={perfil}
+                  onUpdatePerfil={onUpdatePerfil}
+                  onUploadCv={onUploadCv}
+                />
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

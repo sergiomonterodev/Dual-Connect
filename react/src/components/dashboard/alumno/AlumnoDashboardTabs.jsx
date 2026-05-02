@@ -3,13 +3,6 @@ function AlumnoDashboardTabs({ activeTab, onChange }) {
     <section className="role-tabs role-tabs--alumno" aria-label="Secciones del dashboard de alumno">
       <button
         type="button"
-        className={`role-tab ${activeTab === 'perfil' ? 'is-active' : ''}`}
-        onClick={() => onChange('perfil')}
-      >
-        Tu Perfil
-      </button>
-      <button
-        type="button"
         className={`role-tab ${activeTab === 'vacantes' ? 'is-active' : ''}`}
         onClick={() => onChange('vacantes')}
       >
