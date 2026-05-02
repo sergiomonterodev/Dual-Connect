@@ -82,6 +82,10 @@ function LoginPage() {
           <p className="login-link-text">
             ¿No tienes cuenta? <Link to="/register">Crea una cuenta</Link>
           </p>
+
+          <p className="login-link-text">
+            <Link to="/explorador">Ver vacantes sin registrarte</Link>
+          </p>
         </section>
       </main>
     </div>
