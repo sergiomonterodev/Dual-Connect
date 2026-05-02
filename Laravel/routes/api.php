@@ -11,6 +11,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/password/forgot', [AuthController::class, 'forgotPassword']);
 Route::post('/password/reset', [AuthController::class, 'resetPassword']);
 Route::get('/explorador/vacantes', [ExploradorController::class, 'vacantes']);
+Route::get('/explorador/directorio', [ExploradorController::class, 'directorio']);
 Route::get('/register/centros', [AuthController::class, 'listCentros']);
 Route::post('/register/empresa', [AuthController::class, 'registerEmpresa']);
 Route::post('/register/alumno', [AuthController::class, 'registerAlumno']);
