@@ -52,7 +52,7 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
       </div>
 
       {!isEditing ? (
-        <div className="role-profile-grid">
+        <div className="role-profile-grid role-profile-grid--empresa">
           <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
           <article className="role-profile-item"><span>CIF</span><strong>{perfil?.cif || '-'}</strong></article>
           <article className="role-profile-item"><span>Sector</span><strong>{perfil?.sector || '-'}</strong></article>

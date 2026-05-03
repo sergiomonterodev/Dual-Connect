@@ -552,6 +552,10 @@
   gap: 12px;
 }
 
+.role-profile-grid--empresa {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .role-profile-item {
   background: #f5f8ff;
   border: 1px solid #e1e8f6;

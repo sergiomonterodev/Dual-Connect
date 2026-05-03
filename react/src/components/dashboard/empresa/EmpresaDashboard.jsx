@@ -49,6 +49,7 @@ function EmpresaDashboard({
   const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
   const [creatingVacancy, setCreatingVacancy] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
   const [newVacancyForm, setNewVacancyForm] = useState({
     id_ciclo: '',
     titulo: '',
@@ -209,7 +210,12 @@ function EmpresaDashboard({
       <EmpresaSidebar vacantesCount={vacantes.length} onLogout={onLogout} />
 
       <div className="empresa-shell">
-        <EmpresaTopbar userName={userName} greeting={greeting} onLogout={onLogout} />
+        <EmpresaTopbar
+          userName={userName}
+          greeting={greeting}
+          onLogout={onLogout}
+          onOpenProfile={() => setIsProfileModalOpen(true)}
+        />
 
         <main className="empresa-dashboard">
 
@@ -267,13 +273,6 @@ function EmpresaDashboard({
                 />
               )}
 
-              {activeEmpresaTab === 'perfil' && (
-                <EmpresaPerfilPanel
-                  perfil={perfil}
-                  onUpdatePerfil={onUpdatePerfil}
-                />
-              )}
-
               <EmpresaEditVacancyModal
                 isOpen={Boolean(editingVacancyId)}
                 updatingVacancy={updatingVacancy}
@@ -293,6 +292,29 @@ function EmpresaDashboard({
                 onConfirm={handleDeleteVacancy}
                 onCancel={() => setConfirmDeleteId(null)}
               />
+
+              {isProfileModalOpen && (
+                <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+                  <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
+                    <div className="empresa-modal__header">
+                      <h2>Perfil de Empresa</h2>
+                      <button
+                        type="button"
+                        className="empresa-modal__close"
+                        onClick={() => setIsProfileModalOpen(false)}
+                        aria-label="Cerrar"
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    <EmpresaPerfilPanel
+                      perfil={perfil}
+                      onUpdatePerfil={onUpdatePerfil}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>
