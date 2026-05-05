@@ -6,16 +6,23 @@ import CentroDashboardTabs from './CentroDashboardTabs'
 import CentroRecentStudentsPanel from './CentroRecentStudentsPanel'
 import CentroConveniosPanel from './CentroConveniosPanel'
 import CentroSeguimientoPanel from './CentroSeguimientoPanel'
+import CentroPerfilPanel from './CentroPerfilPanel'
 
-function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos, convenios, seguimiento, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onLogout }) {
+function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, alumnos, convenios, seguimiento, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onUpdatePerfil, onLogout }) {
   const [activeTab, setActiveTab] = useState('alumnos')
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 
   return (
     <div className="dashboard-page dashboard-page--centro">
       <CentroSidebar alumnosCount={resumen?.alumnos_totales ?? alumnos.length} onLogout={onLogout} />
 
       <div className="empresa-shell role-shell role-shell--centro">
-        <CentroTopbar />
+        <CentroTopbar
+          userName={userName}
+          greeting={greeting}
+          onLogout={onLogout}
+          onOpenProfile={() => setIsProfileModalOpen(true)}
+        />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--centro">
           <section className="empresa-dashboard__hero role-hero role-hero--centro">
@@ -53,6 +60,26 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos,
               )}
             </div>
           </div>
+
+          {isProfileModalOpen && (
+            <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+              <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
+                <div className="empresa-modal__header">
+                  <h2>Perfil de Centro</h2>
+                  <button
+                    type="button"
+                    className="empresa-modal__close"
+                    onClick={() => setIsProfileModalOpen(false)}
+                    aria-label="Cerrar"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <CentroPerfilPanel perfil={perfil} onUpdatePerfil={onUpdatePerfil} />
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

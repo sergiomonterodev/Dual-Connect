@@ -31,6 +31,7 @@ function DashboardPage() {
   const [alumnoPerfil, setAlumnoPerfil] = useState(null)
   const [alumnoVacantes, setAlumnoVacantes] = useState([])
   const [alumnoEntradas, setAlumnoEntradas] = useState([])
+  const [centroPerfil, setCentroPerfil] = useState(null)
   const [centroResumen, setCentroResumen] = useState(null)
   const [centroAlumnos, setCentroAlumnos] = useState([])
   const [centroConvenios, setCentroConvenios] = useState([])
@@ -85,6 +86,7 @@ function DashboardPage() {
           setAlumnoEntradas(diarioRes.data.entradas)
           setVacantes([])
           setCandidatos([])
+          setCentroPerfil(null)
           setCentroResumen(null)
           setCentroAlumnos([])
         } else if (currentUser?.rol === 'centro') {
@@ -99,6 +101,7 @@ function DashboardPage() {
           const seguimientoRes = await api.get('/centro/seguimiento')
           if (!active) return
 
+          setCentroPerfil(centroRes.data.perfil)
           setCentroResumen(centroRes.data.resumen)
           setCentroAlumnos(centroRes.data.alumnos_recientes)
           setCentroConvenios(conveniosRes.data.convenios)
@@ -114,6 +117,7 @@ function DashboardPage() {
           setCandidaturas([])
           setAlumnoPerfil(null)
           setAlumnoVacantes([])
+          setCentroPerfil(null)
           setCentroResumen(null)
           setCentroAlumnos([])
         }
@@ -170,6 +174,22 @@ function DashboardPage() {
       }
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo eliminar el convenio.')
+    }
+  }
+
+  const handleUpdateCentroPerfil = async (formData) => {
+    try {
+      setError('')
+      const response = await api.patch('/centro/perfil', formData)
+      setCentroPerfil(response.data.perfil)
+      setCentroResumen((current) => ({
+        ...(current || {}),
+        nombre: response.data.perfil?.nombre,
+        codigo: response.data.perfil?.codigo_centro,
+        municipio: response.data.perfil?.municipio,
+      }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el perfil del centro.')
     }
   }
 
@@ -286,6 +306,7 @@ function DashboardPage() {
         loading={loading}
         error={error}
         resumen={centroResumen}
+        perfil={centroPerfil}
         alumnos={centroAlumnos}
         convenios={centroConvenios}
         seguimiento={centroSeguimiento}
@@ -293,6 +314,7 @@ function DashboardPage() {
         onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
         onCreateConvenio={handleCreateConvenio}
         onDeleteConvenio={handleDeleteConvenio}
+        onUpdatePerfil={handleUpdateCentroPerfil}
         onLogout={handleLogout}
       />
     )

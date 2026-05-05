@@ -1,17 +1,105 @@
-function CentroTopbar() {
+import { useEffect, useRef, useState } from 'react'
+import logoutIcon from '../../../assets/cerrar-sesion.png'
+
+function initialsFromName(name) {
+  if (!name) {
+    return 'CE'
+  }
+
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
+}
+
+function CentroTopbar({ userName, greeting, onLogout, onOpenProfile }) {
+  const initials = initialsFromName(userName)
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const profileMenuRef = useRef(null)
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        setIsProfileMenuOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsProfileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
   return (
     <header className="empresa-topbar role-topbar role-topbar--centro">
-      <div className="empresa-search">
-        <span aria-hidden="true">⌕</span>
-        <input type="text" placeholder="Buscar alumnos o ciclos" aria-label="Buscar" />
-        <span aria-hidden="true">▾</span>
+      <div className="empresa-topbar__intro">
+        <span className="empresa-topbar__eyebrow">Panel de centro</span>
+        <div>
+          <h1 className="empresa-topbar__title">{userName}</h1>
+          <p className="empresa-topbar__subtitle">{greeting}. Gestiona el seguimiento de tus alumnos.</p>
+        </div>
       </div>
 
       <div className="empresa-topbar__actions">
-        <button type="button" className="empresa-topbar__icon" aria-label="Busqueda">⌕</button>
-        <button type="button" className="empresa-topbar__icon" aria-label="Panel">▣</button>
-        <button type="button" className="empresa-topbar__icon empresa-topbar__icon--badge" aria-label="Alertas">4</button>
-        <div className="empresa-avatar empresa-avatar--topbar">CE</div>
+        <div className="empresa-profile-menu" ref={profileMenuRef}>
+          <button
+            type="button"
+            className={`empresa-profile-trigger ${isProfileMenuOpen ? 'is-open' : ''}`}
+            onClick={() => setIsProfileMenuOpen((current) => !current)}
+            aria-haspopup="menu"
+            aria-expanded={isProfileMenuOpen}
+            aria-label="Abrir menu de perfil"
+          >
+            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+            <div className="empresa-profile-trigger__content">
+              <strong>{userName}</strong>
+              <span>Cuenta de centro</span>
+            </div>
+            <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
+          </button>
+
+          {isProfileMenuOpen && (
+            <div className="empresa-profile-dropdown" role="menu" aria-label="Menu de perfil">
+              <div className="empresa-profile-dropdown__summary">
+                <span className="empresa-profile-dropdown__label">Sesion activa</span>
+                <strong>{userName}</strong>
+                <span>Centro</span>
+              </div>
+
+              <button
+                type="button"
+                className="empresa-profile-dropdown__item"
+                role="menuitem"
+                onClick={() => {
+                  onOpenProfile?.()
+                  setIsProfileMenuOpen(false)
+                }}
+              >
+                <span>Ver perfil de centro</span>
+              </button>
+              <button
+                type="button"
+                className="empresa-profile-dropdown__item empresa-profile-dropdown__item--danger"
+                onClick={onLogout}
+                role="menuitem"
+              >
+                <span>Cerrar sesión</span>
+                <img className="empresa-profile-dropdown__icon" src={logoutIcon} alt="" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
