@@ -8,6 +8,7 @@ use App\Models\Convenio;
 use App\Models\Empresa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CentroController extends Controller
 {
@@ -49,6 +50,14 @@ class CentroController extends Controller
         $conveniosTotales = Convenio::where('id_centro', $centro->id_centro)->count();
 
         return response()->json([
+            'perfil' => [
+                'nombre' => $centro->nombre,
+                'codigo_centro' => $centro->codigo_centro,
+                'municipio' => $centro->municipio,
+                'direccion' => $centro->direccion,
+                'telefono' => $centro->telefono,
+                'email' => $centro->email,
+            ],
             'resumen' => [
                 'nombre' => $centro->nombre,
                 'codigo' => $centro->codigo_centro,
@@ -59,6 +68,62 @@ class CentroController extends Controller
                 'convenios_totales' => $conveniosTotales,
             ],
             'alumnos_recientes' => $alumnosRecientes,
+        ]);
+    }
+
+    public function updatePerfil(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (!$centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        $data = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'codigo_centro' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('centros', 'codigo_centro')->ignore($centro->id_centro, 'id_centro'),
+            ],
+            'municipio' => ['required', 'string', 'max:255'],
+            'direccion' => ['required', 'string', 'max:255'],
+            'telefono' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('centros', 'telefono')->ignore($centro->id_centro, 'id_centro'),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('centros', 'email')->ignore($centro->id_centro, 'id_centro'),
+            ],
+        ]);
+
+        $centro->update([
+            'nombre' => $data['nombre'],
+            'codigo_centro' => $data['codigo_centro'],
+            'municipio' => $data['municipio'],
+            'direccion' => $data['direccion'],
+            'telefono' => $data['telefono'],
+            'email' => $data['email'],
+        ]);
+
+        return response()->json([
+            'message' => 'Perfil actualizado correctamente.',
+            'perfil' => [
+                'nombre' => $centro->nombre,
+                'codigo_centro' => $centro->codigo_centro,
+                'municipio' => $centro->municipio,
+                'direccion' => $centro->direccion,
+                'telefono' => $centro->telefono,
+                'email' => $centro->email,
+            ],
         ]);
     }
 
