@@ -15,7 +15,7 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, alumnos,
       <CentroSidebar alumnosCount={resumen?.alumnos_totales ?? alumnos.length} onLogout={onLogout} />
 
       <div className="empresa-shell role-shell role-shell--centro">
-        <CentroTopbar />
+        <CentroTopbar userName={userName} greeting={greeting} onLogout={onLogout} />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--centro">
           <section className="empresa-dashboard__hero role-hero role-hero--centro">
