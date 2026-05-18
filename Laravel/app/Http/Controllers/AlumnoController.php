@@ -10,7 +10,23 @@ use Illuminate\Http\Request;
 
 class AlumnoController extends Controller
 {
-    public function dashboard(): JsonResponse
+    private function publicStorageUrl(Request $request, ?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        $normalizedPath = '/' . ltrim($normalizedPath, '/');
+
+        if (! str_starts_with($normalizedPath, '/storage/')) {
+            $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
+        }
+
+        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+    }
+
+    public function dashboard(Request $request): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
         $usuario = auth()->user();
@@ -102,10 +118,10 @@ class AlumnoController extends Controller
                 'curso' => $alumno->curso,
                 'disponibilidad' => $alumno->disponibilidad,
                 'municipio' => $alumno->municipio,
-                'foto_url' => $alumno->foto_url,
+                'foto_url' => $this->publicStorageUrl($request, $alumno->foto_url),
                 'centro' => $alumno->centro?->nombre ?? '-',
                 'ciclo' => $alumno->ciclo?->nombre ?? '-',
-                'cv_url' => $alumno->cv_url,
+                'cv_url' => $this->publicStorageUrl($request, $alumno->cv_url),
             ],
             'mis_candidaturas' => $misCandidaturas,
             'vacantes_sugeridas' => $vacantesSugeridas,
@@ -278,10 +294,10 @@ class AlumnoController extends Controller
                 'curso'         => $alumno->curso,
                 'disponibilidad' => $alumno->disponibilidad,
                 'municipio'     => $alumno->municipio,
-                'foto_url'      => $alumno->foto_url,
+                'foto_url'      => $this->publicStorageUrl($request, $alumno->foto_url),
                 'centro'        => $alumno->centro?->nombre ?? '-',
                 'ciclo'         => $alumno->ciclo?->nombre ?? '-',
-                'cv_url'        => $alumno->cv_url,
+                'cv_url'        => $this->publicStorageUrl($request, $alumno->cv_url),
             ],
         ]);
     }
@@ -301,7 +317,7 @@ class AlumnoController extends Controller
         ]);
 
         $path = $request->file('cv')->store('cvs', 'public');
-        $url = asset('storage/' . $path);
+        $url = $this->publicStorageUrl($request, $path);
 
         $alumno->update(['cv_url' => $url]);
 
