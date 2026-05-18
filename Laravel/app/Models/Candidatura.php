@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Candidatura extends Model
 {
@@ -35,5 +36,10 @@ class Candidatura extends Model
     public function vacante(): BelongsTo
     {
         return $this->belongsTo(Vacante::class, 'id_vacante', 'id_vacante');
+    }
+
+    public function evaluacion(): HasOne
+    {
+        return $this->hasOne(Evaluacion::class, 'id_candidatura', 'id_candidatura');
     }
 }

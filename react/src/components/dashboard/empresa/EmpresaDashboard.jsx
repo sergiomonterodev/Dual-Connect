@@ -107,6 +107,24 @@ function EmpresaDashboard({
     setExpandedCandidateDetailsId((current) => (current === candidaturaId ? null : candidaturaId))
   }
 
+  const handleEvaluarAlumno = async (candidaturaId, evalData) => {
+    try {
+      setError('')
+      const response = await api.post(`/empresa/candidaturas/${candidaturaId}/evaluacion`, evalData)
+      setVacantes((current) => current.map((vacancy) => ({
+        ...vacancy,
+        inscritos: (vacancy.inscritos || []).map((inscrito) => (
+          inscrito.id === candidaturaId
+            ? { ...inscrito, evaluacion: response.data.evaluacion }
+            : inscrito
+        )),
+      })))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo guardar la evaluación.')
+      throw requestError
+    }
+  }
+
   const handleVacancyFormChange = (event) => {
     const { name, value } = event.target
     setNewVacancyForm((current) => ({
@@ -259,6 +277,7 @@ function EmpresaDashboard({
                   onToggleManagedVacancy={toggleManagedVacancy}
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
+                  onEvaluarAlumno={handleEvaluarAlumno}
                 />
               )}
 
