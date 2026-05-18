@@ -213,9 +213,11 @@ class AuthController extends Controller
                 'id_centro' => $targetCentro->id_centro,
                 'id_ciclo' => $targetCiclo->id_ciclo,
                 'dni' => strtoupper($data['dni']),
+                'sexo' => null,
                 'curso' => 'Sin especificar',
                 'disponibilidad' => 'Sin especificar',
                 'municipio' => 'Sin especificar',
+                'foto_url' => null,
                 'cv_url' => null,
             ]);
 

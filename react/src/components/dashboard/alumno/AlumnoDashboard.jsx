@@ -39,6 +39,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
       <div className="empresa-shell role-shell role-shell--alumno">
         <AlumnoTopbar
           userName={userName}
+          perfil={perfil}
           greeting={greeting}
           onLogout={onLogout}
           onOpenProfile={() => setIsProfileModalOpen(true)}

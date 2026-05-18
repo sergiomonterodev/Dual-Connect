@@ -16,9 +16,11 @@ class Alumno extends Model
         'id_centro',
         'id_ciclo',
         'dni',
+        'sexo',
         'curso',
         'disponibilidad',
         'municipio',
+        'foto_url',
         'cv_url'
     ];
 

@@ -681,6 +681,77 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.alumno-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid #d7e3fb;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f4f8ff 0%, #e9f1ff 100%);
+}
+
+.alumno-profile-card__photo {
+  width: 104px;
+  height: 104px;
+  border-radius: 22px;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 12px 24px rgba(30, 74, 163, 0.16);
+  flex-shrink: 0;
+}
+
+.alumno-profile-card__photo--placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2f61dc 0%, #5d87ea 100%);
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.alumno-profile-card__body {
+  display: grid;
+  gap: 8px;
+}
+
+.alumno-profile-card__eyebrow {
+  color: #5670a8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.alumno-profile-card__body h3 {
+  margin: 0;
+  color: #19376b;
+  font-size: 24px;
+}
+
+.alumno-profile-card__body p {
+  margin: 0;
+  color: #41557f;
+  font-size: 15px;
+}
+
+.alumno-profile-card__meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.alumno-profile-card__meta span {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d1def8;
+  color: #28457d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .role-profile-item {
   background: #f5f8ff;
   border: 1px solid #e1e8f6;
@@ -1083,6 +1154,30 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+}
+
+.alumno-topbar__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.alumno-topbar__photo {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 10px 20px rgba(28, 49, 95, 0.12);
+  flex-shrink: 0;
+}
+
+.alumno-topbar__photo--trigger {
+  width: 42px;
+  height: 42px;
+  border-width: 2px;
+  box-shadow: none;
 }
 
 .empresa-topbar__eyebrow {
@@ -2386,6 +2481,11 @@
     min-height: 70px;
   }
 
+  .alumno-profile-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .brand-logo {
     height: 42px;
   }
@@ -2533,6 +2633,10 @@
   .empresa-profile-menu,
   .empresa-profile-trigger {
     width: 100%;
+  }
+
+  .alumno-topbar__identity {
+    align-items: flex-start;
   }
 
   .empresa-profile-dropdown {

@@ -1,5 +1,19 @@
 import { useState } from 'react'
 
+function initialsFromPerfil(perfil) {
+  const fullName = [perfil?.nombre, perfil?.apellidos].filter(Boolean).join(' ').trim()
+
+  if (!fullName) {
+    return 'AL'
+  }
+
+  return fullName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
+}
+
 function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
@@ -52,6 +66,8 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
     }
   }
 
+  const profileInitials = initialsFromPerfil(perfil)
+
   return (
     <section className="role-panel">
       <div className="role-panel__header">
@@ -64,17 +80,44 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
       </div>
 
       {!isEditing ? (
-        <div className="role-profile-grid">
+        <>
+          <article className="alumno-profile-card">
+            {perfil?.foto_url ? (
+              <img
+                className="alumno-profile-card__photo"
+                src={perfil.foto_url}
+                alt={`Foto de perfil de ${perfil?.nombre || 'alumno'}`}
+              />
+            ) : (
+              <div className="alumno-profile-card__photo alumno-profile-card__photo--placeholder" aria-hidden="true">
+                {profileInitials}
+              </div>
+            )}
+
+            <div className="alumno-profile-card__body">
+              <span className="alumno-profile-card__eyebrow">Perfil academico</span>
+              <h3>{[perfil?.nombre, perfil?.apellidos].filter(Boolean).join(' ') || 'Alumno sin nombre'}</h3>
+              <p>{perfil?.ciclo || '-'} · {perfil?.curso || '-'}</p>
+              <div className="alumno-profile-card__meta">
+                <span>{perfil?.sexo || 'Sin especificar'}</span>
+                <span>{perfil?.centro || '-'}</span>
+              </div>
+            </div>
+          </article>
+
+          <div className="role-profile-grid">
           <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
           <article className="role-profile-item"><span>Apellidos</span><strong>{perfil?.apellidos || '-'}</strong></article>
           <article className="role-profile-item"><span>Email</span><strong>{perfil?.email || '-'}</strong></article>
           <article className="role-profile-item"><span>DNI</span><strong>{perfil?.dni || '-'}</strong></article>
+          <article className="role-profile-item"><span>Sexo</span><strong>{perfil?.sexo || '-'}</strong></article>
           <article className="role-profile-item"><span>Centro</span><strong>{perfil?.centro || '-'}</strong></article>
           <article className="role-profile-item"><span>Ciclo</span><strong>{perfil?.ciclo || '-'}</strong></article>
           <article className="role-profile-item"><span>Curso</span><strong>{perfil?.curso || '-'}</strong></article>
           <article className="role-profile-item"><span>Disponibilidad</span><strong>{perfil?.disponibilidad || '-'}</strong></article>
           <article className="role-profile-item"><span>Municipio</span><strong>{perfil?.municipio || '-'}</strong></article>
-        </div>
+          </div>
+        </>
       ) : (
         <form className="empresa-vacancy-form" onSubmit={handleSubmit}>
           <div className="empresa-vacancy-form__row">
