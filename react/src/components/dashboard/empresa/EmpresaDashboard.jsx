@@ -230,6 +230,7 @@ function EmpresaDashboard({
       <div className="empresa-shell">
         <EmpresaTopbar
           userName={userName}
+          perfil={perfil}
           greeting={greeting}
           onLogout={onLogout}
           onOpenProfile={() => setIsProfileModalOpen(true)}

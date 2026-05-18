@@ -9,6 +9,17 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioSeeder extends Seeder
 {
+    private const EMPRESAS = [
+        ['nombre' => 'ByteNova', 'email' => 'empresa.bytenova@example.com'],
+        ['nombre' => 'Dataryx Technologies', 'email' => 'empresa.dataryx@example.com'],
+        ['nombre' => 'Infralink AI', 'email' => 'empresa.infralink@example.com'],
+        ['nombre' => 'NeuroStack', 'email' => 'empresa.neurostack@example.com'],
+        ['nombre' => 'Nexora Systems', 'email' => 'empresa.nexora@example.com'],
+        ['nombre' => 'PixelForge', 'email' => 'empresa.pixelforge@example.com'],
+        ['nombre' => 'Quantum Loop', 'email' => 'empresa.quantumloop@example.com'],
+        ['nombre' => 'Synaptech', 'email' => 'empresa.synaptech@example.com'],
+    ];
+
     private const ALUMNOS = [
         ['nombre' => 'Alejandro', 'apellidos' => 'Martinez Ruiz', 'sexo' => 'Hombre'],
         ['nombre' => 'Daniel', 'apellidos' => 'Sanchez Lopez', 'sexo' => 'Hombre'],
@@ -48,12 +59,12 @@ class UsuarioSeeder extends Seeder
             ]);
         }
 
-        // Crear 10 usuarios para empresas
-        for ($i = 1; $i <= 10; $i++) {
+        // Crear solo los 8 usuarios para las empresas seedadas
+        foreach (self::EMPRESAS as $empresa) {
             Usuario::create([
-                'nombre' => 'Empresa Usuario ' . $i,
-                'apellidos' => 'Apellido ' . (10 + $i),
-                'email' => 'empresa.usuario' . $i . '@example.com',
+                'nombre' => $empresa['nombre'],
+                'apellidos' => 'Empresa',
+                'email' => $empresa['email'],
                 'password' => Hash::make('password'),
                 'rol' => 'empresa'
             ]);

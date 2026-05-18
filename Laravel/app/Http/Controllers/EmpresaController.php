@@ -13,7 +13,39 @@ use Illuminate\Support\Carbon;
 
 class EmpresaController extends Controller
 {
-    private function mapVacanteForDashboard(Vacante $vacante): array
+    private function publicStorageUrl(Request $request, ?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        $normalizedPath = '/' . ltrim($normalizedPath, '/');
+
+        $encodedPath = implode('/', array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', ltrim($normalizedPath, '/')), static fn(string $segment): bool => $segment !== '')
+        ));
+
+        if ($encodedPath === '') {
+            return null;
+        }
+
+        $normalizedPath = '/' . $encodedPath;
+
+        if (! str_starts_with($normalizedPath, '/storage/')) {
+            $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
+        }
+
+        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+    }
+
+    private function companyLogoUrl(Request $request, string $companyName): string
+    {
+        return $this->publicStorageUrl($request, 'imagenes/empresas/' . $companyName . '.png');
+    }
+
+    private function mapVacanteForDashboard(Vacante $vacante, Request $request): array
     {
         $hoy = Carbon::now()->startOfDay();
         $fechaPublicacion = $vacante->fecha_publicacion instanceof Carbon
@@ -51,7 +83,8 @@ class EmpresaController extends Controller
                         'ciclo' => $candidatura->alumno?->ciclo?->nombre,
                         'municipio' => $candidatura->alumno?->municipio,
                         'disponibilidad' => $candidatura->alumno?->disponibilidad,
-                        'cv_url' => $candidatura->alumno?->cv_url,
+                        'foto_url' => $this->publicStorageUrl($request, $candidatura->alumno?->foto_url),
+                        'cv_url' => $this->publicStorageUrl($request, $candidatura->alumno?->cv_url),
                     ],
                     'evaluacion' => $candidatura->evaluacion
                         ? ['nota' => $candidatura->evaluacion->nota, 'comentario' => $candidatura->evaluacion->comentario]
@@ -67,7 +100,7 @@ class EmpresaController extends Controller
      * - Candidaturas recientes en sus vacantes
      * - Candidatos recomendados (últimos alumnos registrados)
      */
-    public function dashboard(): JsonResponse
+    public function dashboard(Request $request): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
         $usuario = auth()->user();
@@ -83,7 +116,7 @@ class EmpresaController extends Controller
                 'ciclo:id_ciclo,nombre',
                 'candidaturas' => fn($query) => $query
                     ->with([
-                        'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                        'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,foto_url,cv_url',
                         'alumno.usuario:id_usuario,nombre',
                         'alumno.ciclo:id_ciclo,nombre',
                         'evaluacion',
@@ -93,7 +126,7 @@ class EmpresaController extends Controller
             ->withCount('candidaturas')
             ->orderByDesc('fecha_publicacion')
             ->get()
-            ->map(fn($v) => $this->mapVacanteForDashboard($v));
+            ->map(fn($v) => $this->mapVacanteForDashboard($v, $request));
 
         $vacanteIds = Vacante::where('id_empresa', $empresa->id_empresa)
             ->pluck('id_vacante');
@@ -136,6 +169,7 @@ class EmpresaController extends Controller
         return response()->json([
             'perfil' => [
                 'nombre'    => $empresa->nombre,
+                'logo_url'  => $this->companyLogoUrl($request, $empresa->nombre),
                 'sector'    => $empresa->sector,
                 'municipio' => $empresa->municipio,
                 'direccion' => $empresa->direccion,
@@ -190,6 +224,7 @@ class EmpresaController extends Controller
             'message' => 'Perfil actualizado correctamente.',
             'perfil'  => [
                 'nombre'    => $empresa->nombre,
+                'logo_url'  => $this->companyLogoUrl($request, $empresa->nombre),
                 'sector'    => $empresa->sector,
                 'municipio' => $empresa->municipio,
                 'direccion' => $empresa->direccion,
@@ -235,7 +270,7 @@ class EmpresaController extends Controller
             'ciclo:id_ciclo,nombre',
             'candidaturas' => fn($query) => $query
                 ->with([
-                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,foto_url,cv_url',
                     'alumno.usuario:id_usuario,nombre',
                     'alumno.ciclo:id_ciclo,nombre',
                 ])
@@ -244,7 +279,7 @@ class EmpresaController extends Controller
 
         return response()->json([
             'message' => 'Vacante creada correctamente.',
-            'vacante' => $this->mapVacanteForDashboard($vacante),
+            'vacante' => $this->mapVacanteForDashboard($vacante, $request),
         ], 201);
     }
 
@@ -284,7 +319,7 @@ class EmpresaController extends Controller
             'ciclo:id_ciclo,nombre',
             'candidaturas' => fn($query) => $query
                 ->with([
-                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
+                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,foto_url,cv_url',
                     'alumno.usuario:id_usuario,nombre',
                     'alumno.ciclo:id_ciclo,nombre',
                 ])
@@ -293,7 +328,7 @@ class EmpresaController extends Controller
 
         return response()->json([
             'message' => 'Vacante actualizada correctamente.',
-            'vacante' => $this->mapVacanteForDashboard($vacante),
+            'vacante' => $this->mapVacanteForDashboard($vacante, $request),
         ]);
     }
 

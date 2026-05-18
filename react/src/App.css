@@ -414,7 +414,8 @@
 }
 
 .dashboard-page--empresa {
-  height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
   overflow: hidden;
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -429,12 +430,16 @@
 }
 
 .dashboard-page--alumno {
-  height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
   overflow: hidden;
   grid-template-columns: 255px minmax(0, 1fr);
 }
 
 .dashboard-page--centro {
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   grid-template-columns: 190px minmax(0, 1fr);
 }
 
@@ -752,6 +757,61 @@
   font-weight: 700;
 }
 
+.empresa-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid #d7e3fb;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f4f8ff 0%, #e9f1ff 100%);
+}
+
+.empresa-profile-card__logo {
+  width: 104px;
+  height: 104px;
+  border-radius: 22px;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 12px 24px rgba(30, 74, 163, 0.16);
+  flex-shrink: 0;
+}
+
+.empresa-profile-card__logo--placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2f61dc 0%, #5d87ea 100%);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.empresa-profile-card__body {
+  display: grid;
+  gap: 8px;
+}
+
+.empresa-profile-card__eyebrow {
+  color: #5670a8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.empresa-profile-card__body h3 {
+  margin: 0;
+  color: #19376b;
+  font-size: 24px;
+}
+
+.empresa-profile-card__body p {
+  margin: 0;
+  color: #41557f;
+  font-size: 15px;
+}
+
 .role-profile-item {
   background: #f5f8ff;
   border: 1px solid #e1e8f6;
@@ -831,6 +891,36 @@
   margin: 0;
   color: #1b3264;
   font-size: 16px;
+}
+
+.alumno-vacante__empresa-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alumno-vacante__empresa-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #d9e4f8;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.alumno-vacante__empresa-fallback {
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1f3f7a;
+  border: 1px solid #d9e4f8;
+  background: #edf3ff;
+  flex-shrink: 0;
 }
 
 .role-list-item p {
@@ -941,7 +1031,7 @@
 .empresa-sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
   padding: 18px 16px;
   background: linear-gradient(180deg, #0c63df 0%, #1b73ec 44%, #125fd7 100%);
@@ -1154,6 +1244,30 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+}
+
+.empresa-topbar__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.empresa-topbar__logo {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 10px 20px rgba(28, 49, 95, 0.12);
+  flex-shrink: 0;
+}
+
+.empresa-topbar__logo--trigger {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  box-shadow: none;
 }
 
 .alumno-topbar__identity {
@@ -2047,6 +2161,12 @@
   font-size: 14px;
 }
 
+.empresa-avatar--application-photo {
+  object-fit: cover;
+  border: 2px solid #d9e4f8;
+  background: #ffffff;
+}
+
 .empresa-candidate-card__meta {
   margin: 14px 0 12px;
   color: #68758f;
@@ -2579,10 +2699,34 @@
   .dashboard-page--alumno,
   .dashboard-page--centro {
     grid-template-columns: 1fr;
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+  }
+
+  .dashboard-page--empresa {
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+  }
+
+  .empresa-shell {
+    grid-template-rows: auto;
   }
 
   .role-profile-grid {
     grid-template-columns: 1fr;
+  }
+
+  .empresa-dashboard {
+    overflow: visible;
+  }
+
+  .empresa-sidebar {
+    position: relative;
+    top: auto;
+    height: auto;
+    overflow: visible;
   }
 
   .role-list-item {
@@ -2635,7 +2779,14 @@
     width: 100%;
   }
 
+  .empresa-topbar__identity,
   .alumno-topbar__identity {
+    align-items: flex-start;
+  }
+
+  .empresa-profile-card,
+  .alumno-profile-card {
+    flex-direction: column;
     align-items: flex-start;
   }
 

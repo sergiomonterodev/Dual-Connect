@@ -77,7 +77,20 @@ function AlumnoVacantesPanel({
           {vacantesFiltradas.map((vacante) => (
             <article className="role-list-item" key={vacante.id}>
               <div className="role-vacancy-card__content">
-                <h3>{vacante.titulo}</h3>
+                <div className="alumno-vacante__empresa-row">
+                  {vacante.empresa_logo_url ? (
+                    <img
+                      className="alumno-vacante__empresa-logo"
+                      src={vacante.empresa_logo_url}
+                      alt={`Logo de ${vacante.empresa}`}
+                    />
+                  ) : (
+                    <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
+                      {vacante.empresa?.slice(0, 2)?.toUpperCase() || 'EM'}
+                    </span>
+                  )}
+                  <h3>{vacante.titulo}</h3>
+                </div>
                 <p>{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
                 <p>{vacante.ciclo} · {vacante.curso_objetivo} · {vacante.num_plazas} plaza{vacante.num_plazas !== 1 ? 's' : ''}</p>
                 <p>Publicada el {formatDate(vacante.fecha_publicacion)} · Modalidad: {vacante.modalidad}</p>

@@ -40,7 +40,15 @@ function EmpresaCandidatosPanel({
         <div className="empresa-management-applications">
           {candidatos.map((inscrito) => (
             <article key={inscrito.id} className="empresa-management-application">
-              <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
+              {inscrito.detalles?.foto_url ? (
+                <img
+                  className="empresa-avatar empresa-avatar--application empresa-avatar--application-photo"
+                  src={inscrito.detalles.foto_url}
+                  alt={`Foto de ${inscrito.nombre}`}
+                />
+              ) : (
+                <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
+              )}
               <div>
                 <h4>{inscrito.nombre}</h4>
                 <p>{inscrito.vacante_titulo} · {inscrito.fecha}</p>
