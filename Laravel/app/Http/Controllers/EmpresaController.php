@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\Candidatura;
 use App\Models\Ciclo;
+use App\Models\Evaluacion;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,9 @@ class EmpresaController extends Controller
                         'disponibilidad' => $candidatura->alumno?->disponibilidad,
                         'cv_url' => $candidatura->alumno?->cv_url,
                     ],
+                    'evaluacion' => $candidatura->evaluacion
+                        ? ['nota' => $candidatura->evaluacion->nota, 'comentario' => $candidatura->evaluacion->comentario]
+                        : null,
                 ])
                 ->values(),
         ];
@@ -82,6 +86,7 @@ class EmpresaController extends Controller
                         'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,cv_url',
                         'alumno.usuario:id_usuario,nombre',
                         'alumno.ciclo:id_ciclo,nombre',
+                        'evaluacion',
                     ])
                     ->orderByDesc('created_at'),
             ])
@@ -340,6 +345,44 @@ class EmpresaController extends Controller
             'candidatura' => [
                 'id' => $candidatura->id_candidatura,
                 'estado' => $candidatura->estado,
+            ],
+        ]);
+    }
+
+    public function evaluarAlumno(Request $request, Candidatura $candidatura): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $candidatura->load('vacante:id_vacante,id_empresa');
+
+        if (! $candidatura->vacante || $candidatura->vacante->id_empresa !== $empresa->id_empresa) {
+            return response()->json(['message' => 'No puedes gestionar esta candidatura.'], 403);
+        }
+
+        if ($candidatura->estado !== 'Aceptada') {
+            return response()->json(['message' => 'Solo puedes evaluar candidaturas aceptadas.'], 422);
+        }
+
+        $data = $request->validate([
+            'nota'       => ['required', 'integer', 'min:1', 'max:10'],
+            'comentario' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $evaluacion = Evaluacion::updateOrCreate(
+            ['id_candidatura' => $candidatura->id_candidatura],
+            ['nota' => $data['nota'], 'comentario' => $data['comentario'] ?? null]
+        );
+
+        return response()->json([
+            'evaluacion' => [
+                'nota'       => $evaluacion->nota,
+                'comentario' => $evaluacion->comentario,
             ],
         ]);
     }

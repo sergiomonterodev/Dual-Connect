@@ -17,6 +17,14 @@ function AlumnoCandidaturasPanel({ loading, candidaturas, formatDate }) {
                 <h3>{candidatura.vacante}</h3>
                 <p>{candidatura.empresa} · {candidatura.municipio} · {candidatura.modalidad}</p>
                 <p>Solicitada el {formatDate(candidatura.fecha_solicitud)}</p>
+                {candidatura.estado === 'Aceptada' && candidatura.evaluacion && (
+                  <p style={{ marginTop: '4px', color: '#2563eb', fontWeight: 500 }}>
+                    Evaluación: ★ {candidatura.evaluacion.nota}/10
+                    {candidatura.evaluacion.comentario && (
+                      <span style={{ fontWeight: 400, color: 'inherit' }}> — "{candidatura.evaluacion.comentario}"</span>
+                    )}
+                  </p>
+                )}
               </div>
               <span className="role-pill">{candidatura.estado}</span>
             </article>

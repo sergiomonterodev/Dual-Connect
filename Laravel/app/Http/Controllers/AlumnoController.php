@@ -28,6 +28,7 @@ class AlumnoController extends Controller
                 'vacante:id_vacante,id_empresa,id_ciclo,titulo,modalidad,municipio,estado,fecha_publicacion',
                 'vacante.empresa:id_empresa,nombre',
                 'vacante.ciclo:id_ciclo,nombre',
+                'evaluacion',
             ])
             ->orderByDesc('fecha_solicitud')
             ->limit(8)
@@ -42,6 +43,9 @@ class AlumnoController extends Controller
                 'ciclo' => $candidatura->vacante?->ciclo?->nombre ?? '-',
                 'municipio' => $candidatura->vacante?->municipio ?? '-',
                 'modalidad' => $candidatura->vacante?->modalidad ?? '-',
+                'evaluacion' => $candidatura->evaluacion
+                    ? ['nota' => $candidatura->evaluacion->nota, 'comentario' => $candidatura->evaluacion->comentario]
+                    : null,
             ]);
 
         $vacantesYaSolicitadas = Candidatura::where('id_alumno', $alumno->id_alumno)

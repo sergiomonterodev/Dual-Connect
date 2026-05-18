@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 function initialsFromName(name) {
   if (!name) {
     return 'DC'
@@ -20,7 +22,33 @@ function EmpresaClosedVacanciesPanel({
   onToggleManagedVacancy,
   onToggleCandidateDetails,
   onApplicationStatusChange,
+  onEvaluarAlumno,
 }) {
+  const [evaluandoId, setEvaluandoId] = useState(null)
+  const [evalForm, setEvalForm] = useState({ nota: '', comentario: '' })
+  const [guardandoEval, setGuardandoEval] = useState(false)
+
+  const handleAbrirEval = (inscritoId) => {
+    setEvaluandoId(inscritoId)
+    setEvalForm({ nota: '', comentario: '' })
+  }
+
+  const handleCancelarEval = () => {
+    setEvaluandoId(null)
+    setEvalForm({ nota: '', comentario: '' })
+  }
+
+  const handleGuardarEval = async (inscritoId) => {
+    try {
+      setGuardandoEval(true)
+      await onEvaluarAlumno(inscritoId, { nota: Number(evalForm.nota), comentario: evalForm.comentario })
+      setEvaluandoId(null)
+      setEvalForm({ nota: '', comentario: '' })
+    } finally {
+      setGuardandoEval(false)
+    }
+  }
+
   return (
     <section className="empresa-panel empresa-panel--compact">
       <div className="empresa-panel__header">
@@ -96,6 +124,71 @@ function EmpresaClosedVacanciesPanel({
                           <p><strong>Disponibilidad:</strong> {inscrito.detalles?.disponibilidad || '-'}</p>
                           <p><strong>CV:</strong> {inscrito.detalles?.cv_url || '-'}</p>
                         </div>
+                      )}
+
+                      {inscrito.estado === 'Aceptada' && (
+                        inscrito.evaluacion ? (
+                          <div className="empresa-candidate-details">
+                            <p><strong>Evaluación:</strong> ★ {inscrito.evaluacion.nota}/10</p>
+                            {inscrito.evaluacion.comentario && (
+                              <p><strong>Comentario:</strong> {inscrito.evaluacion.comentario}</p>
+                            )}
+                          </div>
+                        ) : evaluandoId === inscrito.id ? (
+                          <div className="empresa-candidate-details">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                              <label style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                                Nota (1-10)
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  value={evalForm.nota}
+                                  onChange={(e) => setEvalForm((f) => ({ ...f, nota: e.target.value }))}
+                                  style={{ marginLeft: '8px', width: '60px' }}
+                                />
+                              </label>
+                              <label style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                                Comentario (opcional)
+                                <textarea
+                                  value={evalForm.comentario}
+                                  onChange={(e) => setEvalForm((f) => ({ ...f, comentario: e.target.value }))}
+                                  rows={2}
+                                  maxLength={1000}
+                                  style={{ display: 'block', width: '100%', marginTop: '4px', resize: 'vertical' }}
+                                />
+                              </label>
+                              <div style={{ display: 'flex', gap: '8px' }}>
+                                <button
+                                  type="button"
+                                  className="empresa-cta empresa-cta--green"
+                                  disabled={!evalForm.nota || guardandoEval}
+                                  onClick={() => handleGuardarEval(inscrito.id)}
+                                >
+                                  {guardandoEval ? 'Guardando...' : 'Guardar evaluación'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="empresa-cta empresa-cta--red"
+                                  disabled={guardandoEval}
+                                  onClick={handleCancelarEval}
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={{ marginTop: '8px' }}>
+                            <button
+                              type="button"
+                              className="empresa-cta empresa-cta--blue"
+                              onClick={() => handleAbrirEval(inscrito.id)}
+                            >
+                              Evaluar
+                            </button>
+                          </div>
+                        )
                       )}
                     </article>
                   ))}

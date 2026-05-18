@@ -43,4 +43,5 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::patch('/empresa/vacantes/{vacante}', [EmpresaController::class, 'updateVacante']);
 	Route::delete('/empresa/vacantes/{vacante}', [EmpresaController::class, 'deleteVacante']);
 	Route::patch('/empresa/candidaturas/{candidatura}', [EmpresaController::class, 'updateCandidaturaEstado']);
+	Route::post('/empresa/candidaturas/{candidatura}/evaluacion', [EmpresaController::class, 'evaluarAlumno']);
 });
