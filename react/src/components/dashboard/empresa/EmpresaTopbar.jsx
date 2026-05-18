@@ -14,7 +14,7 @@ function initialsFromName(name) {
     .join('')
 }
 
-function EmpresaTopbar({ userName, greeting, onLogout, onOpenProfile }) {
+function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
   const initials = initialsFromName(userName)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
@@ -44,10 +44,22 @@ function EmpresaTopbar({ userName, greeting, onLogout, onOpenProfile }) {
   return (
     <header className="empresa-topbar">
       <div className="empresa-topbar__intro">
-        <span className="empresa-topbar__eyebrow">Panel de empresa</span>
-        <div>
-          <h1 className="empresa-topbar__title">{userName}</h1>
-          <p className="empresa-topbar__subtitle">{greeting}. Gestiona vacantes y candidaturas desde un solo lugar.</p>
+        <div className="empresa-topbar__identity">
+          {perfil?.logo_url ? (
+            <img
+              className="empresa-topbar__logo"
+              src={perfil.logo_url}
+              alt={`Logo de ${userName}`}
+            />
+          ) : (
+            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+          )}
+
+          <div>
+            <span className="empresa-topbar__eyebrow">Panel de empresa</span>
+            <h1 className="empresa-topbar__title">{userName}</h1>
+            <p className="empresa-topbar__subtitle">{greeting}. Gestiona vacantes y candidaturas desde un solo lugar.</p>
+          </div>
         </div>
       </div>
 
@@ -61,7 +73,16 @@ function EmpresaTopbar({ userName, greeting, onLogout, onOpenProfile }) {
             aria-expanded={isProfileMenuOpen}
             aria-label="Abrir menu de perfil"
           >
-            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+            {perfil?.logo_url ? (
+              <img
+                className="empresa-topbar__logo empresa-topbar__logo--trigger"
+                src={perfil.logo_url}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : (
+              <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+            )}
             <div className="empresa-profile-trigger__content">
               <strong>{userName}</strong>
               <span>Cuenta de empresa</span>

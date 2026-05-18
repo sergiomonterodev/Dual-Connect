@@ -14,21 +14,28 @@ class EmpresaSeeder extends Seeder
      */
     public function run(): void
     {
-        $usuariosEmpresa = Usuario::where('rol', 'empresa')->limit(10)->get();
-        $municipios = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Bilbao', 'Málaga', 'Murcia', 'Palma', 'Las Palmas', 'Alicante'];
-        $sectores = ['Tecnología', 'Consultoría', 'Manufactura', 'Logística', 'Finanzas', 'Retail', 'Construcción', 'Energía', 'Telecomunicaciones', 'Sanidad'];
-
         $empresas = [
-            ['nombre' => 'TechSolutions SL', 'cif' => 'A12345678'],
-            ['nombre' => 'Consulting Pro SA', 'cif' => 'B87654321'],
-            ['nombre' => 'Industrial Works SL', 'cif' => 'C11223344'],
-            ['nombre' => 'Logistics Global SL', 'cif' => 'D55667788'],
-            ['nombre' => 'Finance Plus SA', 'cif' => 'E99001122'],
-            ['nombre' => 'Retail Express SL', 'cif' => 'F33445566'],
-            ['nombre' => 'BuildCorp SA', 'cif' => 'G77889900'],
-            ['nombre' => 'Energy Solutions SL', 'cif' => 'H22334455'],
-            ['nombre' => 'Telecom Network SA', 'cif' => 'I66778899'],
-            ['nombre' => 'HealthCare Systems SL', 'cif' => 'J11223344']
+            ['nombre' => 'ByteNova', 'cif' => 'A12345678', 'sector' => 'Tecnologia Cloud'],
+            ['nombre' => 'Dataryx Technologies', 'cif' => 'B87654321', 'sector' => 'Tecnologia Data & Analytics'],
+            ['nombre' => 'Infralink AI', 'cif' => 'C11223344', 'sector' => 'Tecnologia IA Aplicada'],
+            ['nombre' => 'NeuroStack', 'cif' => 'D55667788', 'sector' => 'Tecnologia Plataformas IA'],
+            ['nombre' => 'Nexora Systems', 'cif' => 'E99001122', 'sector' => 'Tecnologia Sistemas Empresariales'],
+            ['nombre' => 'PixelForge', 'cif' => 'F33445566', 'sector' => 'Tecnologia Desarrollo Frontend'],
+            ['nombre' => 'Quantum Loop', 'cif' => 'G77889900', 'sector' => 'Tecnologia Automatizacion'],
+            ['nombre' => 'Synaptech', 'cif' => 'H22334455', 'sector' => 'Tecnologia Software Empresarial'],
+        ];
+
+        $usuariosEmpresa = Usuario::where('rol', 'empresa')->limit(count($empresas))->get();
+        $municipios = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Bilbao', 'Malaga', 'Murcia', 'Palma'];
+        $direccionesTech = [
+            'Parque Tecnologico Norte 11',
+            'Distrito Digital 22',
+            'Hub de Innovacion 35',
+            'Campus Tecnologico Sur 7',
+            'Parque Empresarial Tech 18',
+            'Avenida Producto Digital 40',
+            'Centro de Automatizacion 14',
+            'Polo Software 28',
         ];
 
         foreach ($empresas as $index => $empresa) {
@@ -36,11 +43,11 @@ class EmpresaSeeder extends Seeder
                 'id_usuario' => $usuariosEmpresa[$index]->id_usuario,
                 'nombre' => $empresa['nombre'],
                 'cif' => $empresa['cif'],
-                'sector' => $sectores[$index],
-                'direccion' => 'Calle Empresarial ' . ($index + 1),
+                'sector' => $empresa['sector'],
+                'direccion' => $direccionesTech[$index],
                 'municipio' => $municipios[$index],
                 'telefono' => '9' . str_pad(100 + $index + 1, 8, '0', STR_PAD_LEFT),
-                'email' => 'contacto' . ($index + 1) . '@empresa.com'
+                'email' => 'contacto@' . str_replace(' ', '', strtolower($empresa['nombre'])) . '.tech'
             ]);
         }
     }

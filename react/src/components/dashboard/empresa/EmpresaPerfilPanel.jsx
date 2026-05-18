@@ -1,5 +1,18 @@
 import { useState } from 'react'
 
+function initialsFromName(name) {
+  if (!name) {
+    return 'EM'
+  }
+
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
+}
+
 function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
@@ -52,15 +65,36 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
       </div>
 
       {!isEditing ? (
-        <div className="role-profile-grid role-profile-grid--empresa">
-          <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
-          <article className="role-profile-item"><span>CIF</span><strong>{perfil?.cif || '-'}</strong></article>
-          <article className="role-profile-item"><span>Sector</span><strong>{perfil?.sector || '-'}</strong></article>
-          <article className="role-profile-item"><span>Municipio</span><strong>{perfil?.municipio || '-'}</strong></article>
-          <article className="role-profile-item"><span>Dirección</span><strong>{perfil?.direccion || '-'}</strong></article>
-          <article className="role-profile-item"><span>Teléfono</span><strong>{perfil?.telefono || '-'}</strong></article>
-          <article className="role-profile-item"><span>Email</span><strong>{perfil?.email || '-'}</strong></article>
-        </div>
+        <>
+          <article className="empresa-profile-card">
+            {perfil?.logo_url ? (
+              <img
+                className="empresa-profile-card__logo"
+                src={perfil.logo_url}
+                alt={`Logo de ${perfil?.nombre || 'empresa'}`}
+              />
+            ) : (
+              <div className="empresa-profile-card__logo empresa-profile-card__logo--placeholder" aria-hidden="true">
+                {initialsFromName(perfil?.nombre)}
+              </div>
+            )}
+            <div className="empresa-profile-card__body">
+              <span className="empresa-profile-card__eyebrow">Perfil de empresa</span>
+              <h3>{perfil?.nombre || '-'}</h3>
+              <p>{perfil?.sector || '-'} · {perfil?.municipio || '-'}</p>
+            </div>
+          </article>
+
+          <div className="role-profile-grid role-profile-grid--empresa">
+            <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
+            <article className="role-profile-item"><span>CIF</span><strong>{perfil?.cif || '-'}</strong></article>
+            <article className="role-profile-item"><span>Sector</span><strong>{perfil?.sector || '-'}</strong></article>
+            <article className="role-profile-item"><span>Municipio</span><strong>{perfil?.municipio || '-'}</strong></article>
+            <article className="role-profile-item"><span>Dirección</span><strong>{perfil?.direccion || '-'}</strong></article>
+            <article className="role-profile-item"><span>Teléfono</span><strong>{perfil?.telefono || '-'}</strong></article>
+            <article className="role-profile-item"><span>Email</span><strong>{perfil?.email || '-'}</strong></article>
+          </div>
+        </>
       ) : (
         <form className="empresa-vacancy-form" onSubmit={handleSubmit}>
           <div className="empresa-vacancy-form__row">

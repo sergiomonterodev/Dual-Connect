@@ -19,6 +19,12 @@ class AlumnoController extends Controller
         $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
         $normalizedPath = '/' . ltrim($normalizedPath, '/');
 
+        $encodedPath = implode('/', array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', ltrim($normalizedPath, '/')), static fn(string $segment): bool => $segment !== '')
+        ));
+        $normalizedPath = '/' . $encodedPath;
+
         if (! str_starts_with($normalizedPath, '/storage/')) {
             $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
         }
@@ -83,6 +89,9 @@ class AlumnoController extends Controller
                 'titulo' => $vacante->titulo,
                 'descripcion' => $vacante->descripcion,
                 'empresa' => $vacante->empresa?->nombre ?? '-',
+                'empresa_logo_url' => $vacante->empresa?->nombre
+                    ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $vacante->empresa->nombre . '.png')
+                    : null,
                 'sector_empresa' => $vacante->sector_empresa ?? '-',
                 'centros_colaboradores' => $vacante->centros_colaboradores,
                 'municipio' => $vacante->municipio,
