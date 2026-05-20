@@ -57,6 +57,7 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
+                'foto_url' => $usuario->foto_url,
             ],
             'resumen' => [
                 'nombre' => $centro->nombre,
@@ -123,8 +124,26 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
+                'foto_url' => $usuario->foto_url,
             ],
         ]);
+    }
+
+    public function uploadFoto(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+
+        $request->validate([
+            'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $path = $request->file('foto')->store('fotos', 'public');
+        $url = asset('storage/' . $path);
+
+        $usuario->update(['foto_url' => $url]);
+
+        return response()->json(['message' => 'Foto actualizada.', 'foto_url' => $url]);
     }
 
     public function convenios(): JsonResponse

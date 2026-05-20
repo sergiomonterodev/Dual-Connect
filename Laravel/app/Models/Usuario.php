@@ -16,7 +16,8 @@ class Usuario extends Authenticatable implements JWTSubject
         'apellidos',
         'email',
         'password',
-        'rol'
+        'rol',
+        'foto_url',
     ];
     protected $hidden = [
         'password',

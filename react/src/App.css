@@ -2564,6 +2564,44 @@
 }
 
 /* ===========================
+   FOTO DE PERFIL
+   =========================== */
+
+.role-panel__avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid #e1e8f6;
+  border-radius: 14px;
+  background: #f8faff;
+}
+
+.role-panel__avatar-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(30, 74, 163, 0.14);
+  flex-shrink: 0;
+}
+
+.role-panel__avatar-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2f61dc 0%, #5d87ea 100%);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ===========================
    LANDING PAGE
    =========================== */
 

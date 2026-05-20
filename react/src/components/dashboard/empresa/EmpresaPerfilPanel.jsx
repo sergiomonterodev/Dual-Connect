@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import api from '../../../services/api'
 
 function initialsFromName(name) {
   if (!name) return 'EM'
@@ -16,6 +17,21 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
     email: '',
   })
   const [saving, setSaving] = useState(false)
+  const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
+
+  const handleFotoChange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const formData = new FormData()
+    formData.append('foto', file)
+    try {
+      const res = await api.post('/empresa/perfil/foto', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setFotoUrl(res.data.foto_url)
+    } catch {}
+    e.target.value = ''
+  }
 
   const startEditing = () => {
     setFormData({
@@ -76,6 +92,18 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
               <p>{perfil?.sector || '-'} · {perfil?.municipio || '-'}</p>
             </div>
           </article>
+
+          <div className="role-panel__avatar-section">
+            {fotoUrl ? (
+              <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
+            ) : (
+              <div className="role-panel__avatar-placeholder">{initialsFromName(perfil?.nombre)}</div>
+            )}
+            <label className="btn btn-outline-secondary btn-sm">
+              {fotoUrl ? 'Cambiar foto' : 'Subir foto de perfil'}
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
+            </label>
+          </div>
 
           <div className="role-profile-grid role-profile-grid--empresa">
             <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>

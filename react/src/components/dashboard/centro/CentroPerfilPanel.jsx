@@ -1,8 +1,29 @@
 import { useState } from 'react'
+import api from '../../../services/api'
+
+function initialsFromName(name) {
+  if (!name) return 'CE'
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((chunk) => chunk[0]?.toUpperCase() || '').join('')
+}
 
 function CentroPerfilPanel({ perfil, onUpdatePerfil }) {
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
+
+  const handleFotoChange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const formData = new FormData()
+    formData.append('foto', file)
+    try {
+      const res = await api.post('/centro/perfil/foto', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setFotoUrl(res.data.foto_url)
+    } catch {}
+    e.target.value = ''
+  }
   const [formData, setFormData] = useState({
     nombre: '',
     codigo_centro: '',
@@ -52,7 +73,19 @@ function CentroPerfilPanel({ perfil, onUpdatePerfil }) {
       </div>
 
       {!isEditing ? (
-        <div className="role-profile-grid role-profile-grid--empresa">
+        <>
+          <div className="role-panel__avatar-section">
+            {fotoUrl ? (
+              <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
+            ) : (
+              <div className="role-panel__avatar-placeholder">{initialsFromName(perfil?.nombre)}</div>
+            )}
+            <label className="btn btn-outline-secondary btn-sm">
+              {fotoUrl ? 'Cambiar foto' : 'Subir foto de perfil'}
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
+            </label>
+          </div>
+          <div className="role-profile-grid role-profile-grid--empresa">
           <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
           <article className="role-profile-item"><span>Código</span><strong>{perfil?.codigo_centro || '-'}</strong></article>
           <article className="role-profile-item"><span>Municipio</span><strong>{perfil?.municipio || '-'}</strong></article>
@@ -60,6 +93,7 @@ function CentroPerfilPanel({ perfil, onUpdatePerfil }) {
           <article className="role-profile-item"><span>Teléfono</span><strong>{perfil?.telefono || '-'}</strong></article>
           <article className="role-profile-item"><span>Email</span><strong>{perfil?.email || '-'}</strong></article>
         </div>
+        </>
       ) : (
         <form className="empresa-vacancy-form" onSubmit={handleSubmit}>
           <div className="empresa-vacancy-form__row">

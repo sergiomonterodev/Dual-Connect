@@ -14,7 +14,7 @@ function initialsFromName(name) {
     .join('')
 }
 
-function CentroTopbar({ userName, greeting, onLogout, onOpenProfile }) {
+function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
   const initials = initialsFromName(userName)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
@@ -61,7 +61,16 @@ function CentroTopbar({ userName, greeting, onLogout, onOpenProfile }) {
             aria-expanded={isProfileMenuOpen}
             aria-label="Abrir menu de perfil"
           >
-            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+            {perfil?.foto_url ? (
+              <img
+                src={perfil.foto_url}
+                alt=""
+                aria-hidden="true"
+                className="alumno-topbar__photo alumno-topbar__photo--trigger"
+              />
+            ) : (
+              <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+            )}
             <div className="empresa-profile-trigger__content">
               <strong>{userName}</strong>
               <span>Cuenta de centro</span>

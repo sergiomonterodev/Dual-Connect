@@ -170,6 +170,7 @@ class EmpresaController extends Controller
             'perfil' => [
                 'nombre'    => $empresa->nombre,
                 'logo_url'  => $this->companyLogoUrl($request, $empresa->nombre),
+                'foto_url'  => $usuario->foto_url,
                 'sector'    => $empresa->sector,
                 'municipio' => $empresa->municipio,
                 'direccion' => $empresa->direccion,
@@ -225,6 +226,7 @@ class EmpresaController extends Controller
             'perfil'  => [
                 'nombre'    => $empresa->nombre,
                 'logo_url'  => $this->companyLogoUrl($request, $empresa->nombre),
+                'foto_url'  => $usuario->foto_url,
                 'sector'    => $empresa->sector,
                 'municipio' => $empresa->municipio,
                 'direccion' => $empresa->direccion,
@@ -233,6 +235,23 @@ class EmpresaController extends Controller
                 'cif'       => $empresa->cif,
             ],
         ]);
+    }
+
+    public function uploadFoto(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+
+        $request->validate([
+            'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $path = $request->file('foto')->store('fotos', 'public');
+        $url = $this->publicStorageUrl($request, $path);
+
+        $usuario->update(['foto_url' => $url]);
+
+        return response()->json(['message' => 'Foto actualizada.', 'foto_url' => $url]);
     }
 
     public function createVacante(Request $request): JsonResponse
