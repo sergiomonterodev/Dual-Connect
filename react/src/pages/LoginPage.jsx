@@ -43,34 +43,36 @@ function LoginPage() {
       <main className="login-main">
         <section className="login-panel" aria-label="Formulario de inicio de sesión">
           <form onSubmit={handleSubmit} className="login-form">
-            <label htmlFor="email" className="sr-only">Correo electrónico</label>
+            <label htmlFor="email" className="visually-hidden">Correo electrónico</label>
             <input
               id="email"
               name="email"
               type="email"
               placeholder="Correo electrónico"
+              className="form-control"
               value={form.email}
               onChange={handleChange}
               required
               autoComplete="email"
             />
 
-            <label htmlFor="password" className="sr-only">Contraseña</label>
+            <label htmlFor="password" className="visually-hidden">Contraseña</label>
             <input
               id="password"
               name="password"
               type="password"
               placeholder="Contraseña"
+              className="form-control"
               value={form.password}
               onChange={handleChange}
               required
               autoComplete="current-password"
             />
 
-            {successMessage && <p className="success-box">{successMessage}</p>}
-            {error ? <p className="error-box">{error}</p> : null}
+            {successMessage && <p className="alert alert-success py-2 mb-0">{successMessage}</p>}
+            {error ? <p className="alert alert-danger py-2 mb-0">{error}</p> : null}
 
-            <button type="submit" className="login-button" disabled={loading}>
+            <button type="submit" className="btn btn-primary w-100" disabled={loading}>
               {loading ? 'Entrando...' : 'Iniciar Sesión'}
             </button>
           </form>

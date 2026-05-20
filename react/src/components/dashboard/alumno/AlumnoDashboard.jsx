@@ -47,7 +47,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
         <main className="empresa-dashboard role-dashboard role-dashboard--alumno">
 
-          {error && <p className="error-box">{error}</p>}
+          {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
 
           <AlumnoDashboardTabs activeTab={activeTab} onChange={setActiveTab} />
 

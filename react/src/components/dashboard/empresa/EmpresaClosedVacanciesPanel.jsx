@@ -1,16 +1,15 @@
 import { useState } from 'react'
 
 function initialsFromName(name) {
-  if (!name) {
-    return 'DC'
-  }
+  if (!name) return 'DC'
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((chunk) => chunk[0]?.toUpperCase() || '').join('')
+}
 
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((chunk) => chunk[0]?.toUpperCase() || '')
-    .join('')
+function estadoBadgeClass(estado) {
+  const e = estado?.toLowerCase().replace(' ', '-')
+  if (e === 'aceptada') return 'badge text-bg-success'
+  if (e === 'rechazada') return 'badge text-bg-danger'
+  return 'badge text-bg-warning text-dark'
 }
 
 function EmpresaClosedVacanciesPanel({
@@ -56,9 +55,9 @@ function EmpresaClosedVacanciesPanel({
       </div>
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando vacantes cerradas...</p>
+        <p className="text-muted fst-italic py-2">Cargando vacantes cerradas...</p>
       ) : vacantes.length === 0 ? (
-        <p className="empresa-empty-state">No tienes vacantes cerradas todavía.</p>
+        <p className="text-muted fst-italic py-2">No tienes vacantes cerradas todavía.</p>
       ) : (
         <div className="empresa-management-list">
           {vacantes.map((vacancy) => (
@@ -70,7 +69,7 @@ function EmpresaClosedVacanciesPanel({
                 </div>
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--blue"
+                  className="btn btn-primary btn-sm"
                   onClick={() => onToggleManagedVacancy(vacancy.id)}
                 >
                   {expandedManagedVacancyId === vacancy.id ? 'Ocultar candidatos' : 'Ver candidatos'}
@@ -78,7 +77,7 @@ function EmpresaClosedVacanciesPanel({
               </header>
 
               {expandedManagedVacancyId === vacancy.id && (!vacancy.inscritos?.length ? (
-                <p className="empresa-empty-state">Sin candidatos inscritos en esta vacante.</p>
+                <p className="text-muted fst-italic py-2">Sin candidatos inscritos en esta vacante.</p>
               ) : (
                 <div className="empresa-management-applications">
                   {vacancy.inscritos.map((inscrito) => (
@@ -88,11 +87,11 @@ function EmpresaClosedVacanciesPanel({
                         <h4>{inscrito.nombre}</h4>
                         <p>{inscrito.fecha}</p>
                       </div>
-                      <span className={`empresa-estado-pill empresa-estado-pill--${inscrito.estado?.toLowerCase().replace(' ', '-')}`}>{inscrito.estado}</span>
+                      <span className={estadoBadgeClass(inscrito.estado)}>{inscrito.estado}</span>
                       <div className="empresa-management-application__actions">
                         <button
                           type="button"
-                          className="empresa-cta empresa-cta--green"
+                          className="btn btn-success btn-sm"
                           disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Aceptada'}
                           onClick={() => onApplicationStatusChange(inscrito.id, 'Aceptada')}
                         >
@@ -100,7 +99,7 @@ function EmpresaClosedVacanciesPanel({
                         </button>
                         <button
                           type="button"
-                          className="empresa-cta empresa-cta--red"
+                          className="btn btn-danger btn-sm"
                           disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Rechazada'}
                           onClick={() => onApplicationStatusChange(inscrito.id, 'Rechazada')}
                         >
@@ -108,7 +107,7 @@ function EmpresaClosedVacanciesPanel({
                         </button>
                         <button
                           type="button"
-                          className="empresa-cta empresa-cta--blue"
+                          className="btn btn-outline-secondary btn-sm"
                           onClick={() => onToggleCandidateDetails(inscrito.id)}
                         >
                           {expandedCandidateDetailsId === inscrito.id ? 'Ocultar detalles' : 'Detalles'}
@@ -136,32 +135,34 @@ function EmpresaClosedVacanciesPanel({
                           </div>
                         ) : evaluandoId === inscrito.id ? (
                           <div className="empresa-candidate-details">
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                              <label style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                            <div className="d-flex flex-column gap-2">
+                              <label className="fw-semibold small">
                                 Nota (1-10)
                                 <input
                                   type="number"
                                   min="1"
                                   max="10"
+                                  className="form-control form-control-sm d-inline-block ms-2"
+                                  style={{ width: '70px' }}
                                   value={evalForm.nota}
                                   onChange={(e) => setEvalForm((f) => ({ ...f, nota: e.target.value }))}
-                                  style={{ marginLeft: '8px', width: '60px' }}
                                 />
                               </label>
-                              <label style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                              <label className="fw-semibold small">
                                 Comentario (opcional)
                                 <textarea
+                                  className="form-control form-control-sm mt-1"
                                   value={evalForm.comentario}
                                   onChange={(e) => setEvalForm((f) => ({ ...f, comentario: e.target.value }))}
                                   rows={2}
                                   maxLength={1000}
-                                  style={{ display: 'block', width: '100%', marginTop: '4px', resize: 'vertical' }}
+                                  style={{ resize: 'vertical' }}
                                 />
                               </label>
-                              <div style={{ display: 'flex', gap: '8px' }}>
+                              <div className="d-flex gap-2">
                                 <button
                                   type="button"
-                                  className="empresa-cta empresa-cta--green"
+                                  className="btn btn-success btn-sm"
                                   disabled={!evalForm.nota || guardandoEval}
                                   onClick={() => handleGuardarEval(inscrito.id)}
                                 >
@@ -169,7 +170,7 @@ function EmpresaClosedVacanciesPanel({
                                 </button>
                                 <button
                                   type="button"
-                                  className="empresa-cta empresa-cta--red"
+                                  className="btn btn-outline-secondary btn-sm"
                                   disabled={guardandoEval}
                                   onClick={handleCancelarEval}
                                 >
@@ -182,7 +183,7 @@ function EmpresaClosedVacanciesPanel({
                           <div style={{ marginTop: '8px' }}>
                             <button
                               type="button"
-                              className="empresa-cta empresa-cta--blue"
+                              className="btn btn-primary btn-sm"
                               onClick={() => handleAbrirEval(inscrito.id)}
                             >
                               Evaluar

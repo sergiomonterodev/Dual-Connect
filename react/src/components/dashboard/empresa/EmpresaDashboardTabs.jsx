@@ -1,35 +1,37 @@
 function EmpresaDashboardTabs({ activeTab, onChange }) {
   return (
-    <section className="role-tabs role-tabs--empresa" aria-label="Secciones del dashboard de empresa">
-      <button
-        type="button"
-        className={`role-tab ${activeTab === 'vacantes' ? 'is-active' : ''}`}
-        onClick={() => onChange('vacantes')}
-      >
-        Vacantes Activas
-      </button>
-      <button
-        type="button"
-        className={`role-tab ${activeTab === 'crear-vacante' ? 'is-active' : ''}`}
-        onClick={() => onChange('crear-vacante')}
-      >
-        Crear Vacante
-      </button>
-      <button
-        type="button"
-        className={`role-tab ${activeTab === 'vacantes-cerradas' ? 'is-active' : ''}`}
-        onClick={() => onChange('vacantes-cerradas')}
-      >
-        Vacantes Cerradas
-      </button>
-      <button
-        type="button"
-        className={`role-tab ${activeTab === 'candidatos' ? 'is-active' : ''}`}
-        onClick={() => onChange('candidatos')}
-      >
-        Candidatos
-      </button>
-    </section>
+    <nav aria-label="Secciones del dashboard de empresa">
+      <div className="nav nav-tabs mb-3">
+        <button
+          type="button"
+          className={`nav-link ${activeTab === 'vacantes' ? 'active' : ''}`}
+          onClick={() => onChange('vacantes')}
+        >
+          Vacantes Activas
+        </button>
+        <button
+          type="button"
+          className={`nav-link ${activeTab === 'crear-vacante' ? 'active' : ''}`}
+          onClick={() => onChange('crear-vacante')}
+        >
+          Crear Vacante
+        </button>
+        <button
+          type="button"
+          className={`nav-link ${activeTab === 'vacantes-cerradas' ? 'active' : ''}`}
+          onClick={() => onChange('vacantes-cerradas')}
+        >
+          Vacantes Cerradas
+        </button>
+        <button
+          type="button"
+          className={`nav-link ${activeTab === 'candidatos' ? 'active' : ''}`}
+          onClick={() => onChange('candidatos')}
+        >
+          Candidatos
+        </button>
+      </div>
+    </nav>
   )
 }
 

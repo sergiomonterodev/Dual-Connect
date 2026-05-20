@@ -6,9 +6,9 @@ function AlumnoCandidaturasPanel({ loading, candidaturas, formatDate }) {
       </div>
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando candidaturas...</p>
+        <p className="text-muted fst-italic py-2">Cargando candidaturas...</p>
       ) : candidaturas.length === 0 ? (
-        <p className="empresa-empty-state">Aún no has enviado candidaturas.</p>
+        <p className="text-muted fst-italic py-2">Aún no has enviado candidaturas.</p>
       ) : (
         <div className="role-list">
           {candidaturas.map((candidatura) => (
@@ -26,7 +26,7 @@ function AlumnoCandidaturasPanel({ loading, candidaturas, formatDate }) {
                   </p>
                 )}
               </div>
-              <span className="role-pill">{candidatura.estado}</span>
+              <span className="badge text-bg-secondary">{candidatura.estado}</span>
             </article>
           ))}
         </div>

@@ -1,16 +1,8 @@
 import { useState } from 'react'
 
 function initialsFromName(name) {
-  if (!name) {
-    return 'EM'
-  }
-
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((chunk) => chunk[0]?.toUpperCase() || '')
-    .join('')
+  if (!name) return 'EM'
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((chunk) => chunk[0]?.toUpperCase() || '').join('')
 }
 
 function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
@@ -58,7 +50,7 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
       <div className="role-panel__header">
         <h2>Perfil de Empresa</h2>
         {!isEditing && (
-          <button type="button" className="empresa-cta empresa-cta--blue" onClick={startEditing}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={startEditing}>
             Editar perfil
           </button>
         )}
@@ -100,38 +92,38 @@ function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
           <div className="empresa-vacancy-form__row">
             <label>
               Nombre
-              <input name="nombre" type="text" value={formData.nombre} onChange={handleChange} required />
+              <input name="nombre" type="text" className="form-control form-control-sm" value={formData.nombre} onChange={handleChange} required />
             </label>
             <label>
               Sector
-              <input name="sector" type="text" value={formData.sector} onChange={handleChange} required />
+              <input name="sector" type="text" className="form-control form-control-sm" value={formData.sector} onChange={handleChange} required />
             </label>
           </div>
           <div className="empresa-vacancy-form__row">
             <label>
               Municipio
-              <input name="municipio" type="text" value={formData.municipio} onChange={handleChange} required />
+              <input name="municipio" type="text" className="form-control form-control-sm" value={formData.municipio} onChange={handleChange} required />
             </label>
             <label>
               Dirección
-              <input name="direccion" type="text" value={formData.direccion} onChange={handleChange} required />
+              <input name="direccion" type="text" className="form-control form-control-sm" value={formData.direccion} onChange={handleChange} required />
             </label>
           </div>
           <div className="empresa-vacancy-form__row">
             <label>
               Teléfono
-              <input name="telefono" type="tel" value={formData.telefono} onChange={handleChange} required pattern="[0-9]{9}" title="9 dígitos" />
+              <input name="telefono" type="tel" className="form-control form-control-sm" value={formData.telefono} onChange={handleChange} required pattern="[0-9]{9}" title="9 dígitos" />
             </label>
             <label>
               Email de contacto
-              <input name="email" type="email" value={formData.email} onChange={handleChange} required />
+              <input name="email" type="email" className="form-control form-control-sm" value={formData.email} onChange={handleChange} required />
             </label>
           </div>
           <div className="role-panel__form-actions">
-            <button type="submit" className="empresa-cta empresa-cta--green" disabled={saving}>
+            <button type="submit" className="btn btn-success btn-sm" disabled={saving}>
               {saving ? 'Guardando...' : 'Guardar cambios'}
             </button>
-            <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setIsEditing(false)} disabled={saving}>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setIsEditing(false)} disabled={saving}>
               Cancelar
             </button>
           </div>

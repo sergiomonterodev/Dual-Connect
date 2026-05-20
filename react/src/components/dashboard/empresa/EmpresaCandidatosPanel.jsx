@@ -1,14 +1,13 @@
 function initialsFromName(name) {
-  if (!name) {
-    return 'DC'
-  }
+  if (!name) return 'DC'
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((chunk) => chunk[0]?.toUpperCase() || '').join('')
+}
 
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((chunk) => chunk[0]?.toUpperCase() || '')
-    .join('')
+function estadoBadgeClass(estado) {
+  const e = estado?.toLowerCase().replace(' ', '-')
+  if (e === 'aceptada') return 'badge text-bg-success'
+  if (e === 'rechazada') return 'badge text-bg-danger'
+  return 'badge text-bg-warning text-dark'
 }
 
 function EmpresaCandidatosPanel({
@@ -33,9 +32,9 @@ function EmpresaCandidatosPanel({
       </div>
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando candidatos...</p>
+        <p className="text-muted fst-italic py-2">Cargando candidatos...</p>
       ) : candidatos.length === 0 ? (
-        <p className="empresa-empty-state">Aún no hay candidatos en ninguna de tus vacantes.</p>
+        <p className="text-muted fst-italic py-2">Aún no hay candidatos en ninguna de tus vacantes.</p>
       ) : (
         <div className="empresa-management-applications">
           {candidatos.map((inscrito) => (
@@ -53,13 +52,11 @@ function EmpresaCandidatosPanel({
                 <h4>{inscrito.nombre}</h4>
                 <p>{inscrito.vacante_titulo} · {inscrito.fecha}</p>
               </div>
-              <span className={`empresa-estado-pill empresa-estado-pill--${inscrito.estado?.toLowerCase().replace(' ', '-')}`}>
-                {inscrito.estado}
-              </span>
+              <span className={estadoBadgeClass(inscrito.estado)}>{inscrito.estado}</span>
               <div className="empresa-management-application__actions">
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--green"
+                  className="btn btn-success btn-sm"
                   disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Aceptada'}
                   onClick={() => onApplicationStatusChange(inscrito.id, 'Aceptada')}
                 >
@@ -67,7 +64,7 @@ function EmpresaCandidatosPanel({
                 </button>
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--red"
+                  className="btn btn-danger btn-sm"
                   disabled={updatingCandidaturaId === inscrito.id || inscrito.estado === 'Rechazada'}
                   onClick={() => onApplicationStatusChange(inscrito.id, 'Rechazada')}
                 >
@@ -75,7 +72,7 @@ function EmpresaCandidatosPanel({
                 </button>
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--blue"
+                  className="btn btn-outline-secondary btn-sm"
                   onClick={() => onToggleCandidateDetails(inscrito.id)}
                 >
                   {expandedCandidateDetailsId === inscrito.id ? 'Ocultar ficha' : 'Ver ficha'}

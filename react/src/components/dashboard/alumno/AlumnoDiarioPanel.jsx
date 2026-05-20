@@ -76,7 +76,7 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
       <div className="role-panel__header">
         <h2>Diario de Prácticas</h2>
         {!showCreateForm && (
-          <button type="button" className="empresa-cta empresa-cta--blue" onClick={() => setShowCreateForm(true)}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowCreateForm(true)}>
             Nueva entrada
           </button>
         )}
@@ -86,27 +86,27 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
         <form className="empresa-vacancy-form" onSubmit={handleCreateSubmit} style={{ marginBottom: '16px' }}>
           <label>
             Título
-            <input name="titulo" type="text" value={createData.titulo} onChange={handleCreateChange} required />
+            <input name="titulo" type="text" className="form-control form-control-sm" value={createData.titulo} onChange={handleCreateChange} required />
           </label>
           <div className="empresa-vacancy-form__row">
             <label>
               Fecha
-              <input name="fecha" type="date" value={createData.fecha} onChange={handleCreateChange} required />
+              <input name="fecha" type="date" className="form-control form-control-sm" value={createData.fecha} onChange={handleCreateChange} required />
             </label>
             <label>
               Horas trabajadas (opcional)
-              <input name="horas" type="number" min="1" max="24" value={createData.horas} onChange={handleCreateChange} />
+              <input name="horas" type="number" min="1" max="24" className="form-control form-control-sm" value={createData.horas} onChange={handleCreateChange} />
             </label>
           </div>
           <label>
             Descripción
-            <textarea name="contenido" rows={4} value={createData.contenido} onChange={handleCreateChange} required />
+            <textarea name="contenido" rows={4} className="form-control form-control-sm" value={createData.contenido} onChange={handleCreateChange} required />
           </label>
           <div className="role-panel__form-actions">
-            <button type="submit" className="empresa-cta empresa-cta--green" disabled={creating}>
+            <button type="submit" className="btn btn-success btn-sm" disabled={creating}>
               {creating ? 'Guardando...' : 'Guardar entrada'}
             </button>
-            <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => { setShowCreateForm(false); setCreateData(EMPTY_FORM) }} disabled={creating}>
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { setShowCreateForm(false); setCreateData(EMPTY_FORM) }} disabled={creating}>
               Cancelar
             </button>
           </div>
@@ -114,9 +114,9 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
       )}
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando entradas...</p>
+        <p className="text-muted fst-italic py-2">Cargando entradas...</p>
       ) : entradas.length === 0 && !showCreateForm ? (
-        <p className="empresa-empty-state">Aún no has añadido ninguna entrada al diario.</p>
+        <p className="text-muted fst-italic py-2">Aún no has añadido ninguna entrada al diario.</p>
       ) : (
         <div className="role-list">
           {entradas.map((entrada) => (
@@ -125,27 +125,27 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
                 <form className="empresa-vacancy-form" style={{ width: '100%' }} onSubmit={handleEditSubmit}>
                   <label>
                     Título
-                    <input name="titulo" type="text" value={editData.titulo} onChange={handleEditChange} required />
+                    <input name="titulo" type="text" className="form-control form-control-sm" value={editData.titulo} onChange={handleEditChange} required />
                   </label>
                   <div className="empresa-vacancy-form__row">
                     <label>
                       Fecha
-                      <input name="fecha" type="date" value={editData.fecha} onChange={handleEditChange} required />
+                      <input name="fecha" type="date" className="form-control form-control-sm" value={editData.fecha} onChange={handleEditChange} required />
                     </label>
                     <label>
                       Horas trabajadas (opcional)
-                      <input name="horas" type="number" min="1" max="24" value={editData.horas} onChange={handleEditChange} />
+                      <input name="horas" type="number" min="1" max="24" className="form-control form-control-sm" value={editData.horas} onChange={handleEditChange} />
                     </label>
                   </div>
                   <label>
                     Descripción
-                    <textarea name="contenido" rows={4} value={editData.contenido} onChange={handleEditChange} required />
+                    <textarea name="contenido" rows={4} className="form-control form-control-sm" value={editData.contenido} onChange={handleEditChange} required />
                   </label>
                   <div className="role-panel__form-actions">
-                    <button type="submit" className="empresa-cta empresa-cta--green" disabled={saving}>
+                    <button type="submit" className="btn btn-success btn-sm" disabled={saving}>
                       {saving ? 'Guardando...' : 'Guardar cambios'}
                     </button>
-                    <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setEditingId(null)} disabled={saving}>
+                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setEditingId(null)} disabled={saving}>
                       Cancelar
                     </button>
                   </div>
@@ -165,21 +165,21 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
                   <div className="role-list-item__actions">
                     <button
                       type="button"
-                      className="empresa-secondary-link role-details-toggle"
+                      className="btn btn-outline-secondary btn-sm w-100"
                       onClick={() => toggleExpand(entrada.id)}
                     >
                       {expandedId === entrada.id ? 'Ocultar' : 'Ver contenido'}
                     </button>
                     <button
                       type="button"
-                      className="empresa-cta empresa-cta--blue"
+                      className="btn btn-primary btn-sm"
                       onClick={() => startEditing(entrada)}
                     >
                       Editar
                     </button>
                     <button
                       type="button"
-                      className="empresa-cta empresa-cta--red"
+                      className="btn btn-danger btn-sm"
                       onClick={() => onDeleteEntrada(entrada.id)}
                     >
                       Eliminar

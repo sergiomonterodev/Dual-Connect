@@ -49,44 +49,6 @@
   font-weight: 600;
 }
 
-.auth-form input {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  height: 42px;
-  padding: 0 12px;
-  font-size: 14px;
-}
-
-.auth-form input:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #60a5fa;
-}
-
-.auth-form button,
-.auth-card button {
-  margin-top: 6px;
-  border: none;
-  border-radius: 10px;
-  height: 42px;
-  background: #2563eb;
-  color: #ffffff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.auth-form button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.error-box {
-  margin: 6px 0 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fee2e2;
-  color: #991b1b;
-  font-size: 14px;
-}
 
 .user-meta {
   margin: 20px 0;
@@ -581,30 +543,6 @@
   font-size: 20px;
 }
 
-.role-table-wrap {
-  overflow-x: auto;
-}
-
-.role-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.role-table th,
-.role-table td {
-  padding: 12px;
-  border-bottom: 1px solid #e6ecf5;
-  text-align: left;
-  color: #34405f;
-  font-size: 14px;
-}
-
-.role-table th {
-  color: #5c6988;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
 
 .role-tabs {
   display: grid;
@@ -1005,20 +943,6 @@
   padding: 10px 14px;
 }
 
-.role-pill {
-  background: #eef2ff;
-  color: #3349a1;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.role-pill--blue {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
 
 .role-grid--alumno {
   grid-template-columns: minmax(0, 1fr) !important;
@@ -1838,22 +1762,6 @@
   font-weight: 700;
 }
 
-.empresa-vacancy-form input,
-.empresa-vacancy-form select,
-.empresa-vacancy-form textarea {
-  width: 100%;
-  border: 1px solid #d6e0f2;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #22304e;
-  padding: 10px 12px;
-  font-size: 14px;
-}
-
-.empresa-vacancy-form textarea {
-  resize: vertical;
-}
-
 .empresa-vacancy-form__row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1913,62 +1821,6 @@
   margin-left: 0;
 }
 
-.empresa-cta {
-  border: none;
-  border-radius: 10px;
-  padding: 12px 18px;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.empresa-cta--blue {
-  background: linear-gradient(180deg, #4671ff 0%, #3358e8 100%);
-}
-
-.empresa-cta--green {
-  background: linear-gradient(180deg, #46bb5b 0%, #31a34b 100%);
-}
-
-.empresa-cta--red {
-  background: linear-gradient(180deg, #ea5b5b 0%, #d14545 100%);
-}
-
-.empresa-cta--ghost {
-  background: transparent;
-  border: 1px solid #d6e0f2;
-  color: #3a4766;
-}
-
-.empresa-cta:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.empresa-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.empresa-badge--green {
-  background: #e6f7ec;
-  color: #1a7a3c;
-}
-
-.empresa-badge--grey {
-  background: #eef0f5;
-  color: #6a7692;
-}
-
-.empresa-badge--orange {
-  background: #fff4e5;
-  color: #a05a00;
-}
 
 .centro-seguimiento__stats {
   display: flex;
@@ -2114,28 +1966,6 @@
   }
 }
 
-.empresa-inline-link,
-.empresa-secondary-link {
-  border: none;
-  background: transparent;
-  color: #2d64db;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.empresa-inline-link {
-  margin-top: 12px;
-}
-
-.empresa-secondary-link {
-  width: 100%;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px solid #dbe4f2;
-  border-radius: 12px;
-  background: #ffffff;
-}
 
 .empresa-avatar {
   background: linear-gradient(180deg, #e8f0ff 0%, #d1dcf4 100%);
@@ -2230,29 +2060,6 @@
   padding: 12px 0;
 }
 
-.empresa-estado-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.empresa-estado-pill--abierta {
-  background: #e6f7ec;
-  color: #2a8a47;
-}
-
-.empresa-estado-pill--cerrada {
-  background: #fce8e8;
-  color: #c0392b;
-}
-
-.empresa-estado-pill--en-proceso {
-  background: #fff3e0;
-  color: #b37100;
-}
 
 .empresa-candidate-count {
   font-size: 13px;
@@ -2318,19 +2125,6 @@
   transform: translateY(-1px);
 }
 
-.register-next-button {
-  display: block;
-  width: 100%;
-  height: 42px;
-  margin: 18px auto 0;
-  border: 1px solid #8e3cff;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #1f58db 0%, #3f56ff 48%, #5640ff 100%);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
 .register-form-header {
   text-align: center;
@@ -2369,26 +2163,6 @@
   gap: 16px 24px;
 }
 
-.register-form-grid input {
-  height: 42px;
-  border: 1px solid #bfc0c5;
-  border-radius: 5px;
-  padding: 0 14px;
-  text-align: center;
-  background: #f6f6f7;
-  color: #4a4a4a;
-  font-size: 14px;
-}
-
-.register-form-grid input::placeholder {
-  color: #8a8a8c;
-  font-weight: 600;
-}
-
-.register-form-grid input:focus {
-  outline: 2px solid rgba(66, 133, 244, 0.35);
-  border-color: #8ba4d8;
-}
 
 .register-form .register-next-button {
   width: min(100%, 380px);
@@ -2428,42 +2202,6 @@
   border: 0;
 }
 
-.login-form input {
-  height: 42px;
-  border: 1px solid #bfc0c5;
-  border-radius: 5px;
-  padding: 0 14px;
-  text-align: center;
-  background: #f6f6f7;
-  color: #4a4a4a;
-  font-size: 14px;
-}
-
-.login-form input::placeholder {
-  color: #8a8a8c;
-  font-weight: 600;
-}
-
-.login-form input:focus {
-  outline: 2px solid rgba(66, 133, 244, 0.35);
-  border-color: #8ba4d8;
-}
-
-.login-button {
-  height: 42px;
-  border: 1px solid #8e3cff;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #1f58db 0%, #3f56ff 48%, #5640ff 100%);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.login-button:disabled {
-  opacity: 0.72;
-  cursor: not-allowed;
-}
 
 .login-link-text {
   margin: 22px 0 0;
@@ -2481,14 +2219,6 @@
   text-decoration: underline;
 }
 
-.success-box {
-  margin: 6px 0 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #dcfce7;
-  color: #166534;
-  font-size: 14px;
-}
 
 .login-panel__title {
   margin: 0 0 18px;

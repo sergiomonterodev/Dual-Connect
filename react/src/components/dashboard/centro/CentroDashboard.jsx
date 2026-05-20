@@ -32,7 +32,7 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
             </div>
           </section>
 
-          {error && <p className="error-box">{error}</p>}
+          {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
 
           <CentroDashboardStats resumen={resumen} />
 
