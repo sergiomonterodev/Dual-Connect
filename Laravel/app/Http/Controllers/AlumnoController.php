@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Candidatura;
 use App\Models\EntradaDiario;
+use App\Models\Notificacion;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -134,7 +135,39 @@ class AlumnoController extends Controller
             ],
             'mis_candidaturas' => $misCandidaturas,
             'vacantes_sugeridas' => $vacantesSugeridas,
+            'notificaciones_no_leidas' => Notificacion::where('id_usuario', $usuario->id_usuario)
+                ->where('leida', false)->count(),
         ]);
+    }
+
+    public function notificaciones(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+
+        $notificaciones = Notificacion::where('id_usuario', $usuario->id_usuario)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($n) => [
+                'id'      => $n->id_notificacion,
+                'mensaje' => $n->mensaje,
+                'leida'   => $n->leida,
+                'fecha'   => $n->created_at?->format('d/m/Y H:i'),
+            ]);
+
+        return response()->json(['notificaciones' => $notificaciones]);
+    }
+
+    public function marcarLeidas(): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = auth()->user();
+
+        Notificacion::where('id_usuario', $usuario->id_usuario)
+            ->where('leida', false)
+            ->update(['leida' => true]);
+
+        return response()->json(['message' => 'Notificaciones marcadas como leídas.']);
     }
 
     public function diario(): JsonResponse

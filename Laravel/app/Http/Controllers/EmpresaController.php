@@ -6,6 +6,7 @@ use App\Models\Alumno;
 use App\Models\Candidatura;
 use App\Models\Ciclo;
 use App\Models\Evaluacion;
+use App\Models\Notificacion;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -384,7 +385,10 @@ class EmpresaController extends Controller
             'estado' => ['required', 'in:Aceptada,Rechazada'],
         ]);
 
-        $candidatura->load('vacante:id_vacante,id_empresa');
+        $candidatura->load([
+            'vacante:id_vacante,id_empresa,titulo',
+            'alumno:id_alumno,id_usuario',
+        ]);
 
         if (! $candidatura->vacante || $candidatura->vacante->id_empresa !== $empresa->id_empresa) {
             return response()->json(['message' => 'No puedes gestionar esta candidatura.'], 403);
@@ -393,6 +397,15 @@ class EmpresaController extends Controller
         $candidatura->update([
             'estado' => $data['estado'],
         ]);
+
+        $alumnoUsuarioId = $candidatura->alumno?->id_usuario;
+        if ($alumnoUsuarioId) {
+            $nombreVacante = $candidatura->vacante?->titulo ?? 'una vacante';
+            $msg = $data['estado'] === 'Aceptada'
+                ? "Tu candidatura a \"{$nombreVacante}\" ha sido aceptada."
+                : "Tu candidatura a \"{$nombreVacante}\" ha sido rechazada.";
+            Notificacion::create(['id_usuario' => $alumnoUsuarioId, 'mensaje' => $msg, 'leida' => false]);
+        }
 
         return response()->json([
             'message' => 'Estado de la candidatura actualizado.',
