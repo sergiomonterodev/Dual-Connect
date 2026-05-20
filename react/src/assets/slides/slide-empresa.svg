@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+  <rect width="800" height="480" fill="#eef4ff"/>
+  <!-- Sidebar -->
+  <rect x="0" y="0" width="190" height="480" fill="#0c63df"/>
+  <rect x="16" y="20" width="36" height="36" rx="8" fill="rgba(255,255,255,0.2)"/>
+  <rect x="60" y="28" width="90" height="12" rx="4" fill="rgba(255,255,255,0.5)"/>
+  <rect x="16" y="80" width="158" height="40" rx="10" fill="rgba(255,255,255,0.14)"/>
+  <rect x="16" y="128" width="158" height="40" rx="10" fill="transparent"/>
+  <rect x="16" y="176" width="158" height="40" rx="10" fill="transparent"/>
+  <rect x="16" y="224" width="158" height="40" rx="10" fill="transparent"/>
+  <!-- Main content -->
+  <rect x="206" y="16" width="578" height="64" rx="14" fill="white" opacity="0.9"/>
+  <rect x="222" y="28" width="120" height="18" rx="4" fill="#1b2340"/>
+  <rect x="222" y="52" width="80" height="10" rx="3" fill="#5b6787"/>
+  <!-- KPI cards -->
+  <rect x="206" y="96" width="136" height="72" rx="12" fill="white" opacity="0.9"/>
+  <rect x="222" y="112" width="60" height="10" rx="3" fill="#677594"/>
+  <rect x="222" y="130" width="48" height="20" rx="4" fill="#162d66"/>
+  <rect x="354" y="96" width="136" height="72" rx="12" fill="white" opacity="0.9"/>
+  <rect x="370" y="112" width="60" height="10" rx="3" fill="#677594"/>
+  <rect x="370" y="130" width="48" height="20" rx="4" fill="#162d66"/>
+  <rect x="502" y="96" width="136" height="72" rx="12" fill="white" opacity="0.9"/>
+  <rect x="518" y="112" width="60" height="10" rx="3" fill="#677594"/>
+  <rect x="518" y="130" width="48" height="20" rx="4" fill="#162d66"/>
+  <rect x="650" y="96" width="134" height="72" rx="12" fill="white" opacity="0.9"/>
+  <rect x="666" y="112" width="60" height="10" rx="3" fill="#677594"/>
+  <rect x="666" y="130" width="48" height="20" rx="4" fill="#162d66"/>
+  <!-- Vacantes panel -->
+  <rect x="206" y="184" width="390" height="280" rx="16" fill="white" opacity="0.9"/>
+  <rect x="222" y="200" width="100" height="16" rx="4" fill="#202949"/>
+  <rect x="222" y="230" width="358" height="64" rx="12" fill="#f7faff"/>
+  <rect x="236" y="244" width="120" height="12" rx="3" fill="#1f2b46"/>
+  <rect x="236" y="262" width="80" height="8" rx="3" fill="#68758f"/>
+  <rect x="222" y="302" width="358" height="64" rx="12" fill="#f7faff"/>
+  <rect x="236" y="316" width="100" height="12" rx="3" fill="#1f2b46"/>
+  <rect x="236" y="334" width="80" height="8" rx="3" fill="#68758f"/>
+  <rect x="222" y="374" width="358" height="64" rx="12" fill="#f7faff"/>
+  <rect x="236" y="388" width="110" height="12" rx="3" fill="#1f2b46"/>
+  <rect x="236" y="406" width="80" height="8" rx="3" fill="#68758f"/>
+  <!-- Side panel -->
+  <rect x="612" y="184" width="172" height="280" rx="16" fill="white" opacity="0.9"/>
+  <rect x="628" y="200" width="80" height="14" rx="4" fill="#202949"/>
+  <rect x="628" y="226" width="140" height="48" rx="10" fill="#f7faff"/>
+  <rect x="628" y="282" width="140" height="48" rx="10" fill="#f7faff"/>
+  <rect x="628" y="338" width="140" height="48" rx="10" fill="#f7faff"/>
+  <!-- Label -->
+  <text x="400" y="460" font-family="sans-serif" font-size="14" fill="#5b6787" text-anchor="middle">Panel de Empresa — DualConnect</text>
+</svg>

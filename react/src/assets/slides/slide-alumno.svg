@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+  <rect width="800" height="480" fill="#eef8ff"/>
+  <!-- Sidebar -->
+  <rect x="0" y="0" width="255" height="480" fill="#0863bf"/>
+  <rect x="16" y="20" width="52" height="52" rx="14" fill="rgba(255,255,255,0.2)"/>
+  <rect x="76" y="26" width="120" height="14" rx="4" fill="rgba(255,255,255,0.6)"/>
+  <rect x="76" y="46" width="80" height="10" rx="3" fill="rgba(255,255,255,0.35)"/>
+  <rect x="16" y="92" width="223" height="42" rx="12" fill="rgba(255,255,255,0.14)"/>
+  <rect x="16" y="142" width="223" height="42" rx="12" fill="transparent"/>
+  <rect x="16" y="192" width="223" height="42" rx="12" fill="transparent"/>
+  <rect x="16" y="242" width="223" height="42" rx="12" fill="transparent"/>
+  <!-- Main area -->
+  <!-- Tab bar -->
+  <rect x="271" y="16" width="513" height="50" rx="12" fill="white" opacity="0.85"/>
+  <rect x="283" y="25" width="130" height="32" rx="8" fill="#e8efff"/>
+  <rect x="421" y="25" width="130" height="32" rx="8" fill="transparent"/>
+  <rect x="559" y="25" width="130" height="32" rx="8" fill="transparent"/>
+  <!-- Profile card -->
+  <rect x="271" y="82" width="513" height="100" rx="16" fill="url(#grad1)" opacity="0.95"/>
+  <defs>
+    <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f7ccb"/>
+      <stop offset="100%" stop-color="#40b8f0"/>
+    </linearGradient>
+  </defs>
+  <rect x="291" y="100" width="64" height="64" rx="16" fill="rgba(255,255,255,0.25)"/>
+  <rect x="367" y="108" width="120" height="16" rx="4" fill="white" opacity="0.9"/>
+  <rect x="367" y="132" width="80" height="10" rx="3" fill="rgba(255,255,255,0.7)"/>
+  <rect x="367" y="150" width="100" height="10" rx="3" fill="rgba(255,255,255,0.7)"/>
+  <!-- Vacantes panel -->
+  <rect x="271" y="198" width="513" height="266" rx="16" fill="white" opacity="0.9"/>
+  <rect x="287" y="214" width="100" height="16" rx="4" fill="#1f3363"/>
+  <!-- Filter row -->
+  <rect x="287" y="240" width="489" height="36" rx="10" fill="#f6f9ff"/>
+  <rect x="299" y="250" width="100" height="16" rx="6" fill="#e1e8f6"/>
+  <rect x="407" y="250" width="100" height="16" rx="6" fill="#e1e8f6"/>
+  <rect x="515" y="250" width="100" height="16" rx="6" fill="#e1e8f6"/>
+  <!-- Vacante items -->
+  <rect x="287" y="284" width="489" height="52" rx="10" fill="#fbfcff"/>
+  <rect x="299" y="296" width="140" height="12" rx="3" fill="#1b3264"/>
+  <rect x="299" y="314" width="100" height="8" rx="3" fill="#6b7590"/>
+  <rect x="287" y="344" width="489" height="52" rx="10" fill="#fbfcff"/>
+  <rect x="299" y="356" width="120" height="12" rx="3" fill="#1b3264"/>
+  <rect x="299" y="374" width="90" height="8" rx="3" fill="#6b7590"/>
+  <rect x="287" y="404" width="489" height="44" rx="10" fill="#fbfcff"/>
+  <rect x="299" y="416" width="130" height="12" rx="3" fill="#1b3264"/>
+  <rect x="299" y="434" width="80" height="8" rx="3" fill="#6b7590"/>
+  <text x="400" y="460" font-family="sans-serif" font-size="14" fill="#5b6787" text-anchor="middle">Panel de Alumno — DualConnect</text>
+</svg>
