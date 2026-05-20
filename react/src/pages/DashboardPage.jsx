@@ -5,6 +5,7 @@ import { clearSession, getUser } from '../services/auth'
 import AlumnoDashboard from '../components/dashboard/alumno/AlumnoDashboard'
 import CentroDashboard from '../components/dashboard/centro/CentroDashboard'
 import EmpresaDashboard from '../components/dashboard/empresa/EmpresaDashboard'
+import AdminDashboard from '../components/dashboard/admin/AdminDashboard'
 
 function buildGreeting() {
   const hour = new Date().getHours()
@@ -37,6 +38,7 @@ function DashboardPage() {
   const [centroConvenios, setCentroConvenios] = useState([])
   const [centroSeguimiento, setCentroSeguimiento] = useState([])
   const [centroEmpresasDisponibles, setCentroEmpresasDisponibles] = useState([])
+  const [ciclosAdmin, setCiclosAdmin] = useState([])
   const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState(0)
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -113,6 +115,10 @@ function DashboardPage() {
           setCandidaturas([])
           setAlumnoPerfil(null)
           setAlumnoVacantes([])
+        } else if (currentUser?.rol === 'admin') {
+          const adminRes = await api.get('/admin/ciclos')
+          if (!active) return
+          setCiclosAdmin(adminRes.data.ciclos)
         } else {
           setVacantes([])
           setCandidatos([])
@@ -202,6 +208,26 @@ function DashboardPage() {
       setEmpresaPerfil(response.data.perfil)
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo actualizar el perfil.')
+    }
+  }
+
+  const handleCreateCiclo = async (formData) => {
+    try {
+      setError('')
+      const response = await api.post('/admin/ciclos', formData)
+      setCiclosAdmin((current) => [...current, response.data.ciclo].sort((a, b) => a.nombre.localeCompare(b.nombre)))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo crear el ciclo.')
+    }
+  }
+
+  const handleUpdateCiclo = async (id, formData) => {
+    try {
+      setError('')
+      const response = await api.patch(`/admin/ciclos/${id}`, formData)
+      setCiclosAdmin((current) => current.map((c) => c.id_ciclo === id ? response.data.ciclo : c))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el ciclo.')
     }
   }
 
@@ -306,6 +332,21 @@ function DashboardPage() {
   const userName = user?.nombre || 'Empresa'
   const userRole = user?.rol || 'usuario'
   const greeting = buildGreeting()
+
+  if (userRole === 'admin') {
+    return (
+      <AdminDashboard
+        userName={userName}
+        greeting={greeting}
+        loading={loading}
+        error={error}
+        ciclos={ciclosAdmin}
+        onCreateCiclo={handleCreateCiclo}
+        onUpdateCiclo={handleUpdateCiclo}
+        onLogout={handleLogout}
+      />
+    )
+  }
 
   if (userRole === 'centro') {
     return (

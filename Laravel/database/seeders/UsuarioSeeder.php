@@ -43,42 +43,32 @@ class UsuarioSeeder extends Seeder
         ['nombre' => 'Alba', 'apellidos' => 'Dominguez Rojas', 'sexo' => 'Mujer'],
     ];
 
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Crear 10 usuarios para centros
+        Usuario::firstOrCreate(
+            ['email' => 'admin@example.com'],
+            ['nombre' => 'Admin', 'apellidos' => 'Sistema', 'password' => Hash::make('password'), 'rol' => 'admin']
+        );
+
         for ($i = 1; $i <= 10; $i++) {
-            Usuario::create([
-                'nombre' => 'Centro Usuario ' . $i,
-                'apellidos' => 'Apellido ' . $i,
-                'email' => 'centro.usuario' . $i . '@example.com',
-                'password' => Hash::make('password'),
-                'rol' => 'centro'
-            ]);
+            Usuario::firstOrCreate(
+                ['email' => 'centro.usuario' . $i . '@example.com'],
+                ['nombre' => 'Centro Usuario ' . $i, 'apellidos' => 'Apellido ' . $i, 'password' => Hash::make('password'), 'rol' => 'centro']
+            );
         }
 
-        // Crear solo los 8 usuarios para las empresas seedadas
         foreach (self::EMPRESAS as $empresa) {
-            Usuario::create([
-                'nombre' => $empresa['nombre'],
-                'apellidos' => 'Empresa',
-                'email' => $empresa['email'],
-                'password' => Hash::make('password'),
-                'rol' => 'empresa'
-            ]);
+            Usuario::firstOrCreate(
+                ['email' => $empresa['email']],
+                ['nombre' => $empresa['nombre'], 'apellidos' => 'Empresa', 'password' => Hash::make('password'), 'rol' => 'empresa']
+            );
         }
 
-        // Crear 20 usuarios para alumnos
         foreach (self::ALUMNOS as $index => $alumno) {
-            Usuario::create([
-                'nombre' => $alumno['nombre'],
-                'apellidos' => $alumno['apellidos'],
-                'email' => 'alumno' . ($index + 1) . '@example.com',
-                'password' => Hash::make('password'),
-                'rol' => 'alumno'
-            ]);
+            Usuario::firstOrCreate(
+                ['email' => 'alumno' . ($index + 1) . '@example.com'],
+                ['nombre' => $alumno['nombre'], 'apellidos' => $alumno['apellidos'], 'password' => Hash::make('password'), 'rol' => 'alumno']
+            );
         }
     }
 }
