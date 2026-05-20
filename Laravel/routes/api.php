@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CentroController;
@@ -50,4 +51,8 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::delete('/empresa/vacantes/{vacante}', [EmpresaController::class, 'deleteVacante']);
 	Route::patch('/empresa/candidaturas/{candidatura}', [EmpresaController::class, 'updateCandidaturaEstado']);
 	Route::post('/empresa/candidaturas/{candidatura}/evaluacion', [EmpresaController::class, 'evaluarAlumno']);
+
+	Route::get('/admin/ciclos', [AdminController::class, 'ciclos']);
+	Route::post('/admin/ciclos', [AdminController::class, 'createCiclo']);
+	Route::patch('/admin/ciclos/{ciclo}', [AdminController::class, 'updateCiclo']);
 });

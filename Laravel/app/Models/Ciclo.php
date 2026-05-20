@@ -13,8 +13,11 @@ class Ciclo extends Model
     protected $fillable = [
         'nombre',
         'familia_profesional',
-        'grado'
+        'grado',
+        'activo',
     ];
+
+    protected $casts = ['activo' => 'boolean'];
 
     /**
      * Relación: Un Ciclo tiene muchos Alumnos (1:N)
