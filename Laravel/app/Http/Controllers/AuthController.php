@@ -229,6 +229,16 @@ class AuthController extends Controller
         return $this->tokenPayload($token);
     }
 
+    public function stats(): JsonResponse
+    {
+        return response()->json([
+            'centros'           => Centro::count(),
+            'empresas'          => Empresa::count(),
+            'alumnos'           => Alumno::count(),
+            'vacantes_abiertas' => \App\Models\Vacante::where('estado', 'Abierta')->count(),
+        ]);
+    }
+
     public function listCentros(): JsonResponse
     {
         $centros = Centro::query()

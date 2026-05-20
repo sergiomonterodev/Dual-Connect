@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardPage from './pages/DashboardPage'
 import ExploradorPage from './pages/ExploradorPage'
+import LandingPage from './pages/LandingPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -30,7 +31,7 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to={hasToken ? '/dashboard' : '/login'} replace />} />
+      <Route path="/" element={hasToken ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
 
       <Route element={<PublicOnlyRoute isAllowed={!hasToken} />}>
         <Route path="/login" element={<LoginPage />} />
