@@ -8,13 +8,14 @@ import iconAjustes from '../../assets/ajustes.png'
 const NAV_ITEMS = [
   { label: 'Inicio', icon: iconInicio },
   { label: 'Mis Candidaturas', icon: iconVacantes },
+  { label: 'Notificaciones', icon: iconNotificaciones },
   { label: 'Sugerencias', icon: iconNotificaciones },
   { label: 'Ajustes', icon: iconAjustes },
 ]
 
 const CLICKABLE_TABS = new Set(['Inicio', 'Mis Candidaturas', 'Sugerencias'])
 
-function AlumnoSidebar({ candidaturasCount = 0 }) {
+function AlumnoSidebar({ candidaturasCount = 0, notificacionesCount = 0 }) {
   const [activeTab, setActiveTab] = useState('Inicio')
   const [ajustesOpen, setAjustesOpen] = useState(false)
 
@@ -49,6 +50,9 @@ function AlumnoSidebar({ candidaturasCount = 0 }) {
               <span>{item.label}</span>
               {item.label === 'Mis Candidaturas' && candidaturasCount > 0 ? (
                 <span className="badge text-bg-primary ms-auto">{candidaturasCount}</span>
+              ) : null}
+              {item.label === 'Notificaciones' && notificacionesCount > 0 ? (
+                <span className="badge text-bg-danger ms-auto">{notificacionesCount}</span>
               ) : null}
               {item.label === 'Ajustes' ? (
                 <span

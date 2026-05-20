@@ -37,6 +37,7 @@ function DashboardPage() {
   const [centroConvenios, setCentroConvenios] = useState([])
   const [centroSeguimiento, setCentroSeguimiento] = useState([])
   const [centroEmpresasDisponibles, setCentroEmpresasDisponibles] = useState([])
+  const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState(0)
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -81,6 +82,7 @@ function DashboardPage() {
           if (!active) return
 
           setAlumnoPerfil(alumnoRes.data.perfil)
+          setNotificacionesNoLeidas(alumnoRes.data.notificaciones_no_leidas || 0)
           setCandidaturas(alumnoRes.data.mis_candidaturas)
           setAlumnoVacantes(alumnoRes.data.vacantes_sugeridas)
           setAlumnoEntradas(diarioRes.data.entradas)
@@ -214,6 +216,13 @@ function DashboardPage() {
     }
   }
 
+  const handleMarcarLeidas = async () => {
+    try {
+      await api.patch('/alumno/notificaciones/leer')
+      setNotificacionesNoLeidas(0)
+    } catch {}
+  }
+
   const handleUpdatePerfil = async (formData) => {
     try {
       setError('')
@@ -331,6 +340,7 @@ function DashboardPage() {
         candidaturas={candidaturas}
         vacantes={alumnoVacantes}
         entradas={alumnoEntradas}
+        notificacionesNoLeidas={notificacionesNoLeidas}
         onLogout={handleLogout}
         onApplyToVacancy={handleApplyToVacancy}
         applyingVacancyId={applyingVacancyId}
@@ -339,6 +349,7 @@ function DashboardPage() {
         onCrearEntrada={handleCrearEntrada}
         onUpdateEntrada={handleUpdateEntrada}
         onDeleteEntrada={handleDeleteEntrada}
+        onMarcarLeidas={handleMarcarLeidas}
       />
     )
   }

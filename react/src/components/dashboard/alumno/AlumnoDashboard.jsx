@@ -6,6 +6,7 @@ import AlumnoPerfilPanel from './AlumnoPerfilPanel'
 import AlumnoCandidaturasPanel from './AlumnoCandidaturasPanel'
 import AlumnoVacantesPanel from './AlumnoVacantesPanel'
 import AlumnoDiarioPanel from './AlumnoDiarioPanel'
+import AlumnoNotificacionesPanel from './AlumnoNotificacionesPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -23,7 +24,7 @@ function yesNo(value) {
   return value ? 'Si' : 'No'
 }
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada }) {
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('vacantes')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -34,7 +35,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
   return (
     <div className="dashboard-page dashboard-page--alumno">
-      <AlumnoSidebar candidaturasCount={candidaturas.length} onLogout={onLogout} />
+      <AlumnoSidebar candidaturasCount={candidaturas.length} notificacionesCount={notificacionesNoLeidas} onLogout={onLogout} />
 
       <div className="empresa-shell role-shell role-shell--alumno">
         <AlumnoTopbar
@@ -49,7 +50,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
           {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
 
-          <AlumnoDashboardTabs activeTab={activeTab} onChange={setActiveTab} />
+          <AlumnoDashboardTabs activeTab={activeTab} onChange={setActiveTab} notificacionesNoLeidas={notificacionesNoLeidas} />
 
           <div className="empresa-dashboard__grid role-grid role-grid--alumno">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
@@ -83,6 +84,10 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                   onDeleteEntrada={onDeleteEntrada}
                   formatDate={formatDate}
                 />
+              )}
+
+              {activeTab === 'notificaciones' && (
+                <AlumnoNotificacionesPanel onMarcarLeidas={onMarcarLeidas} />
               )}
             </div>
           </div>

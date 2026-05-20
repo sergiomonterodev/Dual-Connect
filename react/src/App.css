@@ -825,6 +825,11 @@
   background: #fbfcff;
 }
 
+.role-list-item--unread {
+  border-color: #bfcef8;
+  background: #eef3ff;
+}
+
 .role-list-item h3 {
   margin: 0;
   color: #1b3264;
