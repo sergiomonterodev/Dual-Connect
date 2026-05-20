@@ -26,6 +26,9 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::get('/alumno/dashboard', [AlumnoController::class, 'dashboard']);
 	Route::patch('/alumno/perfil', [AlumnoController::class, 'updatePerfil']);
 	Route::post('/alumno/perfil/cv', [AlumnoController::class, 'uploadCv']);
+	Route::post('/alumno/perfil/foto', [AlumnoController::class, 'uploadFoto']);
+	Route::post('/empresa/perfil/foto', [EmpresaController::class, 'uploadFoto']);
+	Route::post('/centro/perfil/foto', [CentroController::class, 'uploadFoto']);
 	Route::get('/alumno/diario', [AlumnoController::class, 'diario']);
 	Route::post('/alumno/diario', [AlumnoController::class, 'crearEntrada']);
 	Route::patch('/alumno/diario/{entrada}', [AlumnoController::class, 'updateEntrada']);

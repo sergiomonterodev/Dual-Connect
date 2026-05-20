@@ -19,6 +19,7 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
       <div className="empresa-shell role-shell role-shell--centro">
         <CentroTopbar
           userName={userName}
+          perfil={perfil}
           greeting={greeting}
           onLogout={onLogout}
           onOpenProfile={() => setIsProfileModalOpen(true)}

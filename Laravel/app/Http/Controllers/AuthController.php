@@ -35,6 +35,7 @@ class AuthController extends Controller
             'apellidos' => $user->apellidos,
             'email' => $user->email,
             'rol' => $user->rol,
+            'foto_url' => $user->foto_url,
         ];
     }
 

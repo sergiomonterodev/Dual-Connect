@@ -73,7 +73,14 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
             aria-expanded={isProfileMenuOpen}
             aria-label="Abrir menu de perfil"
           >
-            {perfil?.logo_url ? (
+            {perfil?.foto_url ? (
+              <img
+                className="alumno-topbar__photo alumno-topbar__photo--trigger"
+                src={perfil.foto_url}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : perfil?.logo_url ? (
               <img
                 className="empresa-topbar__logo empresa-topbar__logo--trigger"
                 src={perfil.logo_url}

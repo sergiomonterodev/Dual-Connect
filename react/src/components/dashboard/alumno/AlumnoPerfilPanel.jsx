@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import api from '../../../services/api'
 
 function initialsFromPerfil(perfil) {
   const fullName = [perfil?.nombre, perfil?.apellidos].filter(Boolean).join(' ').trim()
@@ -26,6 +27,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
   })
   const [saving, setSaving] = useState(false)
   const [cvSubido, setCvSubido] = useState(false)
+  const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
 
   const startEditing = () => {
     setFormData({
@@ -59,6 +61,20 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
     }
   }
 
+  const handleFotoChange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const formData = new FormData()
+    formData.append('foto', file)
+    try {
+      const res = await api.post('/alumno/perfil/foto', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      setFotoUrl(res.data.foto_url)
+    } catch {}
+    e.target.value = ''
+  }
+
   const handleCvChange = (e) => {
     if (e.target.files[0]) {
       setCvSubido(true)
@@ -82,17 +98,17 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
       {!isEditing ? (
         <>
           <article className="alumno-profile-card">
-            {perfil?.foto_url ? (
-              <img
-                className="alumno-profile-card__photo"
-                src={perfil.foto_url}
-                alt={`Foto de perfil de ${perfil?.nombre || 'alumno'}`}
-              />
-            ) : (
-              <div className="alumno-profile-card__photo alumno-profile-card__photo--placeholder" aria-hidden="true">
-                {profileInitials}
-              </div>
-            )}
+            <div className="role-panel__avatar-section">
+              {fotoUrl ? (
+                <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
+              ) : (
+                <div className="role-panel__avatar-placeholder">{profileInitials}</div>
+              )}
+              <label className="btn btn-outline-secondary btn-sm">
+                {fotoUrl ? 'Cambiar foto' : 'Subir foto'}
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
+              </label>
+            </div>
 
             <div className="alumno-profile-card__body">
               <span className="alumno-profile-card__eyebrow">Perfil academico</span>

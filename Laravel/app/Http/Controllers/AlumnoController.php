@@ -336,6 +336,28 @@ class AlumnoController extends Controller
         ]);
     }
 
+    public function uploadFoto(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $request->validate([
+            'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $path = $request->file('foto')->store('fotos', 'public');
+        $url = $this->publicStorageUrl($request, $path);
+
+        $alumno->update(['foto_url' => $url]);
+
+        return response()->json(['message' => 'Foto actualizada.', 'foto_url' => $url]);
+    }
+
     public function applyToVacancy(Request $request, Vacante $vacante): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
