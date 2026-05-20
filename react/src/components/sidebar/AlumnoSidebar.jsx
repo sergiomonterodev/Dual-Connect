@@ -48,7 +48,7 @@ function AlumnoSidebar({ candidaturasCount = 0 }) {
               <img className="empresa-sidebar__icon" src={item.icon} alt="" aria-hidden="true" />
               <span>{item.label}</span>
               {item.label === 'Mis Candidaturas' && candidaturasCount > 0 ? (
-                <span className="empresa-sidebar__badge">{candidaturasCount}</span>
+                <span className="badge text-bg-primary ms-auto">{candidaturasCount}</span>
               ) : null}
               {item.label === 'Ajustes' ? (
                 <span

@@ -50,7 +50,7 @@ function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
               <img className="empresa-sidebar__icon" src={item.icon} alt="" aria-hidden="true" />
               <span>{item.label}</span>
               {item.label === 'Vacantes' && vacantesCount > 0 ? (
-                <span className="empresa-sidebar__badge">{vacantesCount}</span>
+                <span className="badge text-bg-primary ms-auto">{vacantesCount}</span>
               ) : null}
               {(item.label === 'Ajustes') ? (
                 <span

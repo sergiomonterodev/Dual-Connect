@@ -368,8 +368,8 @@ function DashboardPage() {
           <h1>Hola, {userName}</h1>
           <p>{greeting}</p>
           <p>Has iniciado sesión como {userRole}.</p>
-          {error && <p className="error-box">{error}</p>}
-          <button type="button" className="login-button" onClick={handleLogout}>Cerrar sesión</button>
+          {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
+          <button type="button" className="btn btn-primary w-100 mt-2" onClick={handleLogout}>Cerrar sesión</button>
         </section>
       </main>
     </div>
