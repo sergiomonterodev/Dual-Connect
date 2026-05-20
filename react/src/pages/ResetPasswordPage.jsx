@@ -43,57 +43,61 @@ function ResetPasswordPage() {
           <h2 className="login-panel__title">Restablecer contraseña</h2>
 
           <form onSubmit={handleSubmit} className="login-form">
-            <label htmlFor="email" className="sr-only">Correo electrónico</label>
+            <label htmlFor="email" className="visually-hidden">Correo electrónico</label>
             <input
               id="email"
               name="email"
               type="email"
               placeholder="Correo electrónico"
+              className="form-control"
               value={form.email}
               onChange={handleChange}
               required
               autoComplete="email"
             />
 
-            <label htmlFor="token" className="sr-only">Token de recuperación</label>
+            <label htmlFor="token" className="visually-hidden">Token de recuperación</label>
             <input
               id="token"
               name="token"
               type="text"
               placeholder="Token de recuperación"
+              className="form-control"
               value={form.token}
               onChange={handleChange}
               required
               autoComplete="off"
             />
 
-            <label htmlFor="password" className="sr-only">Nueva contraseña</label>
+            <label htmlFor="password" className="visually-hidden">Nueva contraseña</label>
             <input
               id="password"
               name="password"
               type="password"
               placeholder="Nueva contraseña"
+              className="form-control"
               value={form.password}
               onChange={handleChange}
               required
               autoComplete="new-password"
             />
 
-            <label htmlFor="password_confirmation" className="sr-only">Confirmar contraseña</label>
+            <label htmlFor="password_confirmation" className="visually-hidden">Confirmar contraseña</label>
             <input
               id="password_confirmation"
               name="password_confirmation"
               type="password"
               placeholder="Confirmar contraseña"
+              className="form-control"
               value={form.password_confirmation}
               onChange={handleChange}
               required
               autoComplete="new-password"
             />
 
-            {error && <p className="error-box">{error}</p>}
+            {error && <p className="alert alert-danger py-2 mb-0">{error}</p>}
 
-            <button type="submit" className="login-button" disabled={loading}>
+            <button type="submit" className="btn btn-primary w-100" disabled={loading}>
               {loading ? 'Guardando...' : 'Restablecer contraseña'}
             </button>
           </form>

@@ -238,7 +238,7 @@ function EmpresaDashboard({
 
         <main className="empresa-dashboard">
 
-          {error && <p className="error-box">{error}</p>}
+          {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
 
           <EmpresaDashboardTabs activeTab={activeEmpresaTab} onChange={setActiveEmpresaTab} />
 

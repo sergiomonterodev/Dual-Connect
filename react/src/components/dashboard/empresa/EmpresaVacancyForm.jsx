@@ -13,6 +13,7 @@ function EmpresaVacancyForm({
         <input
           name="titulo"
           type="text"
+          className="form-control form-control-sm"
           value={formData.titulo}
           onChange={onChange}
           required
@@ -23,6 +24,7 @@ function EmpresaVacancyForm({
         Ciclo
         <select
           name="id_ciclo"
+          className="form-select form-select-sm"
           value={formData.id_ciclo}
           onChange={onChange}
           required
@@ -39,6 +41,8 @@ function EmpresaVacancyForm({
         <textarea
           name="descripcion"
           rows={4}
+          className="form-control form-control-sm"
+          style={{ resize: 'vertical' }}
           value={formData.descripcion}
           onChange={onChange}
           required
@@ -50,6 +54,7 @@ function EmpresaVacancyForm({
           Modalidad
           <select
             name="modalidad"
+            className="form-select form-select-sm"
             value={formData.modalidad}
             onChange={onChange}
           >
@@ -64,6 +69,7 @@ function EmpresaVacancyForm({
           <input
             name="municipio"
             type="text"
+            className="form-control form-control-sm"
             value={formData.municipio}
             onChange={onChange}
             required
@@ -77,6 +83,7 @@ function EmpresaVacancyForm({
             type="number"
             min="1"
             max="20"
+            className="form-control form-control-sm"
             value={formData.num_plazas}
             onChange={onChange}
             required
@@ -86,7 +93,7 @@ function EmpresaVacancyForm({
 
       <button
         type="submit"
-        className="empresa-cta empresa-cta--green"
+        className="btn btn-success"
         disabled={disabled}
       >
         {submitLabel}

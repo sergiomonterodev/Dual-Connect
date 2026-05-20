@@ -10,9 +10,9 @@ function initialsFromName(nombre) {
 }
 
 function estadoBadgeClass(estado) {
-  if (estado === 'En prácticas') return 'empresa-badge empresa-badge--green'
-  if (estado === 'Con candidaturas') return 'empresa-badge empresa-badge--orange'
-  return 'empresa-badge empresa-badge--grey'
+  if (estado === 'En prácticas') return 'badge text-bg-success'
+  if (estado === 'Con candidaturas') return 'badge text-bg-warning text-dark'
+  return 'badge text-bg-secondary'
 }
 
 function CentroSeguimientoPanel({ loading, alumnos }) {
@@ -33,26 +33,28 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
       </div>
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando seguimiento...</p>
+        <p className="text-muted fst-italic py-2">Cargando seguimiento...</p>
       ) : (
         <>
           <div className="centro-seguimiento__stats">
             <div className="centro-seguimiento__stat">
-              <span className="empresa-badge empresa-badge--green">{enPracticas}</span>
+              <span className="badge text-bg-success">{enPracticas}</span>
               <span>En prácticas</span>
             </div>
             <div className="centro-seguimiento__stat">
-              <span className="empresa-badge empresa-badge--orange">{conCandidaturas}</span>
+              <span className="badge text-bg-warning text-dark">{conCandidaturas}</span>
               <span>Con candidaturas</span>
             </div>
             <div className="centro-seguimiento__stat">
-              <span className="empresa-badge empresa-badge--grey">{sinAsignar}</span>
+              <span className="badge text-bg-secondary">{sinAsignar}</span>
               <span>Sin asignar</span>
             </div>
           </div>
 
           <div className="centro-seguimiento__filtro">
             <select
+              className="form-select form-select-sm"
+              style={{ maxWidth: '220px' }}
               value={filtroEstado}
               onChange={(e) => setFiltroEstado(e.target.value)}
             >
@@ -64,7 +66,7 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
           </div>
 
           {alumnosFiltrados.length === 0 ? (
-            <p className="empresa-empty-state">No hay alumnos en esta categoría.</p>
+            <p className="text-muted fst-italic py-2">No hay alumnos en esta categoría.</p>
           ) : (
             <ul className="role-list">
               {alumnosFiltrados.map((alumno) => (

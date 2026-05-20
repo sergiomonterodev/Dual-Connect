@@ -228,7 +228,7 @@ function RegisterPage() {
                 })}
               </div>
 
-              <button type="button" className="register-next-button" onClick={handleNextStep}>
+              <button type="button" className="btn btn-primary w-100 mt-3" onClick={handleNextStep}>
                 Siguiente
               </button>
             </>
@@ -253,6 +253,7 @@ function RegisterPage() {
                           type="text"
                           list="centros-list"
                           placeholder="Busca o escribe el centro"
+                          className="form-control"
                           autoComplete="off"
                           value={currentFormValues[field.name]}
                           onChange={handleFieldChange}
@@ -267,6 +268,7 @@ function RegisterPage() {
                         name={field.name}
                         type={field.type}
                         placeholder={field.placeholder}
+                        className="form-control"
                         autoComplete={field.autoComplete}
                         pattern={field.pattern}
                         title={field.title}
@@ -286,9 +288,9 @@ function RegisterPage() {
                   </datalist>
                 ) : null}
 
-                {error ? <p className="error-box">{error}</p> : null}
+                {error ? <p className="alert alert-danger py-2 mb-0 mt-2">{error}</p> : null}
 
-                <button type="submit" className="register-next-button" disabled={loading}>
+                <button type="submit" className="btn btn-primary w-100 mt-3" disabled={loading}>
                   {loading ? 'Creando cuenta...' : 'Crear cuenta'}
                 </button>
               </form>

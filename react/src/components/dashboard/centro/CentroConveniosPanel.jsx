@@ -40,7 +40,7 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
       <div className="role-panel__header">
         <h2>Convenios con Empresas</h2>
         {!showForm && (
-          <button type="button" className="empresa-cta empresa-cta--blue" onClick={handleOpenForm}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={handleOpenForm}>
             Nuevo convenio
           </button>
         )}
@@ -50,7 +50,7 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
         <form className="empresa-vacancy-form" onSubmit={handleSubmit} style={{ marginBottom: '16px' }}>
           <label>
             Empresa
-            <select name="id_empresa" value={formData.id_empresa} onChange={handleChange} required>
+            <select name="id_empresa" className="form-select form-select-sm" value={formData.id_empresa} onChange={handleChange} required>
               <option value="">Selecciona una empresa...</option>
               {empresasDisponibles.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -62,23 +62,23 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
           <div className="empresa-vacancy-form__row">
             <label>
               Fecha de inicio
-              <input name="fecha_inicio" type="date" value={formData.fecha_inicio} onChange={handleChange} required />
+              <input name="fecha_inicio" type="date" className="form-control form-control-sm" value={formData.fecha_inicio} onChange={handleChange} required />
             </label>
             <label>
               Estado
-              <select name="estado" value={formData.estado} onChange={handleChange} required>
+              <select name="estado" className="form-select form-select-sm" value={formData.estado} onChange={handleChange} required>
                 <option value="Activo">Activo</option>
                 <option value="Inactivo">Inactivo</option>
               </select>
             </label>
           </div>
           <div className="role-panel__form-actions">
-            <button type="submit" className="empresa-cta empresa-cta--green" disabled={creating}>
+            <button type="submit" className="btn btn-success btn-sm" disabled={creating}>
               {creating ? 'Guardando...' : 'Crear convenio'}
             </button>
             <button
               type="button"
-              className="empresa-cta empresa-cta--ghost"
+              className="btn btn-outline-secondary btn-sm"
               onClick={() => { setShowForm(false); setFormData(EMPTY_FORM) }}
               disabled={creating}
             >
@@ -89,9 +89,9 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
       )}
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando convenios...</p>
+        <p className="text-muted fst-italic py-2">Cargando convenios...</p>
       ) : convenios.length === 0 && !showForm ? (
-        <p className="empresa-empty-state">Este centro aún no tiene convenios registrados.</p>
+        <p className="text-muted fst-italic py-2">Este centro aún no tiene convenios registrados.</p>
       ) : (
         <div className="role-list">
           {convenios.map((convenio) => (
@@ -106,21 +106,21 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
                 </p>
               </div>
               <div className="role-list-item__actions">
-                <span className={`empresa-badge ${convenio.estado === 'Activo' ? 'empresa-badge--green' : 'empresa-badge--grey'}`}>
+                <span className={`badge ${convenio.estado === 'Activo' ? 'text-bg-success' : 'text-bg-secondary'}`}>
                   {convenio.estado}
                 </span>
                 {confirmDeleteId === convenio.id ? (
                   <>
-                    <span style={{ fontSize: '13px', color: '#6a7692' }}>¿Confirmar?</span>
-                    <button type="button" className="empresa-cta empresa-cta--red" onClick={() => handleDelete(convenio.id)}>
+                    <span className="text-muted small">¿Confirmar?</span>
+                    <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(convenio.id)}>
                       Sí, eliminar
                     </button>
-                    <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setConfirmDeleteId(null)}>
+                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setConfirmDeleteId(null)}>
                       Cancelar
                     </button>
                   </>
                 ) : (
-                  <button type="button" className="empresa-cta empresa-cta--red" onClick={() => setConfirmDeleteId(convenio.id)}>
+                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirmDeleteId(convenio.id)}>
                     Eliminar
                   </button>
                 )}

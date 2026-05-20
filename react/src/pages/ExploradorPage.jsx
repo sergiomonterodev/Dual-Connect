@@ -83,36 +83,38 @@ function ExploradorPage() {
           <p>Consulta vacantes y centros colaboradores sin necesidad de registrarte.</p>
         </section>
 
-        <div className="explorador-tabs">
-          <button
-            type="button"
-            className={`explorador-tab ${activeTab === 'vacantes' ? 'is-active' : ''}`}
-            onClick={() => handleTabChange('vacantes')}
-          >
-            Vacantes abiertas
-          </button>
-          <button
-            type="button"
-            className={`explorador-tab ${activeTab === 'directorio' ? 'is-active' : ''}`}
-            onClick={() => handleTabChange('directorio')}
-          >
-            Centros y Empresas
-          </button>
-        </div>
+        <nav aria-label="Secciones del explorador">
+          <div className="nav nav-tabs mb-3">
+            <button
+              type="button"
+              className={`nav-link ${activeTab === 'vacantes' ? 'active' : ''}`}
+              onClick={() => handleTabChange('vacantes')}
+            >
+              Vacantes abiertas
+            </button>
+            <button
+              type="button"
+              className={`nav-link ${activeTab === 'directorio' ? 'active' : ''}`}
+              onClick={() => handleTabChange('directorio')}
+            >
+              Centros y Empresas
+            </button>
+          </div>
+        </nav>
 
         {activeTab === 'vacantes' && (
           <div className="explorador-content">
             <div className="alumno-filtros">
               <div className="alumno-filtros__selects">
-                <select name="ciclo" value={filtros.ciclo} onChange={handleFiltroChange}>
+                <select name="ciclo" className="form-select form-select-sm" value={filtros.ciclo} onChange={handleFiltroChange}>
                   <option value="">Todos los ciclos</option>
                   {ciclosDisponibles.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <select name="modalidad" value={filtros.modalidad} onChange={handleFiltroChange}>
+                <select name="modalidad" className="form-select form-select-sm" value={filtros.modalidad} onChange={handleFiltroChange}>
                   <option value="">Todas las modalidades</option>
                   {modalidadesDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
-                <select name="municipio" value={filtros.municipio} onChange={handleFiltroChange}>
+                <select name="municipio" className="form-select form-select-sm" value={filtros.municipio} onChange={handleFiltroChange}>
                   <option value="">Todos los municipios</option>
                   {municipiosDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
@@ -123,7 +125,7 @@ function ExploradorPage() {
                     {vacantes.length} vacante{vacantes.length !== 1 ? 's' : ''} disponible{vacantes.length !== 1 ? 's' : ''}
                   </span>
                   {hayFiltros && (
-                    <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setFiltros(FILTROS_VACIOS)}>
+                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setFiltros(FILTROS_VACIOS)}>
                       Limpiar filtros
                     </button>
                   )}
@@ -132,9 +134,9 @@ function ExploradorPage() {
             </div>
 
             {loadingVacantes ? (
-              <p className="empresa-empty-state">Cargando vacantes...</p>
+              <p className="text-muted fst-italic py-2">Cargando vacantes...</p>
             ) : vacantes.length === 0 ? (
-              <p className="empresa-empty-state">No hay vacantes disponibles con esos filtros.</p>
+              <p className="text-muted fst-italic py-2">No hay vacantes disponibles con esos filtros.</p>
             ) : (
               <div className="explorador-list">
                 {vacantes.map((vacante) => (
@@ -154,12 +156,12 @@ function ExploradorPage() {
                     <div className="explorador-card__actions">
                       <button
                         type="button"
-                        className="empresa-secondary-link"
+                        className="btn btn-link p-0 btn-sm"
                         onClick={() => setExpandedId((prev) => (prev === vacante.id ? null : vacante.id))}
                       >
                         {expandedId === vacante.id ? 'Ocultar' : 'Ver descripción'}
                       </button>
-                      <Link to="/login" className="empresa-cta empresa-cta--blue explorador-card__login-btn">
+                      <Link to="/login" className="btn btn-primary btn-sm explorador-card__login-btn">
                         Inscribirme
                       </Link>
                     </div>
@@ -174,6 +176,8 @@ function ExploradorPage() {
           <div className="explorador-content">
             <div className="explorador-directorio__filtro">
               <select
+                className="form-select form-select-sm"
+                style={{ maxWidth: '220px' }}
                 value={filtroCentroMunicipio}
                 onChange={(e) => setFiltroCentroMunicipio(e.target.value)}
               >
@@ -188,9 +192,9 @@ function ExploradorPage() {
             </div>
 
             {loadingDirectorio ? (
-              <p className="empresa-empty-state">Cargando directorio...</p>
+              <p className="text-muted fst-italic py-2">Cargando directorio...</p>
             ) : centrosFiltrados.length === 0 ? (
-              <p className="empresa-empty-state">No hay centros disponibles.</p>
+              <p className="text-muted fst-italic py-2">No hay centros disponibles.</p>
             ) : (
               <div className="explorador-list">
                 {centrosFiltrados.map((centro) => (
@@ -209,7 +213,7 @@ function ExploradorPage() {
                     {centro.ciclos.length > 0 && (
                       <div className="explorador-centro-card__ciclos">
                         {centro.ciclos.map((ciclo) => (
-                          <span key={ciclo} className="explorador-tag">{ciclo}</span>
+                          <span key={ciclo} className="badge text-bg-secondary me-1">{ciclo}</span>
                         ))}
                       </div>
                     )}

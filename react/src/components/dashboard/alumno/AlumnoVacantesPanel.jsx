@@ -40,15 +40,15 @@ function AlumnoVacantesPanel({
       {!loading && vacantes.length > 0 && (
         <div className="alumno-filtros">
           <div className="alumno-filtros__selects">
-            <select name="ciclo" value={filtros.ciclo} onChange={handleFiltroChange}>
+            <select name="ciclo" value={filtros.ciclo} onChange={handleFiltroChange} className="form-select form-select-sm">
               <option value="">Todos los ciclos</option>
               {ciclosDisponibles.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select name="modalidad" value={filtros.modalidad} onChange={handleFiltroChange}>
+            <select name="modalidad" value={filtros.modalidad} onChange={handleFiltroChange} className="form-select form-select-sm">
               <option value="">Todas las modalidades</option>
               {modalidadesDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
-            <select name="municipio" value={filtros.municipio} onChange={handleFiltroChange}>
+            <select name="municipio" value={filtros.municipio} onChange={handleFiltroChange} className="form-select form-select-sm">
               <option value="">Todos los municipios</option>
               {municipiosDisponibles.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
@@ -58,7 +58,7 @@ function AlumnoVacantesPanel({
               Mostrando {vacantesFiltradas.length} de {vacantes.length} vacantes
             </span>
             {hayFiltros && (
-              <button type="button" className="empresa-cta empresa-cta--ghost" onClick={() => setFiltros(FILTROS_VACIOS)}>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setFiltros(FILTROS_VACIOS)}>
                 Limpiar filtros
               </button>
             )}
@@ -67,11 +67,11 @@ function AlumnoVacantesPanel({
       )}
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando vacantes...</p>
+        <p className="text-muted fst-italic py-2">Cargando vacantes...</p>
       ) : vacantes.length === 0 ? (
-        <p className="empresa-empty-state">No hay vacantes sugeridas por ahora.</p>
+        <p className="text-muted fst-italic py-2">No hay vacantes sugeridas por ahora.</p>
       ) : vacantesFiltradas.length === 0 ? (
-        <p className="empresa-empty-state">Ninguna vacante coincide con los filtros aplicados.</p>
+        <p className="text-muted fst-italic py-2">Ninguna vacante coincide con los filtros aplicados.</p>
       ) : (
         <div className="role-list">
           {vacantesFiltradas.map((vacante) => (
@@ -115,17 +115,17 @@ function AlumnoVacantesPanel({
                 )}
               </div>
               <div className="role-list-item__actions">
-                <span className="role-pill role-pill--blue">{vacante.estado}</span>
+                <span className="badge text-bg-primary">{vacante.estado}</span>
                 <button
                   type="button"
-                  className="empresa-secondary-link role-details-toggle"
+                  className="btn btn-outline-secondary btn-sm w-100"
                   onClick={() => toggleVacancyDetails(vacante.id)}
                 >
                   {expandedVacancyId === vacante.id ? 'Ocultar detalles' : 'Ver detalles'}
                 </button>
                 <button
                   type="button"
-                  className={`empresa-cta ${vacante.aplicada ? 'empresa-cta--green' : 'empresa-cta--blue'}`}
+                  className={`btn w-100 ${vacante.aplicada ? 'btn-success' : 'btn-primary'}`}
                   onClick={() => onApplyToVacancy(vacante.id)}
                   disabled={vacante.aplicada || applyingVacancyId === vacante.id}
                 >

@@ -1,3 +1,11 @@
+function estadoBadgeClass(estado) {
+  const e = estado?.toLowerCase().replace(' ', '-')
+  if (e === 'abierta') return 'badge text-bg-success'
+  if (e === 'cerrada') return 'badge text-bg-danger'
+  if (e === 'en-proceso') return 'badge text-bg-warning text-dark'
+  return 'badge text-bg-secondary'
+}
+
 function EmpresaActiveVacanciesPanel({
   loading,
   vacantes,
@@ -15,9 +23,9 @@ function EmpresaActiveVacanciesPanel({
 
       <div className="empresa-card-grid empresa-card-grid--vacancies">
         {loading ? (
-          <p className="empresa-empty-state">Cargando vacantes...</p>
+          <p className="text-muted fst-italic py-2">Cargando vacantes...</p>
         ) : vacantes.length === 0 ? (
-          <p className="empresa-empty-state">No tienes vacantes publicadas aún.</p>
+          <p className="text-muted fst-italic py-2">No tienes vacantes publicadas aún.</p>
         ) : vacantes.map((vacancy) => (
           <article key={vacancy.id} className="empresa-vacancy-card">
             <div className="empresa-vacancy-card__top">
@@ -26,7 +34,7 @@ function EmpresaActiveVacanciesPanel({
                 <h3>{vacancy.titulo}</h3>
                 <p>{vacancy.municipio} · {vacancy.modalidad}</p>
               </div>
-              <span className={`empresa-estado-pill empresa-estado-pill--${vacancy.estado?.toLowerCase().replace(' ', '-')}`}>{vacancy.estado}</span>
+              <span className={estadoBadgeClass(vacancy.estado)}>{vacancy.estado}</span>
             </div>
 
             <span className="empresa-vacancy-card__ciclo">Ciclo: {vacancy.ciclo}</span>
@@ -35,26 +43,23 @@ function EmpresaActiveVacanciesPanel({
               <span>Cierra: {formatDate(vacancy.fecha_cierre)}</span>
               <span>{vacancy.dias_restantes} dia{vacancy.dias_restantes === 1 ? '' : 's'} restantes</span>
               <div className="empresa-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
+                <span /><span /><span /><span />
               </div>
             </div>
 
             <div className="empresa-vacancy-card__footer">
               <span className="empresa-candidate-count">{vacancy.candidaturas} candidatura{vacancy.candidaturas !== 1 ? 's' : ''}</span>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div className="d-flex gap-2">
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--blue"
+                  className="btn btn-primary btn-sm"
                   onClick={() => onEditVacancy(vacancy)}
                 >
-                  {editingVacancyId === vacancy.id ? 'Editando...' : 'Editar vacante'}
+                  {editingVacancyId === vacancy.id ? 'Editando...' : 'Editar'}
                 </button>
                 <button
                   type="button"
-                  className="empresa-cta empresa-cta--red"
+                  className="btn btn-danger btn-sm"
                   onClick={() => onDeleteVacancy(vacancy.id)}
                 >
                   Eliminar
@@ -67,7 +72,7 @@ function EmpresaActiveVacanciesPanel({
 
       <button
         type="button"
-        className="empresa-inline-link"
+        className="btn btn-link p-0 mt-3"
         onClick={onShowClosed}
       >
         Ver vacantes cerradas

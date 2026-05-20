@@ -35,21 +35,22 @@ function ForgotPasswordPage() {
 
           {!token ? (
             <form onSubmit={handleSubmit} className="login-form">
-              <label htmlFor="email" className="sr-only">Correo electrónico</label>
+              <label htmlFor="email" className="visually-hidden">Correo electrónico</label>
               <input
                 id="email"
                 name="email"
                 type="email"
                 placeholder="Correo electrónico"
+                className="form-control"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
               />
 
-              {error && <p className="error-box">{error}</p>}
+              {error && <p className="alert alert-danger py-2 mb-0">{error}</p>}
 
-              <button type="submit" className="login-button" disabled={loading}>
+              <button type="submit" className="btn btn-primary w-100" disabled={loading}>
                 {loading ? 'Enviando...' : 'Solicitar recuperación'}
               </button>
             </form>
@@ -62,7 +63,7 @@ function ForgotPasswordPage() {
               <p className="forgot-password__info">
                 Cópialo y úsalo en la pantalla de restablecimiento de contraseña.
               </p>
-              <Link to="/reset-password" className="login-button forgot-password__reset-link">
+              <Link to="/reset-password" className="btn btn-primary w-100 forgot-password__reset-link">
                 Restablecer contraseña
               </Link>
             </div>

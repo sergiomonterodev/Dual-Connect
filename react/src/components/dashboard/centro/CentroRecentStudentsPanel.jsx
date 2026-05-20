@@ -6,13 +6,13 @@ function CentroRecentStudentsPanel({ loading, alumnos }) {
       </div>
 
       {loading ? (
-        <p className="empresa-empty-state">Cargando alumnos...</p>
+        <p className="text-muted fst-italic py-2">Cargando alumnos...</p>
       ) : alumnos.length === 0 ? (
-        <p className="empresa-empty-state">No hay alumnos registrados en este centro.</p>
+        <p className="text-muted fst-italic py-2">No hay alumnos registrados en este centro.</p>
       ) : (
-        <div className="role-table-wrap">
-          <table className="role-table">
-            <thead>
+        <div className="table-responsive">
+          <table className="table table-hover align-middle">
+            <thead className="table-light">
               <tr>
                 <th>Nombre</th>
                 <th>Ciclo</th>
