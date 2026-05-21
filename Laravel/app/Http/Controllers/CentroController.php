@@ -31,7 +31,6 @@ class CentroController extends Controller
                 'ciclo:id_ciclo,nombre',
             ])
             ->orderByDesc('created_at')
-            ->limit(8)
             ->get()
             ->map(fn($alumno) => [
                 'id' => $alumno->id_alumno,
@@ -40,6 +39,7 @@ class CentroController extends Controller
                 'ciclo' => $alumno->ciclo?->nombre ?? '-',
                 'curso' => $alumno->curso,
                 'disponibilidad' => $alumno->disponibilidad,
+                'municipio' => $alumno->municipio,
             ]);
 
         $candidaturasTotales = Candidatura::whereIn('id_alumno', $alumnoIds)->count();
