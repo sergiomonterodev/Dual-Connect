@@ -16,6 +16,14 @@ function App() {
   const [hasToken, setHasToken] = useState(() => isAuthenticated())
 
   useEffect(() => {
+    const temaGuardado = localStorage.getItem('dualconnect_theme')
+    if (temaGuardado === 'dark') {
+      document.body.setAttribute('data-theme', 'dark')
+      document.body.setAttribute('data-bs-theme', 'dark')
+    }
+  }, [])
+
+  useEffect(() => {
     const updateAuth = () => {
       setHasToken(isAuthenticated())
     }

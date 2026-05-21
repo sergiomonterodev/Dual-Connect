@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getTheme, toggleTheme } from '../../services/theme'
 import logoSrc from '../../assets/logo.jfif'
 import iconInicio from '../../assets/casa.png'
 import iconVacantes from '../../assets/vacante-de-trabajo.png'
@@ -18,6 +19,7 @@ const CLICKABLE_TABS = new Set(['Inicio', 'Mis Candidaturas', 'Sugerencias'])
 function AlumnoSidebar({ candidaturasCount = 0, notificacionesCount = 0 }) {
   const [activeTab, setActiveTab] = useState('Inicio')
   const [ajustesOpen, setAjustesOpen] = useState(false)
+  const [tema, setTema] = useState(getTheme())
 
   const handleNavClick = (label) => {
     if (label === 'Ajustes') {
@@ -67,8 +69,8 @@ function AlumnoSidebar({ candidaturasCount = 0, notificacionesCount = 0 }) {
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
-                <button type="button" className="empresa-sidebar__dropdown-item">
-                  Cambiar el tema
+                <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => setTema(toggleTheme())}>
+                  {tema === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro'}
                 </button>
                 <button type="button" className="empresa-sidebar__dropdown-item">
                   Configuración de Cuenta

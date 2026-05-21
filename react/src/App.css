@@ -1,3 +1,33 @@
+:root {
+  --color-bg-page:        #d9d9dc;
+  --color-bg-panel:       #ffffff;
+  --color-bg-shell:       #f0f4ff;
+  --color-border-panel:   #dbe2ea;
+  --color-text-primary:   #0f172a;
+  --color-text-secondary: #475569;
+  --color-bg-input:       #ffffff;
+  --color-border-input:   #cbd5e1;
+  --color-bg-card:        #ffffff;
+  --color-border-card:    #dbe2ea;
+  --color-bg-topbar:      #ffffff;
+  --color-bg-explorador:  #f1f4ff;
+}
+
+[data-theme="dark"] {
+  --color-bg-page:        #0f172a;
+  --color-bg-panel:       #1e293b;
+  --color-bg-shell:       #0f172a;
+  --color-border-panel:   #334155;
+  --color-text-primary:   #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-bg-input:       #1e293b;
+  --color-border-input:   #475569;
+  --color-bg-card:        #1e293b;
+  --color-border-card:    #334155;
+  --color-bg-topbar:      #1e293b;
+  --color-bg-explorador:  #0f172a;
+}
+
 .auth-shell {
   min-height: 100vh;
   display: grid;
@@ -62,12 +92,12 @@
 
 .login-page {
   min-height: 100vh;
-  background: #d9d9dc;
+  background: var(--color-bg-page);
 }
 
 .explorador-page {
   min-height: 100vh;
-  background: #f1f4ff;
+  background: var(--color-bg-explorador);
 }
 
 .explorador-nav {
@@ -115,13 +145,13 @@
 
 .explorador-hero h1 {
   margin: 0 0 8px;
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: 32px;
 }
 
 .explorador-hero p {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: 16px;
 }
 
@@ -138,8 +168,8 @@
 }
 
 .explorador-card {
-  background: #ffffff;
-  border: 1px solid #dbe2ea;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-card);
   border-radius: 14px;
   padding: 18px;
   display: flex;
@@ -312,17 +342,17 @@
 
 .register-page {
   min-height: 100vh;
-  background: #d9d9dc;
+  background: var(--color-bg-page);
 }
 
 .dashboard-page {
   min-height: 100vh;
-  background: #d9d9dc;
+  background: var(--color-bg-page);
 }
 
 .login-topbar {
   height: 84px;
-  background: #ffffff;
+  background: var(--color-bg-topbar);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -464,8 +494,8 @@
 }
 
 .role-dashboard__header {
-  background: #ffffff;
-  border: 1px solid #dbe2ea;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-panel);
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -492,8 +522,8 @@
 }
 
 .role-kpi-card {
-  background: #ffffff;
-  border: 1px solid #dbe2ea;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-card);
   border-radius: 14px;
   padding: 16px;
 }
@@ -520,8 +550,8 @@
 }
 
 .role-panel {
-  background: #ffffff;
-  border: 1px solid #dbe2ea;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-panel);
   border-radius: 16px;
   padding: 18px;
 }
@@ -820,9 +850,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #e1e8f6;
+  border: 1px solid var(--color-border-card);
   border-radius: 12px;
-  background: #fbfcff;
+  background: var(--color-bg-card);
 }
 
 .role-list-item--unread {
@@ -1165,8 +1195,8 @@
   justify-content: space-between;
   gap: 20px;
   padding: 12px 26px;
-  background: rgba(255, 255, 255, 0.9);
-  border-bottom: 1px solid rgba(192, 204, 223, 0.7);
+  background: var(--color-bg-topbar);
+  border-bottom: 1px solid var(--color-border-panel);
   backdrop-filter: blur(16px);
 }
 
@@ -1294,9 +1324,9 @@
   gap: 12px;
   min-width: 0;
   padding: 7px 10px 7px 8px;
-  border: 1px solid #d6def0;
+  border: 1px solid var(--color-border-panel);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--color-bg-panel);
   box-shadow: 0 10px 24px rgba(25, 48, 88, 0.08);
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -1350,9 +1380,9 @@
   z-index: 20;
   min-width: 240px;
   padding: 10px;
-  border: 1px solid #dde5f2;
+  border: 1px solid var(--color-border-panel);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--color-bg-panel);
   box-shadow: 0 20px 45px rgba(18, 34, 66, 0.16);
   backdrop-filter: blur(18px);
   transform-origin: top right;
@@ -1508,8 +1538,8 @@
 }
 
 .empresa-panel {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(206, 217, 235, 0.82);
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-panel);
   border-radius: 18px;
   padding: 16px;
   box-shadow: 0 16px 34px rgba(30, 48, 84, 0.1);
@@ -1555,9 +1585,9 @@
 .empresa-candidate-card,
 .empresa-side-card,
 .empresa-application-item {
-  border: 1px solid #dbe4f2;
+  border: 1px solid var(--color-border-card);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--color-bg-card);
 }
 
 .empresa-vacancy-card,
@@ -1716,9 +1746,9 @@
   width: min(760px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  border: 1px solid #d6e0f2;
+  border: 1px solid var(--color-border-panel);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--color-bg-panel);
   box-shadow: 0 22px 50px rgba(13, 32, 75, 0.28);
   padding: 16px;
 }
@@ -2075,8 +2105,8 @@
 
 .login-panel {
   width: min(100%, 550px);
-  background: #ffffff;
-  border: 1px solid #d9d9dc;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-panel);
   border-radius: 12px;
   padding: 28px;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
@@ -2084,8 +2114,8 @@
 
 .register-panel {
   width: min(100%, 550px);
-  background: #ffffff;
-  border: 1px solid #d9d9dc;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border-panel);
   border-radius: 12px;
   padding: 28px;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
@@ -2844,4 +2874,90 @@
   .landing-carousel__btn {
     display: none;
   }
+}
+
+/* ===========================
+   TEMA OSCURO — OVERRIDES
+   =========================== */
+
+[data-theme="dark"] .role-panel__header h2,
+[data-theme="dark"] .role-dashboard__header h1,
+[data-theme="dark"] .role-dashboard__header p,
+[data-theme="dark"] .role-list-item h3,
+[data-theme="dark"] .role-list-item p,
+[data-theme="dark"] .role-kpi-card h2,
+[data-theme="dark"] .role-kpi-card p,
+[data-theme="dark"] .role-kpi-card span,
+[data-theme="dark"] .empresa-panel__header h2,
+[data-theme="dark"] .empresa-dashboard__hero h1,
+[data-theme="dark"] .empresa-dashboard__hero p,
+[data-theme="dark"] .empresa-topbar__title,
+[data-theme="dark"] .empresa-topbar__subtitle,
+[data-theme="dark"] .empresa-vacancy-card__top h3,
+[data-theme="dark"] .empresa-candidate-card__top h3,
+[data-theme="dark"] .empresa-vacancy-card__top p,
+[data-theme="dark"] .empresa-candidate-card__top p,
+[data-theme="dark"] .empresa-profile-trigger__content strong,
+[data-theme="dark"] .empresa-profile-trigger__content span,
+[data-theme="dark"] .empresa-modal__header h2,
+[data-theme="dark"] .role-profile-item strong,
+[data-theme="dark"] .login-panel__title,
+[data-theme="dark"] .brand-tagline,
+[data-theme="dark"] .explorador-card__body h2,
+[data-theme="dark"] .explorador-card__desc,
+[data-theme="dark"] .explorador-card__meta,
+[data-theme="dark"] .empresa-candidate-details p {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .role-profile-item span,
+[data-theme="dark"] .empresa-empty-state,
+[data-theme="dark"] .empresa-candidate-count {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .empresa-profile-dropdown__item {
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .empresa-profile-dropdown__summary {
+  background: var(--color-bg-shell);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .empresa-management-card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-card);
+}
+
+[data-theme="dark"] .empresa-vacancy-candidate-item,
+[data-theme="dark"] .empresa-management-application {
+  background: var(--color-bg-shell);
+  border-color: var(--color-border-card);
+}
+
+[data-theme="dark"] .explorador-centro-card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-card);
+}
+
+[data-theme="dark"] .landing-carousel__slide,
+[data-theme="dark"] .landing-carousel__caption,
+[data-theme="dark"] .landing-stat-card,
+[data-theme="dark"] .landing-rol-card {
+  background: var(--color-bg-panel);
+  border-color: var(--color-border-panel);
+}
+
+[data-theme="dark"] .landing-hero h1,
+[data-theme="dark"] .landing-como-funciona h2 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .landing-hero > p,
+[data-theme="dark"] .landing-carousel__caption p,
+[data-theme="dark"] .landing-stat-card__label,
+[data-theme="dark"] .landing-rol-card p {
+  color: var(--color-text-secondary);
 }
