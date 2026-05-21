@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import Paginador from '../../Paginador'
+
+const POR_PAGINA = 5
 
 function initialsFromName(name) {
   if (!name) return 'DC'
@@ -23,9 +26,12 @@ function EmpresaClosedVacanciesPanel({
   onApplicationStatusChange,
   onEvaluarAlumno,
 }) {
+  const [pagina, setPagina] = useState(1)
   const [evaluandoId, setEvaluandoId] = useState(null)
   const [evalForm, setEvalForm] = useState({ nota: '', comentario: '' })
   const [guardandoEval, setGuardandoEval] = useState(false)
+
+  const vacantesPagina = vacantes.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   const handleAbrirEval = (inscritoId) => {
     setEvaluandoId(inscritoId)
@@ -59,8 +65,9 @@ function EmpresaClosedVacanciesPanel({
       ) : vacantes.length === 0 ? (
         <p className="text-muted fst-italic py-2">No tienes vacantes cerradas todavía.</p>
       ) : (
+        <>
         <div className="empresa-management-list">
-          {vacantes.map((vacancy) => (
+          {vacantesPagina.map((vacancy) => (
             <article key={vacancy.id} className="empresa-management-card">
               <header className="empresa-management-card__header">
                 <div>
@@ -198,6 +205,13 @@ function EmpresaClosedVacanciesPanel({
             </article>
           ))}
         </div>
+        <Paginador
+          total={vacantes.length}
+          porPagina={POR_PAGINA}
+          paginaActual={pagina}
+          onChange={setPagina}
+        />
+        </>
       )}
     </section>
   )
