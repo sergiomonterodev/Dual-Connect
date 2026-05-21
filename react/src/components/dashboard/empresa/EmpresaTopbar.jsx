@@ -20,7 +20,6 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
   const navigate = useNavigate()
   const premium = isPremium()
   const initials = initialsFromName(userName)
-  const premium = isPremium()
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
 
