@@ -320,10 +320,8 @@ function DashboardPage() {
       if (!guardada) {
         setAlumnoVacantesGuardadas((current) => current.filter((v) => v.id !== vacanteId))
       } else {
-        setAlumnoVacantesGuardadas((current) => {
-          const vacante = alumnoVacantes.find((v) => v.id === vacanteId)
-          return vacante ? [vacante, ...current] : current
-        })
+        const vacante = alumnoVacantes.find((v) => v.id === vacanteId)
+        setAlumnoVacantesGuardadas((current) => vacante ? [vacante, ...current] : current)
       }
     } catch {}
   }

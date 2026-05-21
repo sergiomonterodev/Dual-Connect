@@ -3,6 +3,12 @@ import Paginador from '../../Paginador'
 
 const POR_PAGINA = 5
 
+function badgeEstado(estado) {
+  if (estado === 'Aceptada') return 'text-bg-success'
+  if (estado === 'Rechazada') return 'text-bg-danger'
+  return 'text-bg-secondary'
+}
+
 function AlumnoCandidaturasPanel({ loading, candidaturas, formatDate }) {
   const [pagina, setPagina] = useState(1)
 
@@ -36,7 +42,7 @@ function AlumnoCandidaturasPanel({ loading, candidaturas, formatDate }) {
                     </p>
                   )}
                 </div>
-                <span className="badge text-bg-secondary">{candidatura.estado}</span>
+                <span className={`badge ${badgeEstado(candidatura.estado)}`}>{candidatura.estado}</span>
               </article>
             ))}
           </div>
