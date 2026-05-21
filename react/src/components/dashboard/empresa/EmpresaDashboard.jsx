@@ -10,6 +10,7 @@ import EmpresaEditVacancyModal from './EmpresaEditVacancyModal'
 import EmpresaConfirmModal from './EmpresaConfirmModal'
 import EmpresaCandidatosPanel from './EmpresaCandidatosPanel'
 import EmpresaPerfilPanel from './EmpresaPerfilPanel'
+import EmpresaGraficaPanel from './EmpresaGraficaPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -280,6 +281,10 @@ function EmpresaDashboard({
                   onApplicationStatusChange={handleApplicationStatusChange}
                   onEvaluarAlumno={handleEvaluarAlumno}
                 />
+              )}
+
+              {activeEmpresaTab === 'graficas' && (
+                <EmpresaGraficaPanel vacantes={vacantes} />
               )}
 
               {activeEmpresaTab === 'candidatos' && (

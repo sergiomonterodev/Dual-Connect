@@ -7,6 +7,7 @@ import CentroRecentStudentsPanel from './CentroRecentStudentsPanel'
 import CentroConveniosPanel from './CentroConveniosPanel'
 import CentroSeguimientoPanel from './CentroSeguimientoPanel'
 import CentroPerfilPanel from './CentroPerfilPanel'
+import CentroGraficaPanel from './CentroGraficaPanel'
 
 function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, alumnos, convenios, seguimiento, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onUpdatePerfil, onLogout }) {
   const [activeTab, setActiveTab] = useState('alumnos')
@@ -58,6 +59,10 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
 
               {activeTab === 'seguimiento' && (
                 <CentroSeguimientoPanel loading={loading} alumnos={seguimiento} />
+              )}
+
+              {activeTab === 'graficas' && (
+                <CentroGraficaPanel alumnos={seguimiento} />
               )}
             </div>
           </div>

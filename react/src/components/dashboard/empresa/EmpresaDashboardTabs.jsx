@@ -30,6 +30,13 @@ function EmpresaDashboardTabs({ activeTab, onChange }) {
         >
           Candidatos
         </button>
+        <button
+          type="button"
+          className={`nav-link ${activeTab === 'graficas' ? 'active' : ''}`}
+          onClick={() => onChange('graficas')}
+        >
+          Estadísticas
+        </button>
       </div>
     </nav>
   )
