@@ -7,6 +7,7 @@ import AlumnoCandidaturasPanel from './AlumnoCandidaturasPanel'
 import AlumnoVacantesPanel from './AlumnoVacantesPanel'
 import AlumnoDiarioPanel from './AlumnoDiarioPanel'
 import AlumnoNotificacionesPanel from './AlumnoNotificacionesPanel'
+import AlumnoGuardadasPanel from './AlumnoGuardadasPanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -24,7 +25,7 @@ function yesNo(value) {
   return value ? 'Si' : 'No'
 }
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, vacantesGuardadas, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onToggleGuardar, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('vacantes')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -70,8 +71,18 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                   toggleVacancyDetails={toggleVacancyDetails}
                   applyingVacancyId={applyingVacancyId}
                   onApplyToVacancy={onApplyToVacancy}
+                  onToggleGuardar={onToggleGuardar}
                   formatDate={formatDate}
                   yesNo={yesNo}
+                />
+              )}
+
+              {activeTab === 'guardadas' && (
+                <AlumnoGuardadasPanel
+                  loading={loading}
+                  vacantes={vacantesGuardadas}
+                  formatDate={formatDate}
+                  onToggleGuardar={onToggleGuardar}
                 />
               )}
 

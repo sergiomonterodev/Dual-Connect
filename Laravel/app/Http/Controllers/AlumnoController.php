@@ -6,6 +6,7 @@ use App\Models\Candidatura;
 use App\Models\EntradaDiario;
 use App\Models\Notificacion;
 use App\Models\Vacante;
+use App\Models\VacanteGuardada;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -74,6 +75,9 @@ class AlumnoController extends Controller
         $vacantesYaSolicitadas = Candidatura::where('id_alumno', $alumno->id_alumno)
             ->pluck('id_vacante');
 
+        $guardadasIds = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
+            ->pluck('id_vacante');
+
         $vacantesSugeridas = Vacante::query()
             ->where('estado', 'Abierta')
             ->with([
@@ -116,6 +120,7 @@ class AlumnoController extends Controller
                 'estado' => $vacante->estado,
                 'candidaturas' => $vacante->candidaturas_count,
                 'aplicada' => $vacantesYaSolicitadas->contains($vacante->id_vacante),
+                'guardada' => $guardadasIds->contains($vacante->id_vacante),
             ]);
 
         return response()->json([
@@ -389,6 +394,66 @@ class AlumnoController extends Controller
         $alumno->update(['foto_url' => $url]);
 
         return response()->json(['message' => 'Foto actualizada.', 'foto_url' => $url]);
+    }
+
+    public function vacantesGuardadas(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (!$alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $guardadas = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
+            ->with([
+                'vacante:id_vacante,id_empresa,id_ciclo,titulo,municipio,modalidad,estado,fecha_publicacion,num_plazas',
+                'vacante.empresa:id_empresa,nombre',
+                'vacante.ciclo:id_ciclo,nombre',
+            ])
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($g) => [
+                'id'                => $g->vacante->id_vacante,
+                'titulo'            => $g->vacante->titulo,
+                'empresa'           => $g->vacante->empresa?->nombre ?? '-',
+                'ciclo'             => $g->vacante->ciclo?->nombre ?? '-',
+                'municipio'         => $g->vacante->municipio,
+                'modalidad'         => $g->vacante->modalidad,
+                'estado'            => $g->vacante->estado,
+                'fecha_publicacion' => $g->vacante->fecha_publicacion?->format('Y-m-d'),
+                'num_plazas'        => $g->vacante->num_plazas,
+            ]);
+
+        return response()->json(['vacantes' => $guardadas]);
+    }
+
+    public function toggleGuardarVacante(Request $request, Vacante $vacante): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (!$alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        $existing = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
+            ->where('id_vacante', $vacante->id_vacante)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            return response()->json(['guardada' => false]);
+        }
+
+        VacanteGuardada::create([
+            'id_alumno'  => $alumno->id_alumno,
+            'id_vacante' => $vacante->id_vacante,
+        ]);
+
+        return response()->json(['guardada' => true]);
     }
 
     public function applyToVacancy(Request $request, Vacante $vacante): JsonResponse
