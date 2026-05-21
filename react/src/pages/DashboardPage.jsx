@@ -31,6 +31,7 @@ function DashboardPage() {
   const [empresaPerfil, setEmpresaPerfil] = useState(null)
   const [alumnoPerfil, setAlumnoPerfil] = useState(null)
   const [alumnoVacantes, setAlumnoVacantes] = useState([])
+  const [alumnoVacantesGuardadas, setAlumnoVacantesGuardadas] = useState([])
   const [alumnoEntradas, setAlumnoEntradas] = useState([])
   const [centroPerfil, setCentroPerfil] = useState(null)
   const [centroResumen, setCentroResumen] = useState(null)
@@ -83,11 +84,15 @@ function DashboardPage() {
           const diarioRes = await api.get('/alumno/diario')
           if (!active) return
 
+          const guardadasRes = await api.get('/alumno/vacantes/guardadas')
+          if (!active) return
+
           setAlumnoPerfil(alumnoRes.data.perfil)
           setNotificacionesNoLeidas(alumnoRes.data.notificaciones_no_leidas || 0)
           setCandidaturas(alumnoRes.data.mis_candidaturas)
           setAlumnoVacantes(alumnoRes.data.vacantes_sugeridas)
           setAlumnoEntradas(diarioRes.data.entradas)
+          setAlumnoVacantesGuardadas(guardadasRes.data.vacantes)
           setVacantes([])
           setCandidatos([])
           setCentroPerfil(null)
@@ -303,6 +308,26 @@ function DashboardPage() {
     }
   }
 
+  const handleToggleGuardar = async (vacanteId) => {
+    try {
+      const res = await api.post(`/alumno/vacantes/${vacanteId}/guardar`)
+      const guardada = res.data.guardada
+
+      setAlumnoVacantes((current) => current.map((v) =>
+        v.id === vacanteId ? { ...v, guardada } : v
+      ))
+
+      if (!guardada) {
+        setAlumnoVacantesGuardadas((current) => current.filter((v) => v.id !== vacanteId))
+      } else {
+        setAlumnoVacantesGuardadas((current) => {
+          const vacante = alumnoVacantes.find((v) => v.id === vacanteId)
+          return vacante ? [vacante, ...current] : current
+        })
+      }
+    } catch {}
+  }
+
   const handleApplyToVacancy = async (vacanteId) => {
     try {
       setApplyingVacancyId(vacanteId)
@@ -380,11 +405,13 @@ function DashboardPage() {
         perfil={alumnoPerfil}
         candidaturas={candidaturas}
         vacantes={alumnoVacantes}
+        vacantesGuardadas={alumnoVacantesGuardadas}
         entradas={alumnoEntradas}
         notificacionesNoLeidas={notificacionesNoLeidas}
         onLogout={handleLogout}
         onApplyToVacancy={handleApplyToVacancy}
         applyingVacancyId={applyingVacancyId}
+        onToggleGuardar={handleToggleGuardar}
         onUpdatePerfil={handleUpdatePerfil}
         onUploadCv={handleUploadCv}
         onCrearEntrada={handleCrearEntrada}

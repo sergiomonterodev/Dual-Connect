@@ -9,6 +9,7 @@ function AlumnoVacantesPanel({
   toggleVacancyDetails,
   applyingVacancyId,
   onApplyToVacancy,
+  onToggleGuardar,
   formatDate,
   yesNo,
 }) {
@@ -134,6 +135,13 @@ function AlumnoVacantesPanel({
                     : applyingVacancyId === vacante.id
                       ? 'Enviando...'
                       : 'Inscribirme'}
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm w-100 ${vacante.guardada ? 'btn-warning' : 'btn-outline-warning'}`}
+                  onClick={() => onToggleGuardar(vacante.id)}
+                >
+                  {vacante.guardada ? 'Guardada ★' : 'Guardar ☆'}
                 </button>
               </div>
             </article>

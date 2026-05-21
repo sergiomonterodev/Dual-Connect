@@ -25,6 +25,13 @@ function AlumnoDashboardTabs({ activeTab, onChange, notificacionesNoLeidas = 0 }
         </button>
         <button
           type="button"
+          className={`nav-link ${activeTab === 'guardadas' ? 'active' : ''}`}
+          onClick={() => onChange('guardadas')}
+        >
+          Guardadas
+        </button>
+        <button
+          type="button"
           className={`nav-link ${activeTab === 'notificaciones' ? 'active' : ''}`}
           onClick={() => onChange('notificaciones')}
         >
