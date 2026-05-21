@@ -117,7 +117,9 @@ function PlanesPage() {
       </main>
 
       <footer className="landing-footer">
-        <Link to="/login">Volver</Link>
+        <Link to="/">Inicio</Link>
+        <span>·</span>
+        <Link to="/login">Volver al login</Link>
       </footer>
     </div>
   )

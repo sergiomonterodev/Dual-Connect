@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import AlumnoSidebar from '../../sidebar/AlumnoSidebar'
 import AlumnoTopbar from './AlumnoTopbar'
-import AlumnoDashboardTabs from './AlumnoDashboardTabs'
 import AlumnoPerfilPanel from './AlumnoPerfilPanel'
 import AlumnoCandidaturasPanel from './AlumnoCandidaturasPanel'
 import AlumnoVacantesPanel from './AlumnoVacantesPanel'
@@ -36,7 +35,12 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
   return (
     <div className="dashboard-page dashboard-page--alumno">
-      <AlumnoSidebar candidaturasCount={candidaturas.length} notificacionesCount={notificacionesNoLeidas} onLogout={onLogout} />
+      <AlumnoSidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        candidaturasCount={candidaturas.length}
+        notificacionesCount={notificacionesNoLeidas}
+      />
 
       <div className="empresa-shell role-shell role-shell--alumno">
         <AlumnoTopbar
@@ -50,8 +54,6 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
         <main className="empresa-dashboard role-dashboard role-dashboard--alumno">
 
           {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
-
-          <AlumnoDashboardTabs activeTab={activeTab} onChange={setActiveTab} notificacionesNoLeidas={notificacionesNoLeidas} />
 
           <div className="empresa-dashboard__grid role-grid role-grid--alumno">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
