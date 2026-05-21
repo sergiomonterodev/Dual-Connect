@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import Paginador from '../../Paginador'
 
 const FILTROS_VACIOS = { ciclo: '', modalidad: '', municipio: '' }
+const POR_PAGINA = 6
 
 function AlumnoVacantesPanel({
   loading,
@@ -14,6 +16,7 @@ function AlumnoVacantesPanel({
   yesNo,
 }) {
   const [filtros, setFiltros] = useState(FILTROS_VACIOS)
+  const [pagina, setPagina] = useState(1)
 
   const ciclosDisponibles = [...new Set(vacantes.map((v) => v.ciclo))].filter(Boolean)
   const modalidadesDisponibles = [...new Set(vacantes.map((v) => v.modalidad))].filter(Boolean)
@@ -30,7 +33,10 @@ function AlumnoVacantesPanel({
   const handleFiltroChange = (e) => {
     const { name, value } = e.target
     setFiltros((prev) => ({ ...prev, [name]: value }))
+    setPagina(1)
   }
+
+  const vacantesPagina = vacantesFiltradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   return (
     <section className="role-panel">
@@ -59,7 +65,7 @@ function AlumnoVacantesPanel({
               Mostrando {vacantesFiltradas.length} de {vacantes.length} vacantes
             </span>
             {hayFiltros && (
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setFiltros(FILTROS_VACIOS)}>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { setFiltros(FILTROS_VACIOS); setPagina(1) }}>
                 Limpiar filtros
               </button>
             )}
@@ -74,79 +80,87 @@ function AlumnoVacantesPanel({
       ) : vacantesFiltradas.length === 0 ? (
         <p className="text-muted fst-italic py-2">Ninguna vacante coincide con los filtros aplicados.</p>
       ) : (
-        <div className="role-list">
-          {vacantesFiltradas.map((vacante) => (
-            <article className="role-list-item" key={vacante.id}>
-              <div className="role-vacancy-card__content">
-                <div className="alumno-vacante__empresa-row">
-                  {vacante.empresa_logo_url ? (
-                    <img
-                      className="alumno-vacante__empresa-logo"
-                      src={vacante.empresa_logo_url}
-                      alt={`Logo de ${vacante.empresa}`}
-                    />
-                  ) : (
-                    <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
-                      {vacante.empresa?.slice(0, 2)?.toUpperCase() || 'EM'}
-                    </span>
-                  )}
-                  <h3>{vacante.titulo}</h3>
-                </div>
-                <p>{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
-                <p>{vacante.ciclo} · {vacante.curso_objetivo} · {vacante.num_plazas} plaza{vacante.num_plazas !== 1 ? 's' : ''}</p>
-                <p>Publicada el {formatDate(vacante.fecha_publicacion)} · Modalidad: {vacante.modalidad}</p>
-
-                {expandedVacancyId === vacante.id && (
-                  <div className="role-vacancy-details">
-                    <p><strong>Descripcion:</strong> {vacante.descripcion}</p>
-                    <p><strong>Centros colaboradores:</strong> {vacante.centros_colaboradores || 'No especificado'}</p>
-                    <p><strong>Modulos relacionados:</strong> {vacante.modulos_relacionados || 'No especificado'}</p>
-                    <p><strong>Competencias:</strong> {vacante.competencias || 'No especificado'}</p>
-                    <p><strong>Tareas principales:</strong> {vacante.tareas_principales || 'No especificado'}</p>
-                    <p><strong>Herramientas:</strong> {vacante.herramientas || 'No especificado'}</p>
-                    <p><strong>Objetivos formativos:</strong> {vacante.objetivos_formativos || 'No especificado'}</p>
-                    <p><strong>Requisitos tecnicos:</strong> {vacante.requisitos_tecnicos || 'No especificado'}</p>
-                    <p><strong>Requisitos personales:</strong> {vacante.requisitos_personales || 'No especificado'}</p>
-                    <p><strong>Requisitos adicionales:</strong> {vacante.requisitos_adicionales || 'No especificado'}</p>
-                    <p><strong>Detalle modalidad:</strong> {vacante.modalidad_detalle || 'No especificado'}</p>
-                    {vacante.dias_presenciales && <p><strong>Dias presenciales:</strong> {vacante.dias_presenciales}</p>}
-                    <p><strong>Lugar de practicas:</strong> {vacante.lugar_practicas || '-'}</p>
-                    <p><strong>Remoto desde municipio del alumno:</strong> {yesNo(vacante.permite_remoto_municipio)}</p>
+        <>
+          <div className="role-list">
+            {vacantesPagina.map((vacante) => (
+              <article className="role-list-item" key={vacante.id}>
+                <div className="role-vacancy-card__content">
+                  <div className="alumno-vacante__empresa-row">
+                    {vacante.empresa_logo_url ? (
+                      <img
+                        className="alumno-vacante__empresa-logo"
+                        src={vacante.empresa_logo_url}
+                        alt={`Logo de ${vacante.empresa}`}
+                      />
+                    ) : (
+                      <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
+                        {vacante.empresa?.slice(0, 2)?.toUpperCase() || 'EM'}
+                      </span>
+                    )}
+                    <h3>{vacante.titulo}</h3>
                   </div>
-                )}
-              </div>
-              <div className="role-list-item__actions">
-                <span className="badge text-bg-primary">{vacante.estado}</span>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary btn-sm w-100"
-                  onClick={() => toggleVacancyDetails(vacante.id)}
-                >
-                  {expandedVacancyId === vacante.id ? 'Ocultar detalles' : 'Ver detalles'}
-                </button>
-                <button
-                  type="button"
-                  className={`btn w-100 ${vacante.aplicada ? 'btn-success' : 'btn-primary'}`}
-                  onClick={() => onApplyToVacancy(vacante.id)}
-                  disabled={vacante.aplicada || applyingVacancyId === vacante.id}
-                >
-                  {vacante.aplicada
-                    ? 'Inscrito'
-                    : applyingVacancyId === vacante.id
-                      ? 'Enviando...'
-                      : 'Inscribirme'}
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm w-100 ${vacante.guardada ? 'btn-warning' : 'btn-outline-warning'}`}
-                  onClick={() => onToggleGuardar(vacante.id)}
-                >
-                  {vacante.guardada ? 'Guardada ★' : 'Guardar ☆'}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <p>{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
+                  <p>{vacante.ciclo} · {vacante.curso_objetivo} · {vacante.num_plazas} plaza{vacante.num_plazas !== 1 ? 's' : ''}</p>
+                  <p>Publicada el {formatDate(vacante.fecha_publicacion)} · Modalidad: {vacante.modalidad}</p>
+
+                  {expandedVacancyId === vacante.id && (
+                    <div className="role-vacancy-details">
+                      <p><strong>Descripcion:</strong> {vacante.descripcion}</p>
+                      <p><strong>Centros colaboradores:</strong> {vacante.centros_colaboradores || 'No especificado'}</p>
+                      <p><strong>Modulos relacionados:</strong> {vacante.modulos_relacionados || 'No especificado'}</p>
+                      <p><strong>Competencias:</strong> {vacante.competencias || 'No especificado'}</p>
+                      <p><strong>Tareas principales:</strong> {vacante.tareas_principales || 'No especificado'}</p>
+                      <p><strong>Herramientas:</strong> {vacante.herramientas || 'No especificado'}</p>
+                      <p><strong>Objetivos formativos:</strong> {vacante.objetivos_formativos || 'No especificado'}</p>
+                      <p><strong>Requisitos tecnicos:</strong> {vacante.requisitos_tecnicos || 'No especificado'}</p>
+                      <p><strong>Requisitos personales:</strong> {vacante.requisitos_personales || 'No especificado'}</p>
+                      <p><strong>Requisitos adicionales:</strong> {vacante.requisitos_adicionales || 'No especificado'}</p>
+                      <p><strong>Detalle modalidad:</strong> {vacante.modalidad_detalle || 'No especificado'}</p>
+                      {vacante.dias_presenciales && <p><strong>Dias presenciales:</strong> {vacante.dias_presenciales}</p>}
+                      <p><strong>Lugar de practicas:</strong> {vacante.lugar_practicas || '-'}</p>
+                      <p><strong>Remoto desde municipio del alumno:</strong> {yesNo(vacante.permite_remoto_municipio)}</p>
+                    </div>
+                  )}
+                </div>
+                <div className="role-list-item__actions">
+                  <span className="badge text-bg-primary">{vacante.estado}</span>
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm w-100"
+                    onClick={() => toggleVacancyDetails(vacante.id)}
+                  >
+                    {expandedVacancyId === vacante.id ? 'Ocultar detalles' : 'Ver detalles'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn w-100 ${vacante.aplicada ? 'btn-success' : 'btn-primary'}`}
+                    onClick={() => onApplyToVacancy(vacante.id)}
+                    disabled={vacante.aplicada || applyingVacancyId === vacante.id}
+                  >
+                    {vacante.aplicada
+                      ? 'Inscrito'
+                      : applyingVacancyId === vacante.id
+                        ? 'Enviando...'
+                        : 'Inscribirme'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm w-100 ${vacante.guardada ? 'btn-warning' : 'btn-outline-warning'}`}
+                    onClick={() => onToggleGuardar(vacante.id)}
+                  >
+                    {vacante.guardada ? 'Guardada ★' : 'Guardar ☆'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <Paginador
+            total={vacantesFiltradas.length}
+            porPagina={POR_PAGINA}
+            paginaActual={pagina}
+            onChange={setPagina}
+          />
+        </>
       )}
     </section>
   )

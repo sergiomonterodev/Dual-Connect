@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import Paginador from '../../Paginador'
 
 const FILTROS_VACIOS = { busqueda: '', ciclo: '', disponibilidad: '' }
+const POR_PAGINA = 10
 
 function CentroRecentStudentsPanel({ loading, alumnos }) {
   const [filtros, setFiltros] = useState(FILTROS_VACIOS)
+  const [pagina, setPagina] = useState(1)
 
   const ciclosDisponibles = [...new Set(alumnos.map((a) => a.ciclo))].filter(Boolean)
   const disponibilidadesDisponibles = [...new Set(alumnos.map((a) => a.disponibilidad))].filter(Boolean)
@@ -19,7 +22,10 @@ function CentroRecentStudentsPanel({ loading, alumnos }) {
   const handleFiltroChange = (e) => {
     const { name, value } = e.target
     setFiltros((prev) => ({ ...prev, [name]: value }))
+    setPagina(1)
   }
+
+  const alumnosPagina = alumnosFiltrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   return (
     <section className="role-panel">
@@ -52,7 +58,7 @@ function CentroRecentStudentsPanel({ loading, alumnos }) {
               Mostrando {alumnosFiltrados.length} de {alumnos.length} alumnos
             </span>
             {hayFiltros && (
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setFiltros(FILTROS_VACIOS)}>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { setFiltros(FILTROS_VACIOS); setPagina(1) }}>
                 Limpiar filtros
               </button>
             )}
@@ -67,30 +73,38 @@ function CentroRecentStudentsPanel({ loading, alumnos }) {
       ) : alumnosFiltrados.length === 0 ? (
         <p className="text-muted fst-italic py-2">Ningún alumno coincide con los filtros.</p>
       ) : (
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
-            <thead className="table-light">
-              <tr>
-                <th>Nombre</th>
-                <th>Ciclo</th>
-                <th>Curso</th>
-                <th>Disponibilidad</th>
-                <th>Municipio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {alumnosFiltrados.map((alumno) => (
-                <tr key={alumno.id}>
-                  <td>{alumno.nombre}</td>
-                  <td>{alumno.ciclo}</td>
-                  <td>{alumno.curso}</td>
-                  <td>{alumno.disponibilidad}</td>
-                  <td>{alumno.municipio || '-'}</td>
+        <>
+          <div className="table-responsive">
+            <table className="table table-hover align-middle">
+              <thead className="table-light">
+                <tr>
+                  <th>Nombre</th>
+                  <th>Ciclo</th>
+                  <th>Curso</th>
+                  <th>Disponibilidad</th>
+                  <th>Municipio</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {alumnosPagina.map((alumno) => (
+                  <tr key={alumno.id}>
+                    <td>{alumno.nombre}</td>
+                    <td>{alumno.ciclo}</td>
+                    <td>{alumno.curso}</td>
+                    <td>{alumno.disponibilidad}</td>
+                    <td>{alumno.municipio || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Paginador
+            total={alumnosFiltrados.length}
+            porPagina={POR_PAGINA}
+            paginaActual={pagina}
+            onChange={setPagina}
+          />
+        </>
       )}
     </section>
   )
