@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { getTheme, toggleTheme } from '../../services/theme'
 import logoSrc from '../../assets/logo.jfif'
 import iconInicio from '../../assets/casa.png'
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
 const CLICKABLE_TABS = new Set(['Inicio', 'Candidatos', 'Vacantes', 'Notificaciones'])
 
 function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('Inicio')
   const [ajustesOpen, setAjustesOpen] = useState(false)
   const [tema, setTema] = useState(getTheme())
@@ -67,6 +69,9 @@ function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
+                <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => navigate('/planes')}>
+                  💳 Ver planes
+                </button>
                 <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => setTema(toggleTheme())}>
                   {tema === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro'}
                 </button>

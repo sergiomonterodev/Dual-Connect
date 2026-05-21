@@ -2855,6 +2855,153 @@
 }
 
 /* Footer */
+.planes-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 8px;
+  gap: 10px;
+}
+
+[data-theme="dark"] .planes-overlay {
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.planes-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.planes-main {
+  flex: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 16px;
+  width: 100%;
+}
+
+.planes-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.planes-hero h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--dc-text-primary, #1e2d4e);
+  margin-bottom: 8px;
+}
+
+.planes-hero p {
+  color: var(--dc-text-muted, #64748b);
+  font-size: 1.1rem;
+}
+
+.planes-alert {
+  max-width: 500px;
+  margin: 0 auto 24px;
+}
+
+.planes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.planes-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px 24px;
+}
+
+.planes-card--destacado {
+  border: 2px solid #2563eb;
+}
+
+.planes-card__badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.planes-card__header {
+  margin-bottom: 20px;
+}
+
+.planes-card__nombre {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dc-text-primary, #1e2d4e);
+  margin-bottom: 4px;
+}
+
+.planes-card__precio {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.planes-card__features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.planes-card__feature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--dc-text-primary, #334155);
+}
+
+.planes-card__feature span {
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.planes-card__feature--no {
+  color: #94a3b8;
+}
+
+.planes-card__feature--no span {
+  color: #ef4444;
+}
+
+.planes-card__footer {
+  margin-top: auto;
+}
+
+@media (max-width: 700px) {
+  .planes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme="dark"] .planes-card {
+  background: var(--dc-bg-card, #1e293b);
+  border-color: #334155;
+}
+
+[data-theme="dark"] .planes-card--destacado {
+  border-color: #3b82f6;
+}
+
 .landing-footer {
   display: flex;
   justify-content: center;

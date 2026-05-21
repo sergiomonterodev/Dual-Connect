@@ -86,6 +86,8 @@ function LandingPage() {
       <footer className="landing-footer">
         <Link to="/explorador">Explorar vacantes sin registrarse</Link>
         <span>·</span>
+        <Link to="/planes">Planes y precios</Link>
+        <span>·</span>
         <Link to="/login">Iniciar sesión</Link>
       </footer>
     </div>

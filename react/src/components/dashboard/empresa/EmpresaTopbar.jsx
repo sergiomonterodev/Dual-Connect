@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
+import { isPremium } from '../../../services/plan'
 
 function initialsFromName(name) {
   if (!name) {
@@ -16,6 +17,7 @@ function initialsFromName(name) {
 
 function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
   const initials = initialsFromName(userName)
+  const premium = isPremium()
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
 
@@ -91,7 +93,10 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
               <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
             )}
             <div className="empresa-profile-trigger__content">
-              <strong>{userName}</strong>
+              <strong>
+                {userName}
+                {premium && <span style={{ marginLeft: '6px' }} title="Plan Premium">👑</span>}
+              </strong>
               <span>Cuenta de empresa</span>
             </div>
             <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
@@ -102,7 +107,7 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
               <div className="empresa-profile-dropdown__summary">
                 <span className="empresa-profile-dropdown__label">Sesion activa</span>
                 <strong>{userName}</strong>
-                <span>Empresa</span>
+                <span>{premium ? '👑 Plan Premium' : 'Plan Gratuito'}</span>
               </div>
               
               <button
