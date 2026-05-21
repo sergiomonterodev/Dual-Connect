@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Chart from 'chart.js/auto'
+import { isPremium } from '../../../services/plan'
 
 function EmpresaGraficaPanel({ vacantes }) {
   const canvasRef = useRef(null)
+  const navigate = useNavigate()
+  const premium = isPremium()
 
   useEffect(() => {
     if (!canvasRef.current || vacantes.length === 0) return
@@ -39,7 +43,21 @@ function EmpresaGraficaPanel({ vacantes }) {
       {vacantes.length === 0 ? (
         <p className="text-muted fst-italic py-2">No hay vacantes para mostrar.</p>
       ) : (
-        <canvas ref={canvasRef} />
+        <div style={{ position: 'relative' }}>
+          <canvas ref={canvasRef} style={{ filter: premium ? 'none' : 'blur(4px)' }} />
+          {!premium && (
+            <div className="planes-overlay">
+              <span className="badge text-bg-warning fs-6">👑 Función Premium</span>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => navigate('/planes')}
+              >
+                Ver planes
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </section>
   )

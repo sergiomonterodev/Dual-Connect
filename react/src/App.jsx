@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardPage from './pages/DashboardPage'
 import ExploradorPage from './pages/ExploradorPage'
 import LandingPage from './pages/LandingPage'
+import PlanesPage from './pages/PlanesPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -53,6 +54,7 @@ function App() {
       </Route>
 
       <Route path="/explorador" element={<ExploradorPage />} />
+      <Route path="/planes" element={<PlanesPage />} />
 
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
