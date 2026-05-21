@@ -4,29 +4,25 @@ import logoSrc from '../../assets/logo.jfif'
 import iconInicio from '../../assets/casa.png'
 import iconCandidatos from '../../assets/silueta-de-multiples-usuarios.png'
 import iconVacantes from '../../assets/vacante-de-trabajo.png'
-import iconNotificaciones from '../../assets/notificacion.png'
 import iconAjustes from '../../assets/ajustes.png'
 
 const NAV_ITEMS = [
-  { label: 'Inicio', icon: iconInicio },
-  { label: 'Candidatos', icon: iconCandidatos },
-  { label: 'Vacantes', icon: iconVacantes },
-  { label: 'Notificaciones', icon: iconNotificaciones },
-  { label: 'Ajustes', icon: iconAjustes },
+  { label: 'Inicio',         icon: iconInicio,     tab: 'vacantes'      },
+  { label: 'Crear Vacante',  icon: iconVacantes,   tab: 'crear-vacante' },
+  { label: 'Candidatos',     icon: iconCandidatos, tab: 'candidatos'    },
+  { label: 'Estadísticas',   icon: iconAjustes,    tab: 'graficas'      },
+  { label: 'Ajustes',        icon: iconAjustes,    tab: null            },
 ]
 
-const CLICKABLE_TABS = new Set(['Inicio', 'Candidatos', 'Vacantes', 'Notificaciones'])
-
-function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
-  const [activeTab, setActiveTab] = useState('Inicio')
+function EmpresaSidebar({ activeTab, onTabChange, vacantesCount = 0, onLogout }) {
   const [ajustesOpen, setAjustesOpen] = useState(false)
   const [tema, setTema] = useState(getTheme())
 
-  const handleNavClick = (label) => {
-    if (label === 'Ajustes') {
+  const handleNavClick = (item) => {
+    if (item.label === 'Ajustes') {
       setAjustesOpen((prev) => !prev)
-    } else if (CLICKABLE_TABS.has(label)) {
-      setActiveTab(label)
+    } else {
+      onTabChange(item.tab)
       setAjustesOpen(false)
     }
   }
@@ -45,21 +41,19 @@ function EmpresaSidebar({ vacantesCount = 0, onLogout }) {
           <div key={item.label} className="empresa-sidebar__nav-item">
             <button
               type="button"
-              className={`empresa-sidebar__link${activeTab === item.label ? ' is-active' : ''}`}
-              onClick={() => handleNavClick(item.label)}
+              className={`empresa-sidebar__link${activeTab === item.tab ? ' is-active' : ''}`}
+              onClick={() => handleNavClick(item)}
               aria-expanded={item.label === 'Ajustes' ? ajustesOpen : undefined}
             >
               <img className="empresa-sidebar__icon" src={item.icon} alt="" aria-hidden="true" />
               <span>{item.label}</span>
-              {item.label === 'Vacantes' && vacantesCount > 0 ? (
+              {item.label === 'Inicio' && vacantesCount > 0 ? (
                 <span className="badge text-bg-primary ms-auto">{vacantesCount}</span>
               ) : null}
-              {(item.label === 'Ajustes') ? (
+              {item.label === 'Ajustes' ? (
                 <span
                   className="empresa-sidebar__chevron"
-                  style={{
-                    transform: ajustesOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  }}
+                  style={{ transform: ajustesOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   aria-hidden="true"
                 >▾</span>
               ) : null}

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import CentroSidebar from '../../sidebar/CentroSidebar'
 import CentroTopbar from './CentroTopbar'
 import CentroDashboardStats from './CentroDashboardStats'
-import CentroDashboardTabs from './CentroDashboardTabs'
 import CentroRecentStudentsPanel from './CentroRecentStudentsPanel'
 import CentroConveniosPanel from './CentroConveniosPanel'
 import CentroSeguimientoPanel from './CentroSeguimientoPanel'
@@ -15,7 +14,11 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
 
   return (
     <div className="dashboard-page dashboard-page--centro">
-      <CentroSidebar alumnosCount={resumen?.alumnos_totales ?? alumnos.length} onLogout={onLogout} />
+      <CentroSidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        alumnosCount={resumen?.alumnos_totales ?? alumnos.length}
+      />
 
       <div className="empresa-shell role-shell role-shell--centro">
         <CentroTopbar
@@ -37,8 +40,6 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
           {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
 
           <CentroDashboardStats resumen={resumen} />
-
-          <CentroDashboardTabs activeTab={activeTab} onChange={setActiveTab} />
 
           <div className="empresa-dashboard__grid role-grid role-grid--centro">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
