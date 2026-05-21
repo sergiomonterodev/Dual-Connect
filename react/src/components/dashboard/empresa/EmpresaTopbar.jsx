@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
 import { isPremium } from '../../../services/plan'
 
@@ -16,8 +17,9 @@ function initialsFromName(name) {
 }
 
 function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
-  const initials = initialsFromName(userName)
+  const navigate = useNavigate()
   const premium = isPremium()
+  const initials = initialsFromName(userName)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
 
@@ -110,6 +112,14 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
                 <span>{premium ? '👑 Plan Premium' : 'Plan Gratuito'}</span>
               </div>
               
+              <button
+                type="button"
+                className="empresa-profile-dropdown__item"
+                role="menuitem"
+                onClick={() => { navigate('/planes'); setIsProfileMenuOpen(false) }}
+              >
+                <span>💳 Ver planes</span>
+              </button>
               <button
                 type="button"
                 className="empresa-profile-dropdown__item"

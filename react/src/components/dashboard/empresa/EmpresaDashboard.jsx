@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import api from '../../../services/api'
 import EmpresaSidebar from '../../sidebar/EmpresaSidebar'
 import EmpresaTopbar from './EmpresaTopbar'
-import EmpresaDashboardTabs from './EmpresaDashboardTabs'
 import EmpresaActiveVacanciesPanel from './EmpresaActiveVacanciesPanel'
 import EmpresaCrearVacanteSection from './EmpresaCrearVacanteSection'
 import EmpresaClosedVacanciesPanel from './EmpresaClosedVacanciesPanel'
@@ -226,7 +225,12 @@ function EmpresaDashboard({
 
   return (
     <div className="dashboard-page dashboard-page--empresa">
-      <EmpresaSidebar vacantesCount={vacantes.length} onLogout={onLogout} />
+      <EmpresaSidebar
+        activeTab={activeEmpresaTab}
+        onTabChange={setActiveEmpresaTab}
+        vacantesCount={vacantes.length}
+        onLogout={onLogout}
+      />
 
       <div className="empresa-shell">
         <EmpresaTopbar
@@ -240,8 +244,6 @@ function EmpresaDashboard({
         <main className="empresa-dashboard">
 
           {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
-
-          <EmpresaDashboardTabs activeTab={activeEmpresaTab} onChange={setActiveEmpresaTab} />
 
           {activeEmpresaTab === 'crear-vacante' ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '24px' }}>
