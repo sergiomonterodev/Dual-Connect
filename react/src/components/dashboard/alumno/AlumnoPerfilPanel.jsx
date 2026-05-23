@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api from '../../../services/api'
+import lapizIcon from '../../../assets/lapiz.png'
 
 function initialsFromPerfil(perfil) {
   const fullName = [perfil?.nombre, perfil?.apellidos].filter(Boolean).join(' ').trim()
@@ -86,29 +87,26 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil }) {
 
   return (
     <section className="role-panel">
-      <div className="role-panel__header">
-        <h2>Tu Perfil</h2>
-        {!isEditing && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={startEditing}>
-            Editar perfil
-          </button>
-        )}
-      </div>
 
       {!isEditing ? (
         <>
           <article className="alumno-profile-card">
-            <div className="role-panel__avatar-section">
-              {fotoUrl ? (
-                <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
-              ) : (
-                <div className="role-panel__avatar-placeholder">{profileInitials}</div>
-              )}
-              <label className="btn btn-outline-secondary btn-sm">
-                {fotoUrl ? 'Cambiar foto' : 'Subir foto'}
+              <label className="alumno-profile-photo-edit" aria-label={fotoUrl ? 'Cambiar foto de perfil' : 'Subir foto de perfil'}>
+                <span className="alumno-profile-photo-edit__media">
+                  {fotoUrl ? (
+                    <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
+                  ) : (
+                    <div className="role-panel__avatar-placeholder">{profileInitials}</div>
+                  )}
+                  <span className="alumno-profile-photo-edit__hover" aria-hidden="true" />
+                </span>
+                <span className="alumno-profile-photo-edit__badge" aria-hidden="true">
+                </span>
+                <span className="alumno-profile-photo-edit__center-icon" aria-hidden="true">
+                  <img src={lapizIcon} alt="" className="alumno-profile-photo-edit__center-icon-image" />
+                </span>
                 <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
               </label>
-            </div>
 
             <div className="alumno-profile-card__body">
               <span className="alumno-profile-card__eyebrow">Perfil academico</span>

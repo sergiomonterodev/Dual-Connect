@@ -120,7 +120,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
             <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
               <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
                 <div className="empresa-modal__header">
-                  <h2>Perfil de Alumno</h2>
+                  <h2>Tu Perfil</h2>
                   <button
                     type="button"
                     className="empresa-modal__close alumno-profile-modal__close"
