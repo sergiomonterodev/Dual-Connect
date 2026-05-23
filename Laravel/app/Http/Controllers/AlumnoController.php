@@ -47,9 +47,15 @@ class AlumnoController extends Controller
             return response()->json(['error' => 'No alumno record found for this user.'], 403);
         }
 
+        $vacantesYaSolicitadas = Candidatura::where('id_alumno', $alumno->id_alumno)
+            ->pluck('id_vacante');
+
+        $guardadasIds = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
+            ->pluck('id_vacante');
+
         $misCandidaturas = Candidatura::where('id_alumno', $alumno->id_alumno)
             ->with([
-                'vacante:id_vacante,id_empresa,id_ciclo,titulo,modalidad,municipio,estado,fecha_publicacion',
+                'vacante:id_vacante,id_empresa,id_ciclo,titulo,descripcion,sector_empresa,centros_colaboradores,municipio,modalidad,modalidad_detalle,dias_presenciales,lugar_practicas,permite_remoto_municipio,curso_objetivo,modulos_relacionados,competencias,tareas_principales,herramientas,objetivos_formativos,requisitos_tecnicos,requisitos_personales,requisitos_adicionales,estado,fecha_publicacion,num_plazas',
                 'vacante.empresa:id_empresa,nombre',
                 'vacante.ciclo:id_ciclo,nombre',
                 'evaluacion',
@@ -63,20 +69,37 @@ class AlumnoController extends Controller
                 'estado' => $candidatura->estado,
                 'fecha_solicitud' => $candidatura->fecha_solicitud?->format('Y-m-d'),
                 'vacante' => $candidatura->vacante?->titulo ?? '-',
+                'descripcion' => $candidatura->vacante?->descripcion,
                 'empresa' => $candidatura->vacante?->empresa?->nombre ?? '-',
+                'empresa_logo_url' => $candidatura->vacante?->empresa?->nombre
+                    ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $candidatura->vacante->empresa->nombre . '.png')
+                    : null,
+                'sector_empresa' => $candidatura->vacante?->sector_empresa ?? '-',
+                'centros_colaboradores' => $candidatura->vacante?->centros_colaboradores,
                 'ciclo' => $candidatura->vacante?->ciclo?->nombre ?? '-',
                 'municipio' => $candidatura->vacante?->municipio ?? '-',
                 'modalidad' => $candidatura->vacante?->modalidad ?? '-',
+                'modalidad_detalle' => $candidatura->vacante?->modalidad_detalle,
+                'dias_presenciales' => $candidatura->vacante?->dias_presenciales,
+                'lugar_practicas' => $candidatura->vacante?->lugar_practicas,
+                'permite_remoto_municipio' => $candidatura->vacante?->permite_remoto_municipio,
+                'curso_objetivo' => $candidatura->vacante?->curso_objetivo,
+                'modulos_relacionados' => $candidatura->vacante?->modulos_relacionados,
+                'competencias' => $candidatura->vacante?->competencias,
+                'tareas_principales' => $candidatura->vacante?->tareas_principales,
+                'herramientas' => $candidatura->vacante?->herramientas,
+                'objetivos_formativos' => $candidatura->vacante?->objetivos_formativos,
+                'requisitos_tecnicos' => $candidatura->vacante?->requisitos_tecnicos,
+                'requisitos_personales' => $candidatura->vacante?->requisitos_personales,
+                'requisitos_adicionales' => $candidatura->vacante?->requisitos_adicionales,
+                'fecha_publicacion' => $candidatura->vacante?->fecha_publicacion?->format('Y-m-d'),
+                'num_plazas' => $candidatura->vacante?->num_plazas,
+                'aplicada' => true,
+                'guardada' => $guardadasIds->contains($candidatura->id_vacante),
                 'evaluacion' => $candidatura->evaluacion
                     ? ['nota' => $candidatura->evaluacion->nota, 'comentario' => $candidatura->evaluacion->comentario]
                     : null,
             ]);
-
-        $vacantesYaSolicitadas = Candidatura::where('id_alumno', $alumno->id_alumno)
-            ->pluck('id_vacante');
-
-        $guardadasIds = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
-            ->pluck('id_vacante');
 
         $vacantesSugeridas = Vacante::query()
             ->where('estado', 'Abierta')
@@ -406,9 +429,12 @@ class AlumnoController extends Controller
             return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
         }
 
+        $vacantesYaSolicitadas = Candidatura::where('id_alumno', $alumno->id_alumno)
+            ->pluck('id_vacante');
+
         $guardadas = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
             ->with([
-                'vacante:id_vacante,id_empresa,id_ciclo,titulo,municipio,modalidad,estado,fecha_publicacion,num_plazas',
+                'vacante:id_vacante,id_empresa,id_ciclo,titulo,descripcion,sector_empresa,centros_colaboradores,municipio,modalidad,modalidad_detalle,dias_presenciales,lugar_practicas,permite_remoto_municipio,curso_objetivo,modulos_relacionados,competencias,tareas_principales,herramientas,objetivos_formativos,requisitos_tecnicos,requisitos_personales,requisitos_adicionales,estado,fecha_publicacion,num_plazas',
                 'vacante.empresa:id_empresa,nombre',
                 'vacante.ciclo:id_ciclo,nombre',
             ])
@@ -418,12 +444,33 @@ class AlumnoController extends Controller
                 'id'                => $g->vacante->id_vacante,
                 'titulo'            => $g->vacante->titulo,
                 'empresa'           => $g->vacante->empresa?->nombre ?? '-',
+                'empresa_logo_url'  => $g->vacante->empresa?->nombre
+                    ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $g->vacante->empresa->nombre . '.png')
+                    : null,
+                'descripcion'       => $g->vacante->descripcion,
+                'sector_empresa'    => $g->vacante->sector_empresa ?? '-',
+                'centros_colaboradores' => $g->vacante->centros_colaboradores,
                 'ciclo'             => $g->vacante->ciclo?->nombre ?? '-',
                 'municipio'         => $g->vacante->municipio,
                 'modalidad'         => $g->vacante->modalidad,
+                'modalidad_detalle' => $g->vacante->modalidad_detalle,
+                'dias_presenciales' => $g->vacante->dias_presenciales,
+                'lugar_practicas'   => $g->vacante->lugar_practicas,
+                'permite_remoto_municipio' => $g->vacante->permite_remoto_municipio,
+                'curso_objetivo'    => $g->vacante->curso_objetivo,
+                'modulos_relacionados' => $g->vacante->modulos_relacionados,
+                'competencias'      => $g->vacante->competencias,
+                'tareas_principales' => $g->vacante->tareas_principales,
+                'herramientas'      => $g->vacante->herramientas,
+                'objetivos_formativos' => $g->vacante->objetivos_formativos,
+                'requisitos_tecnicos' => $g->vacante->requisitos_tecnicos,
+                'requisitos_personales' => $g->vacante->requisitos_personales,
+                'requisitos_adicionales' => $g->vacante->requisitos_adicionales,
                 'estado'            => $g->vacante->estado,
                 'fecha_publicacion' => $g->vacante->fecha_publicacion?->format('Y-m-d'),
                 'num_plazas'        => $g->vacante->num_plazas,
+                'aplicada'          => $vacantesYaSolicitadas->contains($g->vacante->id_vacante),
+                'guardada'          => true,
             ]);
 
         return response()->json(['vacantes' => $guardadas]);
@@ -486,10 +533,14 @@ class AlumnoController extends Controller
         ]);
 
         $candidatura->load([
-            'vacante:id_vacante,id_empresa,id_ciclo,titulo,modalidad,municipio,estado,fecha_publicacion',
+            'vacante:id_vacante,id_empresa,id_ciclo,titulo,descripcion,sector_empresa,centros_colaboradores,municipio,modalidad,modalidad_detalle,dias_presenciales,lugar_practicas,permite_remoto_municipio,curso_objetivo,modulos_relacionados,competencias,tareas_principales,herramientas,objetivos_formativos,requisitos_tecnicos,requisitos_personales,requisitos_adicionales,estado,fecha_publicacion,num_plazas',
             'vacante.empresa:id_empresa,nombre',
             'vacante.ciclo:id_ciclo,nombre',
         ]);
+
+        $guardada = VacanteGuardada::where('id_alumno', $alumno->id_alumno)
+            ->where('id_vacante', $vacante->id_vacante)
+            ->exists();
 
         return response()->json([
             'message' => 'Inscripcion enviada correctamente.',
@@ -499,10 +550,33 @@ class AlumnoController extends Controller
                 'estado'         => $candidatura->estado,
                 'fecha_solicitud' => $candidatura->fecha_solicitud?->format('Y-m-d'),
                 'vacante'        => $candidatura->vacante?->titulo ?? '-',
+                'descripcion'    => $candidatura->vacante?->descripcion,
                 'empresa'        => $candidatura->vacante?->empresa?->nombre ?? '-',
+                'empresa_logo_url' => $candidatura->vacante?->empresa?->nombre
+                    ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $candidatura->vacante->empresa->nombre . '.png')
+                    : null,
+                'sector_empresa' => $candidatura->vacante?->sector_empresa ?? '-',
+                'centros_colaboradores' => $candidatura->vacante?->centros_colaboradores,
                 'ciclo'          => $candidatura->vacante?->ciclo?->nombre ?? '-',
                 'municipio'      => $candidatura->vacante?->municipio ?? '-',
                 'modalidad'      => $candidatura->vacante?->modalidad ?? '-',
+                'modalidad_detalle' => $candidatura->vacante?->modalidad_detalle,
+                'dias_presenciales' => $candidatura->vacante?->dias_presenciales,
+                'lugar_practicas' => $candidatura->vacante?->lugar_practicas,
+                'permite_remoto_municipio' => $candidatura->vacante?->permite_remoto_municipio,
+                'curso_objetivo' => $candidatura->vacante?->curso_objetivo,
+                'modulos_relacionados' => $candidatura->vacante?->modulos_relacionados,
+                'competencias' => $candidatura->vacante?->competencias,
+                'tareas_principales' => $candidatura->vacante?->tareas_principales,
+                'herramientas' => $candidatura->vacante?->herramientas,
+                'objetivos_formativos' => $candidatura->vacante?->objetivos_formativos,
+                'requisitos_tecnicos' => $candidatura->vacante?->requisitos_tecnicos,
+                'requisitos_personales' => $candidatura->vacante?->requisitos_personales,
+                'requisitos_adicionales' => $candidatura->vacante?->requisitos_adicionales,
+                'fecha_publicacion' => $candidatura->vacante?->fecha_publicacion?->format('Y-m-d'),
+                'num_plazas' => $candidatura->vacante?->num_plazas,
+                'aplicada' => true,
+                'guardada' => $guardada,
             ],
         ], 201);
     }

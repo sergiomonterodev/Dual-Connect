@@ -317,6 +317,10 @@ function DashboardPage() {
         v.id === vacanteId ? { ...v, guardada } : v
       ))
 
+      setCandidaturas((current) => current.map((c) =>
+        c.vacante_id === vacanteId ? { ...c, guardada } : c
+      ))
+
       if (!guardada) {
         setAlumnoVacantesGuardadas((current) => current.filter((v) => v.id !== vacanteId))
       } else {

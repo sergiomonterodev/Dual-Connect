@@ -4,6 +4,38 @@ import Paginador from '../../Paginador'
 const FILTROS_VACIOS = { ciclo: '', modalidad: '', municipio: '' }
 const POR_PAGINA = 6
 
+function formatPublicationDate(value, fallbackFormatter) {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return fallbackFormatter ? fallbackFormatter(value) : '-'
+  }
+
+  return date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+function formatCursoObjetivoLabel(value) {
+  const normalized = String(value || '').trim().toLowerCase()
+
+  if (normalized === '1' || normalized === '1o' || normalized === '1º' || normalized === 'primero') {
+    return '1º'
+  }
+
+  if (normalized === '2' || normalized === '2o' || normalized === '2º' || normalized === 'segundo') {
+    return '2º'
+  }
+
+  if (normalized.includes('amb')) {
+    return 'Ambos'
+  }
+
+  return value || '-'
+}
+
 function AlumnoVacantesPanel({
   loading,
   vacantes,
@@ -81,7 +113,7 @@ function AlumnoVacantesPanel({
         <p className="text-muted fst-italic py-2">Ninguna vacante coincide con los filtros aplicados.</p>
       ) : (
         <>
-          <div className="role-list">
+          <div className="role-list role-list--staggered">
             {vacantesPagina.map((vacante) => (
               <article className="role-list-item" key={vacante.id}>
                 <div className="role-vacancy-card__content">
@@ -99,9 +131,21 @@ function AlumnoVacantesPanel({
                     )}
                     <h3>{vacante.titulo}</h3>
                   </div>
-                  <p>{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
-                  <p>{vacante.ciclo} · {vacante.curso_objetivo} · {vacante.num_plazas} plaza{vacante.num_plazas !== 1 ? 's' : ''}</p>
-                  <p>Publicada el {formatDate(vacante.fecha_publicacion)} · Modalidad: {vacante.modalidad}</p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--strong">{vacante.empresa} · {vacante.sector_empresa} · {vacante.municipio}</p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--strong">{vacante.ciclo || '-'}</p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--strong">
+                    <span className="alumno-vacante__meta-label">Curso objetivo (1º, 2º o ambos):</span>{' '}
+                    <span className="alumno-vacante__meta-value">{formatCursoObjetivoLabel(vacante.curso_objetivo)}</span>
+                  </p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--strong">
+                    <span className="alumno-vacante__meta-label">Nº plazas:</span>{' '}
+                    <span className="alumno-vacante__meta-value">{vacante.num_plazas ?? '-'}</span>
+                  </p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--strong">
+                    <span className="alumno-vacante__meta-label">Modalidad:</span>{' '}
+                    <span className="alumno-vacante__meta-value">{vacante.modalidad || '-'}</span>
+                  </p>
+                  <p className="alumno-vacante__meta alumno-vacante__meta--date">Publicada el {formatPublicationDate(vacante.fecha_publicacion, formatDate)}</p>
 
                   {expandedVacancyId === vacante.id && (
                     <div className="role-vacancy-details">

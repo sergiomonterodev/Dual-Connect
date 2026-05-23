@@ -43,7 +43,8 @@ function AlumnoTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
 
   return (
     <header className="empresa-topbar role-topbar role-topbar--alumno">
-      <div className="empresa-topbar__intro">
+      <div className="empresa-topbar__intro alumno-topbar__intro">
+        <span className="empresa-topbar__eyebrow alumno-topbar__eyebrow">Panel de alumno</span>
         <div className="alumno-topbar__identity">
           {perfil?.foto_url ? (
             <img
@@ -55,8 +56,7 @@ function AlumnoTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
             <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
           )}
 
-          <div>
-            <span className="empresa-topbar__eyebrow">Panel de alumno</span>
+          <div className="alumno-topbar__copy">
             <h1 className="empresa-topbar__title">{userName}</h1>
             <p className="empresa-topbar__subtitle">{greeting}. Sigue avanzando en tus candidaturas.</p>
           </div>

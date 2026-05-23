@@ -61,7 +61,13 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                 <AlumnoCandidaturasPanel
                   loading={loading}
                   candidaturas={candidaturas}
+                  expandedVacancyId={expandedVacancyId}
+                  toggleVacancyDetails={toggleVacancyDetails}
+                  applyingVacancyId={applyingVacancyId}
+                  onApplyToVacancy={onApplyToVacancy}
+                  onToggleGuardar={onToggleGuardar}
                   formatDate={formatDate}
+                  yesNo={yesNo}
                 />
               )}
 
@@ -83,8 +89,13 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                 <AlumnoGuardadasPanel
                   loading={loading}
                   vacantes={vacantesGuardadas}
+                  expandedVacancyId={expandedVacancyId}
+                  toggleVacancyDetails={toggleVacancyDetails}
+                  applyingVacancyId={applyingVacancyId}
+                  onApplyToVacancy={onApplyToVacancy}
                   formatDate={formatDate}
                   onToggleGuardar={onToggleGuardar}
+                  yesNo={yesNo}
                 />
               )}
 

@@ -46,10 +46,17 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
   }, [])
 
   return (
-    <header className="empresa-topbar">
-      <div className="empresa-topbar__intro">
+    <header className="empresa-topbar role-topbar role-topbar--empresa">
+      <div className="empresa-topbar__intro role-topbar__intro--profile">
+        <span className="empresa-topbar__eyebrow">Panel de empresa</span>
         <div className="empresa-topbar__identity">
-          {perfil?.logo_url ? (
+          {perfil?.foto_url ? (
+            <img
+              className="alumno-topbar__photo"
+              src={perfil.foto_url}
+              alt={`Foto de perfil de ${userName}`}
+            />
+          ) : perfil?.logo_url ? (
             <img
               className="empresa-topbar__logo"
               src={perfil.logo_url}
@@ -59,8 +66,7 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
             <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
           )}
 
-          <div>
-            <span className="empresa-topbar__eyebrow">Panel de empresa</span>
+          <div className="role-topbar__copy">
             <h1 className="empresa-topbar__title">{userName}</h1>
             <p className="empresa-topbar__subtitle">{greeting}. Gestiona vacantes y candidaturas desde un solo lugar.</p>
           </div>

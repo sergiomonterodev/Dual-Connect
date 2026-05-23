@@ -882,6 +882,41 @@
   gap: 10px;
 }
 
+.role-list--staggered .role-list-item {
+  opacity: 0;
+  transform: translateY(-10px);
+  animation: role-card-stagger-in 0.42s ease forwards;
+}
+
+.role-list--staggered .role-list-item:nth-child(1) { animation-delay: 0.03s; }
+.role-list--staggered .role-list-item:nth-child(2) { animation-delay: 0.08s; }
+.role-list--staggered .role-list-item:nth-child(3) { animation-delay: 0.13s; }
+.role-list--staggered .role-list-item:nth-child(4) { animation-delay: 0.18s; }
+.role-list--staggered .role-list-item:nth-child(5) { animation-delay: 0.23s; }
+.role-list--staggered .role-list-item:nth-child(6) { animation-delay: 0.28s; }
+.role-list--staggered .role-list-item:nth-child(7) { animation-delay: 0.33s; }
+.role-list--staggered .role-list-item:nth-child(8) { animation-delay: 0.38s; }
+
+@keyframes role-card-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-list--staggered .role-list-item {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 .role-list-item {
   display: flex;
   justify-content: space-between;
@@ -891,6 +926,14 @@
   border: 1px solid var(--color-border-card);
   border-radius: 12px;
   background: var(--color-bg-card);
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.role-list-item:hover {
+  border-color: #b7c0cf;
+  box-shadow: 0 10px 22px rgba(56, 65, 80, 0.16);
+  transform: translateY(-1px);
 }
 
 .role-list-item--unread {
@@ -908,6 +951,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 8px;
 }
 
 .alumno-vacante__empresa-logo {
@@ -940,11 +984,39 @@
   font-size: 13px;
 }
 
+.alumno-vacante__meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.alumno-vacante__meta--strong {
+  color: #45526f;
+  font-weight: 600;
+}
+
+.alumno-vacante__meta-value {
+  font-weight: 400;
+}
+
+.alumno-vacante__meta--date {
+  margin-top: 10px;
+  color: #7a859f;
+  font-weight: 300;
+}
+
 .role-list-item__actions {
   min-width: 132px;
   display: grid;
   gap: 10px;
   justify-items: end;
+  align-self: center;
+}
+
+.role-list-item__actions .badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
 }
 
 .role-vacancy-card__content {
@@ -1290,11 +1362,14 @@
 }
 
 .empresa-topbar {
+  min-height: 120px;
+  position: relative;
+  z-index: 300;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 12px 26px;
+  padding: 24px 26px;
   background: var(--color-bg-topbar);
   border-bottom: 1px solid var(--color-border-panel);
   backdrop-filter: blur(16px);
@@ -1303,8 +1378,12 @@
 .empresa-topbar__intro {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   min-width: 0;
+}
+
+.role-topbar__intro--profile {
+  align-items: flex-start;
 }
 
 .empresa-topbar__identity {
@@ -1336,6 +1415,28 @@
   align-items: center;
   gap: 14px;
   min-width: 0;
+}
+
+.alumno-topbar__intro {
+  align-items: flex-start;
+}
+
+.alumno-topbar__eyebrow {
+  margin-bottom: 2px;
+}
+
+.alumno-topbar__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.role-topbar__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
 }
 
 .alumno-topbar__photo {
@@ -1416,6 +1517,7 @@
 
 .empresa-profile-menu {
   position: relative;
+  z-index: 320;
 }
 
 .empresa-profile-trigger {
@@ -1477,7 +1579,7 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  z-index: 20;
+  z-index: 400;
   min-width: 240px;
   padding: 10px;
   border: 1px solid var(--color-border-panel);
@@ -2597,6 +2699,15 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .role-list-item__actions {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .role-list-item__actions .badge {
+    right: 0;
+  }
 }
 
 @media (max-width: 420px) {
@@ -3310,6 +3421,26 @@
 [data-theme="dark"] .empresa-empty-state,
 [data-theme="dark"] .empresa-candidate-count {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .role-list-item:hover {
+  border-color: #5d677a;
+  box-shadow: 0 10px 22px rgba(8, 11, 18, 0.52);
+}
+
+[data-theme="dark"] .alumno-vacante__meta--strong {
+  color: #d7e1f6;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .alumno-vacante__meta-value {
+  color: #bcc8df;
+  font-weight: 400;
+}
+
+[data-theme="dark"] .alumno-vacante__meta--date {
+  color: #97a4bf;
+  font-weight: 300;
 }
 
 [data-theme="dark"] .empresa-profile-dropdown__item {

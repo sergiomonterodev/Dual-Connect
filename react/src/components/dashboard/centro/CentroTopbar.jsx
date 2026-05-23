@@ -43,11 +43,23 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
 
   return (
     <header className="empresa-topbar role-topbar role-topbar--centro">
-      <div className="empresa-topbar__intro">
+      <div className="empresa-topbar__intro role-topbar__intro--profile">
         <span className="empresa-topbar__eyebrow">Panel de centro</span>
-        <div>
-          <h1 className="empresa-topbar__title">{userName}</h1>
-          <p className="empresa-topbar__subtitle">{greeting}. Gestiona el seguimiento de tus alumnos.</p>
+        <div className="alumno-topbar__identity">
+          {perfil?.foto_url ? (
+            <img
+              className="alumno-topbar__photo"
+              src={perfil.foto_url}
+              alt={`Foto de perfil de ${userName}`}
+            />
+          ) : (
+            <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
+          )}
+
+          <div className="role-topbar__copy">
+            <h1 className="empresa-topbar__title">{userName}</h1>
+            <p className="empresa-topbar__subtitle">{greeting}. Gestiona el seguimiento de tus alumnos.</p>
+          </div>
         </div>
       </div>
 
