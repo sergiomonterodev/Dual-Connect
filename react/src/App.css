@@ -841,6 +841,43 @@
   word-break: break-word;
 }
 
+.alumno-profile-inline-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.alumno-profile-inline-edit__btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #d6e0f2;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.alumno-profile-inline-edit__btn:hover {
+  border-color: #a9bbdf;
+  background: #f5f8ff;
+}
+
+.alumno-profile-inline-edit__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.alumno-profile-inline-edit__icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
 .role-panel__divider {
   margin-top: 24px;
   padding-top: 20px;
@@ -866,10 +903,46 @@
   font-size: 14px;
 }
 
+.role-panel__cv-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.role-panel__cv-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-panel__cv-file-name {
+  color: #41557f;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: min(100%, 360px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-panel__cv-file-name--link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+
 .role-panel__cv-empty {
   margin: 0;
   color: #6a7692;
   font-size: 14px;
+}
+
+.alumno-profile-edit-hint {
+  margin-top: 10px;
 }
 
 .role-panel__form-actions {
@@ -2829,6 +2902,7 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
+  display: block;
   object-fit: cover;
   border: 3px solid #ffffff;
   box-shadow: 0 6px 16px rgba(30, 74, 163, 0.14);
@@ -2846,6 +2920,79 @@
   font-size: 22px;
   font-weight: 800;
   flex-shrink: 0;
+}
+
+.alumno-profile-photo-edit {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 50%;
+}
+
+.alumno-profile-photo-edit__media {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.alumno-profile-photo-edit__hover {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(8, 12, 24, 0.46);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.alumno-profile-photo-edit:hover .alumno-profile-photo-edit__hover,
+.alumno-profile-photo-edit:focus-within .alumno-profile-photo-edit__hover {
+  opacity: 1;
+}
+
+.alumno-profile-photo-edit__badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #c6d5f5;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(20, 38, 77, 0.25);
+}
+
+.alumno-profile-photo-edit__center-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.alumno-profile-photo-edit:hover .alumno-profile-photo-edit__center-icon,
+.alumno-profile-photo-edit:focus-within .alumno-profile-photo-edit__center-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.alumno-profile-photo-edit__center-icon-image {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.alumno-profile-photo-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* ===========================
@@ -3423,6 +3570,20 @@
   color: var(--color-text-secondary);
 }
 
+[data-theme="dark"] .alumno-profile-inline-edit__btn {
+  background: #1a2638;
+  border-color: #334963;
+}
+
+[data-theme="dark"] .alumno-profile-inline-edit__btn:hover {
+  background: #22324b;
+  border-color: #4a6588;
+}
+
+[data-theme="dark"] .alumno-profile-inline-edit__icon {
+  filter: brightness(0) invert(1);
+}
+
 [data-theme="dark"] .role-list-item:hover {
   border-color: #5d677a;
   box-shadow: 0 10px 22px rgba(8, 11, 18, 0.52);
@@ -3617,4 +3778,12 @@
 
 [data-theme="dark"] .role-panel__cv-empty {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .role-panel__cv-file-name {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .role-panel__cv-file-name--link:hover {
+  color: var(--color-text-primary);
 }

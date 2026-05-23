@@ -336,6 +336,7 @@ class AlumnoController extends Controller
             'nombre'        => ['required', 'string', 'max:255'],
             'apellidos'     => ['required', 'string', 'max:255'],
             'email'         => ['required', 'email', 'max:255', 'unique:usuarios,email,' . $usuario->id_usuario . ',id_usuario'],
+            'sexo'          => ['required', 'string', 'in:Masculino,Femenino,Otro,Sin especificar'],
             'curso'         => ['required', 'string', 'max:255'],
             'disponibilidad' => ['required', 'string', 'in:Jornada Completa,Media Jornada Mañana,Media Jornada Tarde,Flexible,Sin especificar'],
             'municipio'     => ['required', 'string', 'max:255'],
@@ -348,6 +349,7 @@ class AlumnoController extends Controller
         ]);
 
         $alumno->update([
+            'sexo'           => $data['sexo'],
             'curso'          => $data['curso'],
             'disponibilidad' => $data['disponibilidad'],
             'municipio'      => $data['municipio'],
