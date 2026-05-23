@@ -24,7 +24,7 @@ function yesNo(value) {
   return value ? 'Si' : 'No'
 }
 
-function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, vacantesGuardadas, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onToggleGuardar, onUpdatePerfil, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
+function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, vacantesGuardadas, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onToggleGuardar, onUpdatePerfil, onFotoUpdated, onUploadCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('vacantes')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -134,6 +134,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                 <AlumnoPerfilPanel
                   perfil={perfil}
                   onUpdatePerfil={onUpdatePerfil}
+                  onFotoUpdated={onFotoUpdated}
                   onUploadCv={onUploadCv}
                 />
               </div>

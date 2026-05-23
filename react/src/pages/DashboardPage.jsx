@@ -278,6 +278,13 @@ function DashboardPage() {
     }
   }
 
+  const handleAlumnoFotoUpdated = (fotoUrl) => {
+    setAlumnoPerfil((current) => ({
+      ...(current || {}),
+      foto_url: fotoUrl,
+    }))
+  }
+
   const handleCrearEntrada = async (formData) => {
     try {
       setError('')
@@ -415,6 +422,7 @@ function DashboardPage() {
         applyingVacancyId={applyingVacancyId}
         onToggleGuardar={handleToggleGuardar}
         onUpdatePerfil={handleUpdatePerfil}
+        onFotoUpdated={handleAlumnoFotoUpdated}
         onUploadCv={handleUploadCv}
         onCrearEntrada={handleCrearEntrada}
         onUpdateEntrada={handleUpdateEntrada}
