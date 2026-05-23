@@ -7,7 +7,7 @@ function Paginador({ total, porPagina, paginaActual, onChange }) {
     <div className="paginador">
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm"
+        className="paginador__btn paginador__btn--prev"
         disabled={paginaActual === 1}
         onClick={() => onChange(paginaActual - 1)}
       >
@@ -18,7 +18,7 @@ function Paginador({ total, porPagina, paginaActual, onChange }) {
       </span>
       <button
         type="button"
-        className="btn btn-outline-secondary btn-sm"
+        className="paginador__btn paginador__btn--next"
         disabled={paginaActual === totalPaginas}
         onClick={() => onChange(paginaActual + 1)}
       >
