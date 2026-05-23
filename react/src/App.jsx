@@ -11,16 +11,27 @@ import ResetPasswordPage from './pages/ResetPasswordPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import PublicOnlyRoute from './routes/PublicOnlyRoute'
 import { isAuthenticated, subscribeAuthChange } from './services/auth'
+import { getTheme, toggleTheme } from './services/theme'
+import iconModoClaro from './assets/modo-claro.png'
+import iconModoNocturno from './assets/modo-nocturno.png'
 import './App.css'
 
 function App() {
   const [hasToken, setHasToken] = useState(() => isAuthenticated())
+  const [theme, setTheme] = useState(() => getTheme())
 
   useEffect(() => {
-    const temaGuardado = localStorage.getItem('dualconnect_theme')
-    if (temaGuardado === 'dark') {
-      document.body.setAttribute('data-theme', 'dark')
-      document.body.setAttribute('data-bs-theme', 'dark')
+    document.body.setAttribute('data-theme', theme)
+    document.body.setAttribute('data-bs-theme', theme)
+    localStorage.setItem('dualconnect_theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    const syncTheme = () => setTheme(getTheme())
+    window.addEventListener('storage', syncTheme)
+
+    return () => {
+      window.removeEventListener('storage', syncTheme)
     }
   }, [])
 
@@ -39,25 +50,42 @@ function App() {
   }, [])
 
   return (
-    <Routes>
-      <Route path="/" element={hasToken ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
+    <>
+      <Routes>
+        <Route path="/" element={hasToken ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
 
-      <Route element={<PublicOnlyRoute isAllowed={!hasToken} />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-      </Route>
+        <Route element={<PublicOnlyRoute isAllowed={!hasToken} />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
 
-      <Route element={<ProtectedRoute isAllowed={hasToken} />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-      </Route>
+        <Route element={<ProtectedRoute isAllowed={hasToken} />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+        </Route>
 
-      <Route path="/explorador" element={<ExploradorPage />} />
-      <Route path="/planes" element={<PlanesPage />} />
+        <Route path="/explorador" element={<ExploradorPage />} />
+        <Route path="/planes" element={<PlanesPage />} />
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+
+      <button
+        type="button"
+        className="theme-floating-button"
+        onClick={() => setTheme(toggleTheme())}
+        aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
+        title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+      >
+        <img
+          src={theme === 'dark' ? iconModoClaro : iconModoNocturno}
+          alt=""
+          className="theme-floating-button__icon"
+          aria-hidden="true"
+        />
+      </button>
+    </>
   )
 }
 

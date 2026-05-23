@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getTheme, toggleTheme } from '../../services/theme'
 import logoSrc from '../../assets/logo.jfif'
 import iconInicio from '../../assets/casa.png'
 import iconVacantes from '../../assets/vacante-de-trabajo.png'
@@ -19,7 +18,6 @@ const NAV_ITEMS = [
 
 function AlumnoSidebar({ activeTab, onTabChange, candidaturasCount = 0, notificacionesCount = 0 }) {
   const [ajustesOpen, setAjustesOpen] = useState(false)
-  const [tema, setTema] = useState(getTheme())
 
   const handleNavClick = (item) => {
     if (item.label === 'Ajustes') {
@@ -67,9 +65,6 @@ function AlumnoSidebar({ activeTab, onTabChange, candidaturasCount = 0, notifica
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
-                <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => setTema(toggleTheme())}>
-                  {tema === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro'}
-                </button>
                 <button type="button" className="empresa-sidebar__dropdown-item">
                   Configuración de Cuenta
                 </button>
