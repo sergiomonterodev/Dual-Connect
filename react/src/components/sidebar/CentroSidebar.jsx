@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getTheme, toggleTheme } from '../../services/theme'
 import logoSrc from '../../assets/logo.jfif'
 import iconCandidatos from '../../assets/silueta-de-multiples-usuarios.png'
 import iconNotificaciones from '../../assets/notificacion.png'
@@ -16,7 +15,6 @@ const NAV_ITEMS = [
 
 function CentroSidebar({ activeTab, onTabChange, alumnosCount = 0 }) {
   const [ajustesOpen, setAjustesOpen] = useState(false)
-  const [tema, setTema] = useState(getTheme())
 
   const handleNavClick = (item) => {
     if (item.label === 'Ajustes') {
@@ -61,9 +59,6 @@ function CentroSidebar({ activeTab, onTabChange, alumnosCount = 0 }) {
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
-                <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => setTema(toggleTheme())}>
-                  {tema === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro'}
-                </button>
                 <button type="button" className="empresa-sidebar__dropdown-item">
                   Preferencias del panel
                 </button>
