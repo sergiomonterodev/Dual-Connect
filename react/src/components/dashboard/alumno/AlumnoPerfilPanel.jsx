@@ -45,10 +45,12 @@ function fileNameFromUrl(url) {
 
 function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }) {
   const panelRef = useRef(null)
+  const preserveNextServerCvFileNameSyncRef = useRef(false)
   const [formData, setFormData] = useState(normalizeFormData(perfil))
   const [editingFields, setEditingFields] = useState({})
   const [saving, setSaving] = useState(false)
   const [cvSubido, setCvSubido] = useState(Boolean(perfil?.cv_url))
+  const [showCvUploadSuccess, setShowCvUploadSuccess] = useState(false)
   const [pendingCvFile, setPendingCvFile] = useState(null)
   const [uploadedCvFileName, setUploadedCvFileName] = useState(fileNameFromUrl(perfil?.cv_url))
   const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
@@ -75,8 +77,13 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
   useEffect(() => {
     setFormData(normalizeFormData(perfil))
     setCvSubido(Boolean(perfil?.cv_url))
+    setShowCvUploadSuccess(false)
     setPendingCvFile(null)
-    setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
+    if (preserveNextServerCvFileNameSyncRef.current) {
+      preserveNextServerCvFileNameSyncRef.current = false
+    } else {
+      setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
+    }
     setEditingFields({})
   }, [perfil])
 
@@ -140,6 +147,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
     handleCancelPendingFoto()
     setFormData(normalizeFormData(perfil))
     setCvSubido(Boolean(perfil?.cv_url))
+    setShowCvUploadSuccess(false)
     setPendingCvFile(null)
     setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
     setEditingFields({})
@@ -189,6 +197,8 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
       if (hasPendingCvChange) {
         const nextCvFileName = pendingCvFile?.name || ''
 
+        preserveNextServerCvFileNameSyncRef.current = true
+
         if (onUploadCv) {
           await onUploadCv(pendingCvFile)
         } else {
@@ -202,6 +212,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
         setPendingCvFile(null)
         setCvSubido(true)
         setUploadedCvFileName(nextCvFileName)
+        setShowCvUploadSuccess(false)
       }
 
       setEditingFields({})
@@ -215,6 +226,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
   const handleCvChange = (e) => {
     if (e.target.files[0]) {
       setPendingCvFile(e.target.files[0])
+      setShowCvUploadSuccess(true)
       e.target.value = ''
     }
   }
@@ -404,7 +416,6 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
         <h3>Curriculum Vitae</h3>
         {cvSubido || hasPendingCvChange ? (
           <div className="role-panel__cv-info">
-            <span className="role-panel__cv-success">{hasPendingCvChange ? '✓ Listo para guardar' : '✓ Subido correctamente'}</span>
             {cvFileNameToShow ? (
               <button type="button" className="role-panel__cv-file-name role-panel__cv-file-name--link" onClick={handlePreviewCv}>
                 {cvFileNameToShow}
@@ -414,9 +425,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
               <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handlePreviewCv}>
                 Vista previa
               </button>
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleDownloadCv}>
-                Descargar
-              </button>
+              
               <label className="btn btn-outline-secondary btn-sm">
                 Cambiar CV
                 <input type="file" accept=".pdf,.doc,.docx" style={{ display: 'none' }} onChange={handleCvChange} />
@@ -432,6 +441,8 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
             </label>
           </div>
         )}
+
+        {showCvUploadSuccess ? <span className="role-panel__cv-success">✓ Subido correctamente</span> : null}
 
         <div className="alumno-profile-photo-actions">
           <button
