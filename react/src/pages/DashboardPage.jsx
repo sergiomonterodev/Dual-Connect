@@ -42,6 +42,8 @@ function DashboardPage() {
   const [ciclosAdmin, setCiclosAdmin] = useState([])
   const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState(0)
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
+  const [isApplyConfirmOpen, setIsApplyConfirmOpen] = useState(false)
+  const [pendingApplyVacancyId, setPendingApplyVacancyId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -337,16 +339,29 @@ function DashboardPage() {
     } catch {}
   }
 
-  const handleApplyToVacancy = async (vacanteId) => {
+  const handleApplyToVacancy = (vacanteId) => {
+    if (applyingVacancyId !== null) {
+      return
+    }
+
+    setPendingApplyVacancyId(vacanteId)
+    setIsApplyConfirmOpen(true)
+  }
+
+  const handleConfirmApplyToVacancy = async () => {
+    if (!pendingApplyVacancyId) {
+      return
+    }
+
     try {
-      setApplyingVacancyId(vacanteId)
+      setApplyingVacancyId(pendingApplyVacancyId)
       setError('')
-      const response = await api.post(`/alumno/vacantes/${vacanteId}/candidaturas`)
+      const response = await api.post(`/alumno/vacantes/${pendingApplyVacancyId}/candidaturas`)
       const nuevaCandidatura = response.data.candidatura
 
       setCandidaturas((current) => [nuevaCandidatura, ...current])
       setAlumnoVacantes((current) => current.map((vacante) => {
-        if (vacante.id !== vacanteId) {
+        if (vacante.id !== pendingApplyVacancyId) {
           return vacante
         }
 
@@ -359,8 +374,15 @@ function DashboardPage() {
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo enviar la candidatura.')
     } finally {
+      setIsApplyConfirmOpen(false)
+      setPendingApplyVacancyId(null)
       setApplyingVacancyId(null)
     }
+  }
+
+  const handleCloseApplyConfirmModal = () => {
+    setIsApplyConfirmOpen(false)
+    setPendingApplyVacancyId(null)
   }
 
   const userName = user?.nombre || 'Empresa'
@@ -406,29 +428,71 @@ function DashboardPage() {
 
   if (userRole === 'alumno') {
     return (
-      <AlumnoDashboard
-        userName={userName}
-        greeting={greeting}
-        loading={loading}
-        error={error}
-        perfil={alumnoPerfil}
-        candidaturas={candidaturas}
-        vacantes={alumnoVacantes}
-        vacantesGuardadas={alumnoVacantesGuardadas}
-        entradas={alumnoEntradas}
-        notificacionesNoLeidas={notificacionesNoLeidas}
-        onLogout={handleLogout}
-        onApplyToVacancy={handleApplyToVacancy}
-        applyingVacancyId={applyingVacancyId}
-        onToggleGuardar={handleToggleGuardar}
-        onUpdatePerfil={handleUpdatePerfil}
-        onFotoUpdated={handleAlumnoFotoUpdated}
-        onUploadCv={handleUploadCv}
-        onCrearEntrada={handleCrearEntrada}
-        onUpdateEntrada={handleUpdateEntrada}
-        onDeleteEntrada={handleDeleteEntrada}
-        onMarcarLeidas={handleMarcarLeidas}
-      />
+      <>
+        <AlumnoDashboard
+          userName={userName}
+          greeting={greeting}
+          loading={loading}
+          error={error}
+          perfil={alumnoPerfil}
+          candidaturas={candidaturas}
+          vacantes={alumnoVacantes}
+          vacantesGuardadas={alumnoVacantesGuardadas}
+          entradas={alumnoEntradas}
+          notificacionesNoLeidas={notificacionesNoLeidas}
+          onLogout={handleLogout}
+          onApplyToVacancy={handleApplyToVacancy}
+          applyingVacancyId={applyingVacancyId}
+          onToggleGuardar={handleToggleGuardar}
+          onUpdatePerfil={handleUpdatePerfil}
+          onFotoUpdated={handleAlumnoFotoUpdated}
+          onUploadCv={handleUploadCv}
+          onCrearEntrada={handleCrearEntrada}
+          onUpdateEntrada={handleUpdateEntrada}
+          onDeleteEntrada={handleDeleteEntrada}
+          onMarcarLeidas={handleMarcarLeidas}
+        />
+
+        {isApplyConfirmOpen && (
+          <div className="empresa-modal-backdrop" onMouseDown={handleCloseApplyConfirmModal}>
+            <div className="empresa-modal" onMouseDown={(event) => event.stopPropagation()}>
+              <div className="empresa-modal__header">
+                <h2>Confirmar inscripción</h2>
+                <button
+                  type="button"
+                  className="empresa-modal__close alumno-profile-modal__close"
+                  onClick={handleCloseApplyConfirmModal}
+                  aria-label="Cerrar"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <p>Estás a punto de enviar tu candidatura a esta vacante.</p>
+              <p className="text-muted mb-0">Después podrás seguir su estado desde Mis Candidaturas.</p>
+
+              <div className="empresa-modal__actions mt-3">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={handleCloseApplyConfirmModal}
+                  disabled={Boolean(applyingVacancyId)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleConfirmApplyToVacancy}
+                  disabled={Boolean(applyingVacancyId)}
+                >
+                  {applyingVacancyId ? 'Enviando...' : 'Confirmar inscripción'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
     )
   }
 
