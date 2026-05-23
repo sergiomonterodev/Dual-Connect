@@ -1015,6 +1015,52 @@
   white-space: nowrap;
 }
 
+.paginador__btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.paginador__btn--prev {
+  background: #dbe8ff;
+  border-color: #bfd3fb;
+  color: #1f3f7a;
+}
+
+.paginador__btn--next {
+  background: #2f61dc;
+  border-color: #2f61dc;
+  color: #ffffff;
+  box-shadow: 0 8px 16px rgba(47, 97, 220, 0.24);
+}
+
+.paginador__btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.paginador__btn--prev:hover:not(:disabled) {
+  background: #cfe0ff;
+  border-color: #aec7f7;
+}
+
+.paginador__btn--next:hover:not(:disabled) {
+  background: #2856c8;
+  border-color: #2856c8;
+  box-shadow: 0 10px 18px rgba(40, 86, 200, 0.3);
+}
+
+.paginador__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
 .role-vacancy-details p {
   margin: 6px 0 0;
 }
@@ -3355,6 +3401,38 @@
   border-color: var(--color-border-panel);
 }
 
+[data-theme="dark"] .paginador {
+  border-top-color: #334963;
+}
+
+[data-theme="dark"] .paginador__info {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .paginador__btn--prev {
+  background: #263a5d;
+  border-color: #3b5680;
+  color: #d9e6ff;
+}
+
+[data-theme="dark"] .paginador__btn--prev:hover:not(:disabled) {
+  background: #2d446e;
+  border-color: #4b699a;
+}
+
+[data-theme="dark"] .paginador__btn--next {
+  background: #3f73ff;
+  border-color: #3f73ff;
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(63, 115, 255, 0.35);
+}
+
+[data-theme="dark"] .paginador__btn--next:hover:not(:disabled) {
+  background: #4f82ff;
+  border-color: #4f82ff;
+  box-shadow: 0 12px 22px rgba(79, 130, 255, 0.42);
+}
+
 [data-theme="dark"] .alumno-filtros__selects select {
   background: var(--color-bg-input);
   border-color: var(--color-border-input);
@@ -3362,5 +3440,50 @@
 }
 
 [data-theme="dark"] .alumno-filtros__count {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .alumno-profile-card {
+  background: linear-gradient(135deg, #1f2d46 0%, #1a263c 100%);
+  border-color: #344867;
+}
+
+[data-theme="dark"] .alumno-profile-card__eyebrow {
+  color: #93a9d1;
+}
+
+[data-theme="dark"] .alumno-profile-card__body h3 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .alumno-profile-card__body p {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .alumno-profile-card__meta span {
+  background: #24344f;
+  border-color: #3b5174;
+  color: #d7e4ff;
+}
+
+[data-theme="dark"] .role-panel__avatar-section {
+  background: #1d2b43;
+  border-color: #344867;
+}
+
+[data-theme="dark"] .role-profile-item {
+  background: #1c2a41;
+  border-color: #334963;
+}
+
+[data-theme="dark"] .role-panel__divider {
+  border-top-color: #334963;
+}
+
+[data-theme="dark"] .role-panel__divider h3 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .role-panel__cv-empty {
   color: var(--color-text-secondary);
 }
