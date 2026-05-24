@@ -130,7 +130,7 @@
 
 .login-page {
   min-height: 100vh;
-  background: var(--color-bg-page);
+  background: linear-gradient(180deg, #f0f5ff 0%, #e8f0fe 40%, #f1f4ff 100%);
 }
 
 .explorador-page {
@@ -2415,12 +2415,12 @@
 }
 
 .login-panel {
-  width: min(100%, 550px);
-  background: var(--color-bg-panel);
-  border: 1px solid var(--color-border-panel);
-  border-radius: 12px;
-  padding: 28px;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+  width: min(100%, 560px);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .register-panel {
@@ -2569,7 +2569,26 @@
 
 .login-form {
   display: grid;
-  gap: 18px;
+  gap: 22px;
+}
+
+.login-form .form-control {
+  min-height: 48px;
+  border: 1px solid #d0daf0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #334155;
+  box-shadow: none;
+}
+
+.login-form .form-control:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+}
+
+.login-form > button[type="submit"] {
+  margin-top: 20px;
+  margin-bottom: 16px;
 }
 
 .sr-only {
@@ -2588,13 +2607,14 @@
 .login-link-text {
   margin: 22px 0 0;
   text-align: center;
-  color: #666874;
-  font-size: 18px;
+  color: #64748b;
+  font-size: 14px;
 }
 
 .login-link-text a {
-  color: #1f76dd;
+  color: #2563eb;
   text-decoration: none;
+  font-weight: 600;
 }
 
 .login-link-text a:hover {
@@ -3784,6 +3804,54 @@
 
 [data-theme="dark"] .landing-page {
   background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
+}
+
+[data-theme="dark"] .login-page {
+  background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
+}
+
+[data-theme="dark"] .login-page .login-topbar {
+  background: #ffffff !important;
+  border-bottom-color: #ececf1 !important;
+}
+
+[data-theme="dark"] .login-page .brand-tagline {
+  color: #1f2e90 !important;
+}
+
+[data-theme="dark"] .login-page .login-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .login-page .login-form .form-control {
+  background: var(--color-bg-panel);
+  border-color: var(--color-border-panel);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .login-page .login-form .form-control:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.16);
+}
+
+[data-theme="dark"] .login-page .login-link-text {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .login-page .login-link-text a {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .login-page .forgot-password__info {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .login-page .forgot-password__token {
+  background: var(--color-bg-panel);
+  border-color: var(--color-border-panel);
+  color: var(--color-text-primary);
 }
 
 [data-theme="dark"] .register-page {
