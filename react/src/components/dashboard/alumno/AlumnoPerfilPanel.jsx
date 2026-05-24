@@ -44,6 +44,14 @@ function fileNameFromUrl(url) {
   }
 }
 
+function fileNameFromPerfil(perfil) {
+  if (perfil?.cv_file_name) {
+    return perfil.cv_file_name
+  }
+
+  return fileNameFromUrl(perfil?.cv_url)
+}
+
 function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv, onRemoveCv }, ref) {
   const panelRef = useRef(null)
   const preserveNextServerCvFileNameSyncRef = useRef(false)
@@ -53,7 +61,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv, 
   const [cvSubido, setCvSubido] = useState(Boolean(perfil?.cv_url))
   const [showCvUploadSuccess, setShowCvUploadSuccess] = useState(false)
   const [pendingCvFile, setPendingCvFile] = useState(null)
-  const [uploadedCvFileName, setUploadedCvFileName] = useState(fileNameFromUrl(perfil?.cv_url))
+  const [uploadedCvFileName, setUploadedCvFileName] = useState(fileNameFromPerfil(perfil))
   const [isRemoveCvConfirmOpen, setIsRemoveCvConfirmOpen] = useState(false)
   const [removingCv, setRemovingCv] = useState(false)
   const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
@@ -87,7 +95,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv, 
     if (preserveNextServerCvFileNameSyncRef.current) {
       preserveNextServerCvFileNameSyncRef.current = false
     } else {
-      setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
+      setUploadedCvFileName(fileNameFromPerfil(perfil))
     }
     setEditingFields({})
   }, [perfil])

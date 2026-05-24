@@ -955,6 +955,7 @@
   border: 1px solid #d96f6f;
   border-radius: 8px;
   background: #fff6f6;
+  --cv-remove-icon-filter: brightness(0) saturate(100%) invert(59%) sepia(28%) saturate(958%) hue-rotate(314deg) brightness(93%) contrast(88%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -965,6 +966,7 @@
 .role-panel__cv-remove-btn:hover:not(:disabled) {
   background: #ffe8e8;
   border-color: #cc4f4f;
+  --cv-remove-icon-filter: brightness(0) saturate(100%) invert(47%) sepia(43%) saturate(1029%) hue-rotate(321deg) brightness(90%) contrast(93%);
   transform: translateY(-1px);
 }
 
@@ -978,6 +980,7 @@
   width: 16px;
   height: 16px;
   object-fit: contain;
+  filter: var(--cv-remove-icon-filter);
 }
 
 .role-panel__cv-file-name {
@@ -4214,11 +4217,17 @@
 [data-theme="dark"] .role-panel__cv-remove-btn {
   background: rgba(217, 111, 111, 0.16);
   border-color: #ad4c4c;
+  --cv-remove-icon-filter: brightness(0) saturate(100%) invert(34%) sepia(16%) saturate(1986%) hue-rotate(314deg) brightness(96%) contrast(89%);
 }
 
 [data-theme="dark"] .role-panel__cv-remove-btn:hover:not(:disabled) {
   background: rgba(217, 111, 111, 0.24);
   border-color: #c76161;
+  --cv-remove-icon-filter: brightness(0) saturate(100%) invert(52%) sepia(22%) saturate(1134%) hue-rotate(314deg) brightness(88%) contrast(93%);
+}
+
+[data-theme="dark"] .role-panel__cv-remove-icon {
+  filter: var(--cv-remove-icon-filter);
 }
 
 [data-theme="dark"] .role-panel__cv-file-name--link:hover {
