@@ -135,7 +135,7 @@
 
 .explorador-page {
   min-height: 100vh;
-  background: var(--color-bg-explorador);
+  background: linear-gradient(180deg, #f0f5ff 0%, #e8f0fe 40%, #f1f4ff 100%);
 }
 
 .explorador-nav {
@@ -170,27 +170,37 @@
   background: #1d4ed8;
 }
 
+.explorador-page .brand-logo {
+  margin-left: -4px;
+}
+
 .explorador-main {
-  max-width: 900px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 40px 24px 48px;
+  padding: 88px 24px 64px;
 }
 
 .explorador-hero {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 0 64px;
   text-align: center;
-  margin-bottom: 32px;
 }
 
 .explorador-hero h1 {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   color: var(--color-text-primary);
-  font-size: 32px;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .explorador-hero p {
-  margin: 0;
+  margin: 0 0 32px;
   color: var(--color-text-secondary);
-  font-size: 16px;
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.5;
 }
 
 .explorador-content {
@@ -214,6 +224,18 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.explorador-card.reveal,
+.explorador-centro-card.reveal {
+  transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+}
+
+.explorador-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.13);
+  border-color: #94a3b8;
 }
 
 .explorador-card__body {
@@ -309,6 +331,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.explorador-centro-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.13);
+  border-color: #94a3b8;
 }
 
 .explorador-centro-card__header {
@@ -3009,11 +3038,27 @@
   background: linear-gradient(180deg, #f0f5ff 0%, #e8f0fe 40%, #f1f4ff 100%);
 }
 
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(-28px);
+  transition: opacity 2s ease-out, transform 2s ease-out;
+}
+
+.reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal--delay-1 { transition-delay: 0.2s; }
+.reveal--delay-2 { transition-delay: 0.4s; }
+.reveal--delay-3 { transition-delay: 0.6s; }
+
 /* Hero */
 .landing-hero {
   max-width: 860px;
   margin: 0 auto;
-  padding: 64px 24px 40px;
+  padding: 88px 24px 64px;
   text-align: center;
 }
 
@@ -3044,7 +3089,7 @@
 .landing-carousel {
   position: relative;
   max-width: 860px;
-  margin: 0 auto 48px;
+  margin: 0 auto 72px;
   padding: 0 24px;
 }
 
@@ -3134,7 +3179,7 @@
 /* Stats */
 .landing-stats {
   max-width: 860px;
-  margin: 0 auto 56px;
+  margin: 0 auto 80px;
   padding: 0 24px;
 }
 
@@ -3145,6 +3190,13 @@
   padding: 24px 16px;
   text-align: center;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.landing-stat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.13);
+  border-color: #94a3b8;
 }
 
 .landing-stat-card__number {
@@ -3167,12 +3219,12 @@
 /* Cómo funciona */
 .landing-como-funciona {
   max-width: 860px;
-  margin: 0 auto 56px;
+  margin: 0 auto 80px;
   padding: 0 24px;
 }
 
 .landing-como-funciona h2 {
-  margin: 0 0 28px;
+  margin: 0 0 48px;
   color: #0f172a;
   font-size: clamp(22px, 3vw, 30px);
   font-weight: 800;
@@ -3183,16 +3235,26 @@
   background: #ffffff;
   border: 1px solid #dbe2ea;
   border-radius: 16px;
-  padding: 24px;
+  padding: 32px;
   height: 100%;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.landing-rol-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.13);
+  border-color: #94a3b8;
 }
 
 .landing-rol-card h3 {
-  margin: 0 0 12px;
-  color: #1f3363;
+  margin: 12px 0 12px;
+  color: #2563eb;
   font-size: 17px;
   font-weight: 700;
+  text-align: center;
 }
 
 .landing-rol-card p {
@@ -3200,6 +3262,10 @@
   color: #475569;
   font-size: 14px;
   line-height: 1.6;
+  text-align: justify;
+  flex: 1;
+  display: flex;
+  align-items: center;
 }
 
 /* Planes */
@@ -3503,7 +3569,7 @@
   justify-content: center;
   align-items: center;
   gap: 14px;
-  padding: 24px;
+  padding: 40px 24px;
   border-top: 1px solid #e2e8f0;
   color: #64748b;
   font-size: 14px;
@@ -3521,7 +3587,7 @@
 
 @media (max-width: 640px) {
   .landing-hero {
-    padding: 40px 16px 28px;
+    padding: 56px 16px 40px;
   }
 
   .landing-carousel,
@@ -3668,6 +3734,60 @@
   border-color: var(--color-border-card);
 }
 
+[data-theme="dark"] .landing-page {
+  background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
+}
+
+[data-theme="dark"] .explorador-page {
+  background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
+}
+
+[data-theme="dark"] .explorador-page .login-topbar {
+  background: #ffffff !important;
+  border-bottom-color: #ececf1 !important;
+}
+
+[data-theme="dark"] .explorador-page .explorador-nav__link {
+  background: #ffffff;
+  border-color: #c8d6f5;
+  color: #1f47aa;
+}
+
+[data-theme="dark"] .explorador-page .explorador-nav__link:hover {
+  background: #eef2ff;
+}
+
+[data-theme="dark"] .explorador-page .explorador-nav__link--cta {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .explorador-page .explorador-nav__link--cta:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+[data-theme="dark"] .explorador-page .explorador-hero h1 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-hero p {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-card,
+[data-theme="dark"] .explorador-page .explorador-centro-card {
+  background: var(--color-bg-panel);
+  border-color: var(--color-border-panel);
+}
+
+[data-theme="dark"] .explorador-page .explorador-directorio__filtro select {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
+
 [data-theme="dark"] .landing-carousel__slide,
 [data-theme="dark"] .landing-carousel__caption,
 [data-theme="dark"] .landing-stat-card,
@@ -3686,6 +3806,37 @@
 [data-theme="dark"] .landing-stat-card__label,
 [data-theme="dark"] .landing-rol-card p {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .landing-page .brand-tagline {
+  color: #1f2e90;
+}
+
+[data-theme="dark"] .landing-carousel__caption h3 {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .landing-stat-card__number {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .landing-rol-card h3 {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .landing-footer {
+  border-top-color: #334155;
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .landing-footer a {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .landing-stat-card:hover,
+[data-theme="dark"] .landing-rol-card:hover {
+  border-color: #475569;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 
 [data-theme="dark"] .dashboard-page--empresa {
