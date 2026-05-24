@@ -1018,6 +1018,223 @@
   gap: 10px;
 }
 
+.alumno-diario__header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.alumno-diario__form {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #dce6f8;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(247, 251, 255, 0.98) 100%);
+  box-shadow: 0 12px 30px rgba(35, 73, 135, 0.1);
+  animation: diario-fade-up 0.32s ease both;
+}
+
+.alumno-diario__form--edit {
+  border-color: #c7d9f7;
+  box-shadow: 0 14px 32px rgba(31, 75, 150, 0.14);
+}
+
+.alumno-diario__edit-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4767a0;
+}
+
+.alumno-diario__form label {
+  color: #374b73;
+}
+
+.alumno-diario__form .form-control,
+.alumno-diario__form .form-select {
+  border-color: #cbd9f2;
+  background: #ffffff;
+  color: #2d3c5d;
+  box-shadow: none;
+}
+
+.alumno-diario__form .form-control:focus,
+.alumno-diario__form .form-select:focus {
+  border-color: #7aa7ea;
+  box-shadow: 0 0 0 0.2rem rgba(58, 123, 229, 0.16);
+}
+
+.alumno-diario__form textarea.form-control {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.alumno-diario__form-actions {
+  justify-content: flex-end;
+}
+
+.alumno-diario__loading,
+.alumno-diario__empty {
+  border-radius: 12px;
+  border: 1px dashed #d6e2f7;
+  background: #f4f8ff;
+  padding: 12px 14px;
+}
+
+.alumno-diario__loading {
+  animation: diario-pulse 1.6s ease-in-out infinite;
+}
+
+.alumno-diario__list {
+  gap: 12px;
+}
+
+.alumno-diario__entry {
+  border-color: #d8e3f6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 252, 255, 0.98) 100%);
+  box-shadow: 0 10px 24px rgba(24, 54, 106, 0.08);
+  animation: diario-fade-up 0.34s ease both;
+  animation-delay: calc(var(--diario-index, 0) * 42ms);
+}
+
+.alumno-diario__entry:hover {
+  border-color: #bfd1f2;
+  box-shadow: 0 14px 30px rgba(26, 62, 124, 0.14);
+}
+
+.alumno-diario__entry-main {
+  min-width: 0;
+}
+
+.alumno-diario .role-list-item__actions {
+  min-width: 170px;
+  justify-items: stretch;
+  align-self: center;
+  padding-top: 0;
+}
+
+.alumno-diario__toggle-btn {
+  width: 100%;
+}
+
+.alumno-diario__icon-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.alumno-diario__icon-btn {
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.alumno-diario__icon-btn:hover {
+  transform: translateY(-1px);
+}
+
+.alumno-diario__icon-btn-image {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.alumno-diario__icon-btn--edit {
+  background: #e7f1ff;
+  border-color: #94b8f5;
+}
+
+.alumno-diario__icon-btn--edit:hover {
+  background: #d9e9ff;
+  border-color: #7ea8ee;
+  box-shadow: 0 8px 14px rgba(47, 97, 220, 0.2);
+}
+
+.alumno-diario__icon-btn--edit .alumno-diario__icon-btn-image {
+  filter: brightness(0) saturate(100%) invert(31%) sepia(73%) saturate(1193%) hue-rotate(200deg) brightness(94%) contrast(95%);
+}
+
+.alumno-diario__icon-btn--delete {
+  background: #fff0f0;
+  border-color: #e2a0a0;
+}
+
+.alumno-diario__icon-btn--delete:hover {
+  background: #ffe6e6;
+  border-color: #d98383;
+  box-shadow: 0 8px 14px rgba(183, 64, 64, 0.18);
+}
+
+.alumno-diario__icon-btn--delete .alumno-diario__icon-btn-image {
+  filter: brightness(0) saturate(100%) invert(36%) sepia(39%) saturate(1990%) hue-rotate(333deg) brightness(91%) contrast(92%);
+}
+
+.alumno-diario__entry-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: #5f6f92;
+  font-weight: 600;
+}
+
+.alumno-diario__entry-content {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d9e5f7;
+  background: #f3f8ff;
+  white-space: pre-wrap;
+  color: #425171;
+  line-height: 1.55;
+  animation: diario-expand-in 0.24s ease both;
+}
+
+@keyframes diario-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes diario-expand-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes diario-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.62;
+  }
+}
+
 .role-list {
   display: grid;
   gap: 10px;
@@ -4163,6 +4380,103 @@
 
 [data-theme="dark"] .alumno-filtros__count {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .alumno-diario__form {
+  border-color: #304665;
+  background: linear-gradient(180deg, rgba(27, 40, 62, 0.96) 0%, rgba(22, 33, 52, 0.98) 100%);
+  box-shadow: 0 14px 28px rgba(5, 12, 25, 0.42);
+}
+
+[data-theme="dark"] .alumno-diario__form--edit {
+  border-color: #43608e;
+}
+
+[data-theme="dark"] .alumno-diario__edit-label {
+  color: #9db5de;
+}
+
+[data-theme="dark"] .alumno-diario__form label {
+  color: #c8d4ea;
+}
+
+[data-theme="dark"] .alumno-diario__form .form-control,
+[data-theme="dark"] .alumno-diario__form .form-select {
+  border-color: #476089;
+  background: #17253a;
+  color: #e2eaf9;
+}
+
+[data-theme="dark"] .alumno-diario__form .form-control:focus,
+[data-theme="dark"] .alumno-diario__form .form-select:focus {
+  border-color: #6f94d8;
+  box-shadow: 0 0 0 0.2rem rgba(86, 130, 211, 0.22);
+}
+
+@media (max-width: 700px) {
+  .alumno-diario__form-actions {
+    justify-content: stretch;
+  }
+
+  .alumno-diario__form-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+[data-theme="dark"] .alumno-diario__loading,
+[data-theme="dark"] .alumno-diario__empty {
+  border-color: #334963;
+  background: #172338;
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .alumno-diario__entry {
+  border-color: #304665;
+  background: linear-gradient(180deg, rgba(27, 40, 62, 0.94) 0%, rgba(22, 33, 52, 0.98) 100%);
+  box-shadow: 0 14px 28px rgba(5, 12, 25, 0.42);
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--edit {
+  background: #1f3b67;
+  border-color: #3a5f98;
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--edit:hover {
+  background: #264879;
+  border-color: #4f75b3;
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--edit .alumno-diario__icon-btn-image {
+  filter: brightness(0) saturate(100%) invert(89%) sepia(14%) saturate(614%) hue-rotate(183deg) brightness(104%) contrast(98%);
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--delete {
+  background: #4a2328;
+  border-color: #7e3b45;
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--delete:hover {
+  background: #5a2a31;
+  border-color: #9c4954;
+}
+
+[data-theme="dark"] .alumno-diario__icon-btn--delete .alumno-diario__icon-btn-image {
+  filter: brightness(0) saturate(100%) invert(91%) sepia(15%) saturate(288%) hue-rotate(307deg) brightness(104%) contrast(102%);
+}
+
+[data-theme="dark"] .alumno-diario__entry:hover {
+  border-color: #44608f;
+  box-shadow: 0 16px 30px rgba(4, 10, 21, 0.5);
+}
+
+[data-theme="dark"] .alumno-diario__entry-meta {
+  color: #a8b8d9;
+}
+
+[data-theme="dark"] .alumno-diario__entry-content {
+  border-color: #395074;
+  background: #17253c;
+  color: #cfd9ee;
 }
 
 [data-theme="dark"] .alumno-profile-card {
