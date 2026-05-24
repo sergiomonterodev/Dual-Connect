@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { saveSession } from '../services/auth'
@@ -14,6 +14,28 @@ function LoginPage() {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal--visible')
+          }
+        })
+      },
+      { threshold: 0.1 }
+    )
+
+    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element))
+
+    return () => observer.disconnect()
+  }, [])
+
+  const getRevealDelayClass = (index) => {
+    const delays = ['', 'reveal--delay-1', 'reveal--delay-2', 'reveal--delay-3']
+    return delays[index % delays.length]
+  }
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -41,7 +63,7 @@ function LoginPage() {
       <BrandHeader />
 
       <main className="login-main">
-        <section className="login-panel" aria-label="Formulario de inicio de sesión">
+        <section className="login-panel reveal" aria-label="Formulario de inicio de sesión">
           <form onSubmit={handleSubmit} className="login-form">
             <label htmlFor="email" className="visually-hidden">Correo electrónico</label>
             <input
@@ -49,7 +71,7 @@ function LoginPage() {
               name="email"
               type="email"
               placeholder="Correo electrónico"
-              className="form-control"
+              className={`form-control reveal ${getRevealDelayClass(0)}`}
               value={form.email}
               onChange={handleChange}
               required
@@ -62,30 +84,30 @@ function LoginPage() {
               name="password"
               type="password"
               placeholder="Contraseña"
-              className="form-control"
+              className={`form-control reveal ${getRevealDelayClass(1)}`}
               value={form.password}
               onChange={handleChange}
               required
               autoComplete="current-password"
             />
 
-            {successMessage && <p className="alert alert-success py-2 mb-0">{successMessage}</p>}
-            {error ? <p className="alert alert-danger py-2 mb-0">{error}</p> : null}
+            {successMessage && <p className="alert alert-success py-2 mb-0 reveal reveal--delay-2">{successMessage}</p>}
+            {error ? <p className="alert alert-danger py-2 mb-0 reveal reveal--delay-2">{error}</p> : null}
 
-            <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+            <button type="submit" className="btn btn-primary w-100 reveal reveal--delay-3" disabled={loading}>
               {loading ? 'Entrando...' : 'Iniciar Sesión'}
             </button>
           </form>
 
-          <p className="login-link-text">
+          <p className="login-link-text reveal reveal--delay-3">
             <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
           </p>
 
-          <p className="login-link-text">
+          <p className="login-link-text reveal reveal--delay-3">
             ¿No tienes cuenta? <Link to="/register">Crea una cuenta</Link>
           </p>
 
-          <p className="login-link-text">
+          <p className="login-link-text reveal reveal--delay-3">
             <Link to="/explorador">Ver vacantes sin registrarte</Link>
           </p>
         </section>

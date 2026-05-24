@@ -5,9 +5,9 @@ import api from '../services/api'
 import { saveSession } from '../services/auth'
 
 const ROLE_OPTIONS = [
-  { key: 'empresa', label: 'Soy Empresa', emoji: '🏢' },
-  { key: 'alumno', label: 'Soy Alumno', emoji: '🎓' },
-  { key: 'centro', label: 'Soy Centro', emoji: '🏫' },
+  { key: 'empresa', label: 'Empresa', emoji: '🏢' },
+  { key: 'alumno', label: 'Alumno', emoji: '🎓' },
+  { key: 'centro', label: 'Centro', emoji: '🏫' },
 ]
 
 const FORM_CONFIG = {
@@ -78,6 +78,23 @@ function RegisterPage() {
 
     loadCentros()
   }, [step, selectedRole, centros.length])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal--visible')
+          }
+        })
+      },
+      { threshold: 0.1 }
+    )
+
+    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element))
+
+    return () => observer.disconnect()
+  }, [step, selectedRole])
 
   const handleSelectRole = (role) => {
     setSelectedRole(role)
@@ -196,7 +213,10 @@ function RegisterPage() {
 
   const currentForm = FORM_CONFIG[selectedRole]
   const currentFormValues = forms[selectedRole]
-  const selectedRoleLabel = ROLE_OPTIONS.find((option) => option.key === selectedRole)?.label || ''
+  const getRevealDelayClass = (index) => {
+    const delays = ['', 'reveal--delay-1', 'reveal--delay-2', 'reveal--delay-3']
+    return delays[index % delays.length]
+  }
 
   return (
     <div className="register-page">
@@ -204,20 +224,20 @@ function RegisterPage() {
 
       <main className="register-main">
         <section
-          className={`register-panel${step === 'role-form' ? ' register-panel--form' : ''}`}
+          className={`register-panel reveal${step === 'role-form' ? ' register-panel--form' : ''}`}
           aria-label="Registro de usuario"
         >
           {step === 'select-role' ? (
             <>
               <div className="register-role-grid">
-                {ROLE_OPTIONS.map((role) => {
+                {ROLE_OPTIONS.map((role, index) => {
                   const isSelected = selectedRole === role.key
 
                   return (
                     <button
                       key={role.key}
                       type="button"
-                      className={`register-role-card${isSelected ? ' is-selected' : ''}`}
+                      className={`register-role-card reveal ${getRevealDelayClass(index)}${isSelected ? ' is-selected' : ''}`}
                       onClick={() => handleSelectRole(role.key)}
                       aria-pressed={isSelected}
                     >
@@ -228,23 +248,22 @@ function RegisterPage() {
                 })}
               </div>
 
-              <button type="button" className="btn btn-primary w-100 mt-3" onClick={handleNextStep}>
+              <button type="button" className="btn btn-primary w-100 mt-3 reveal reveal--delay-3" onClick={handleNextStep}>
                 Siguiente
               </button>
             </>
           ) : (
             <>
-              <header className="register-form-header">
-                <p className="register-form-role">{selectedRoleLabel}</p>
+              <header className="register-form-header reveal">
                 <h1>{currentForm.title}</h1>
                 <button type="button" className="register-change-role" onClick={handleBackToRoles}>
                   Cambiar tipo de cuenta
                 </button>
               </header>
 
-              <form className="register-form" onSubmit={handleSubmit}>
+              <form className="register-form reveal reveal--delay-1" onSubmit={handleSubmit}>
                 <div className="register-form-grid">
-                  {currentForm.fields.map((field) => {
+                  {currentForm.fields.map((field, index) => {
                     if (selectedRole === 'alumno' && field.name === 'centro') {
                       return (
                         <input
@@ -253,7 +272,7 @@ function RegisterPage() {
                           type="text"
                           list="centros-list"
                           placeholder="Busca o escribe el centro"
-                          className="form-control"
+                          className={`form-control reveal ${getRevealDelayClass(index)}`}
                           autoComplete="off"
                           value={currentFormValues[field.name]}
                           onChange={handleFieldChange}
@@ -268,7 +287,7 @@ function RegisterPage() {
                         name={field.name}
                         type={field.type}
                         placeholder={field.placeholder}
-                        className="form-control"
+                        className={`form-control reveal ${getRevealDelayClass(index)}`}
                         autoComplete={field.autoComplete}
                         pattern={field.pattern}
                         title={field.title}
@@ -288,16 +307,16 @@ function RegisterPage() {
                   </datalist>
                 ) : null}
 
-                {error ? <p className="alert alert-danger py-2 mb-0 mt-2">{error}</p> : null}
+                {error ? <p className="alert alert-danger py-2 mb-0 mt-2 reveal reveal--delay-2">{error}</p> : null}
 
-                <button type="submit" className="btn btn-primary w-100 mt-3" disabled={loading}>
+                <button type="submit" className="btn btn-primary w-100 mt-3 reveal reveal--delay-3" disabled={loading}>
                   {loading ? 'Creando cuenta...' : 'Crear cuenta'}
                 </button>
               </form>
             </>
           )}
 
-          <p className="register-link-text">
+          <p className="register-link-text reveal reveal--delay-3">
             ¿Ya tienes una cuenta? <Link to="/login">Inicia Sesión</Link>
           </p>
         </section>

@@ -29,6 +29,23 @@ function ExploradorPage() {
     : centros
 
   useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal--visible')
+          }
+        })
+      },
+      { threshold: 0.1 }
+    )
+
+    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element))
+
+    return () => observer.disconnect()
+  }, [activeTab, loadingVacantes, vacantes, loadingDirectorio, centrosFiltrados, filtroCentroMunicipio])
+
+  useEffect(() => {
     let active = true
     setLoadingVacantes(true)
 
@@ -64,12 +81,16 @@ function ExploradorPage() {
   }
 
   const hayFiltros = filtros.ciclo || filtros.modalidad || filtros.municipio
+  const getRevealDelayClass = (index) => {
+    const delays = ['', 'reveal--delay-1', 'reveal--delay-2', 'reveal--delay-3']
+    return delays[index % delays.length]
+  }
 
   return (
     <div className="explorador-page">
       <header className="login-topbar">
         <div className="brand-wrap">
-          <img className="brand-logo" src={dualConnectLogo} alt="DualConnect" />
+          <Link to="/"><img className="brand-logo" src={dualConnectLogo} alt="DualConnect" /></Link>
         </div>
         <nav className="explorador-nav">
           <Link to="/login" className="explorador-nav__link">Iniciar sesión</Link>
@@ -78,12 +99,12 @@ function ExploradorPage() {
       </header>
 
       <main className="explorador-main">
-        <section className="explorador-hero">
+        <section className="explorador-hero reveal">
           <h1>Explorador de Prácticas</h1>
           <p>Consulta vacantes y centros colaboradores sin necesidad de registrarte.</p>
         </section>
 
-        <nav aria-label="Secciones del explorador">
+        <nav aria-label="Secciones del explorador" className="reveal reveal--delay-1">
           <div className="nav nav-tabs mb-3">
             <button
               type="button"
@@ -104,7 +125,7 @@ function ExploradorPage() {
 
         {activeTab === 'vacantes' && (
           <div className="explorador-content">
-            <div className="alumno-filtros">
+            <div className="alumno-filtros reveal reveal--delay-1">
               <div className="alumno-filtros__selects">
                 <select name="ciclo" className="form-select form-select-sm" value={filtros.ciclo} onChange={handleFiltroChange}>
                   <option value="">Todos los ciclos</option>
@@ -139,8 +160,8 @@ function ExploradorPage() {
               <p className="text-muted fst-italic py-2">No hay vacantes disponibles con esos filtros.</p>
             ) : (
               <div className="explorador-list">
-                {vacantes.map((vacante) => (
-                  <article key={vacante.id} className="explorador-card">
+                {vacantes.map((vacante, index) => (
+                  <article key={vacante.id} className={`explorador-card reveal ${getRevealDelayClass(index)}`}>
                     <div className="explorador-card__body">
                       <h2>{vacante.titulo}</h2>
                       <p className="explorador-card__meta">
@@ -174,7 +195,7 @@ function ExploradorPage() {
 
         {activeTab === 'directorio' && (
           <div className="explorador-content">
-            <div className="explorador-directorio__filtro">
+            <div className="explorador-directorio__filtro reveal reveal--delay-1">
               <select
                 className="form-select form-select-sm"
                 style={{ maxWidth: '220px' }}
@@ -197,8 +218,8 @@ function ExploradorPage() {
               <p className="text-muted fst-italic py-2">No hay centros disponibles.</p>
             ) : (
               <div className="explorador-list">
-                {centrosFiltrados.map((centro) => (
-                  <article key={centro.id} className="explorador-centro-card">
+                {centrosFiltrados.map((centro, index) => (
+                  <article key={centro.id} className={`explorador-centro-card reveal ${getRevealDelayClass(index)}`}>
                     <div className="explorador-centro-card__header">
                       <div>
                         <h2>{centro.nombre}</h2>
