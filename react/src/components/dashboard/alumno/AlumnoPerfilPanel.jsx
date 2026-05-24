@@ -133,26 +133,6 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
     e.target.value = ''
   }
 
-  const handleCancelPendingFoto = () => {
-    if (pendingFotoPreviewUrl) {
-      URL.revokeObjectURL(pendingFotoPreviewUrl)
-    }
-
-    setPendingFotoFile(null)
-    setPendingFotoPreviewUrl(null)
-    setFotoUrl(persistedFotoUrl)
-  }
-
-  const handleCancelChanges = () => {
-    handleCancelPendingFoto()
-    setFormData(normalizeFormData(perfil))
-    setCvSubido(Boolean(perfil?.cv_url))
-    setShowCvUploadSuccess(false)
-    setPendingCvFile(null)
-    setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
-    setEditingFields({})
-  }
-
   const enableFieldEdit = (fieldName) => {
     setEditingFields((current) => ({ ...current, [fieldName]: true }))
   }
@@ -445,14 +425,6 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
         {showCvUploadSuccess ? <span className="role-panel__cv-success">✓ Subido correctamente</span> : null}
 
         <div className="alumno-profile-photo-actions">
-          <button
-            type="button"
-            className="btn btn-outline-secondary btn-sm"
-            onClick={handleCancelChanges}
-            disabled={saving}
-          >
-            Cancelar
-          </button>
           <button
             type="button"
             className="btn btn-success btn-sm"
