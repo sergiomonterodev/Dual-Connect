@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import api from '../../../services/api'
 import lapizIcon from '../../../assets/lapiz.png'
+import papeleraIcon from '../../../assets/papelera.png'
 
 function initialsFromPerfil(perfil) {
   const fullName = [perfil?.nombre, perfil?.apellidos].filter(Boolean).join(' ').trim()
@@ -43,7 +44,15 @@ function fileNameFromUrl(url) {
   }
 }
 
-function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }) {
+function fileNameFromPerfil(perfil) {
+  if (perfil?.cv_file_name) {
+    return perfil.cv_file_name
+  }
+
+  return fileNameFromUrl(perfil?.cv_url)
+}
+
+function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv, onRemoveCv }, ref) {
   const panelRef = useRef(null)
   const preserveNextServerCvFileNameSyncRef = useRef(false)
   const [formData, setFormData] = useState(normalizeFormData(perfil))
@@ -52,7 +61,9 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
   const [cvSubido, setCvSubido] = useState(Boolean(perfil?.cv_url))
   const [showCvUploadSuccess, setShowCvUploadSuccess] = useState(false)
   const [pendingCvFile, setPendingCvFile] = useState(null)
-  const [uploadedCvFileName, setUploadedCvFileName] = useState(fileNameFromUrl(perfil?.cv_url))
+  const [uploadedCvFileName, setUploadedCvFileName] = useState(fileNameFromPerfil(perfil))
+  const [isRemoveCvConfirmOpen, setIsRemoveCvConfirmOpen] = useState(false)
+  const [removingCv, setRemovingCv] = useState(false)
   const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
   const [persistedFotoUrl, setPersistedFotoUrl] = useState(perfil?.foto_url || null)
   const [pendingFotoFile, setPendingFotoFile] = useState(null)
@@ -79,10 +90,12 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
     setCvSubido(Boolean(perfil?.cv_url))
     setShowCvUploadSuccess(false)
     setPendingCvFile(null)
+    setIsRemoveCvConfirmOpen(false)
+    setRemovingCv(false)
     if (preserveNextServerCvFileNameSyncRef.current) {
       preserveNextServerCvFileNameSyncRef.current = false
     } else {
-      setUploadedCvFileName(fileNameFromUrl(perfil?.cv_url))
+      setUploadedCvFileName(fileNameFromPerfil(perfil))
     }
     setEditingFields({})
   }, [perfil])
@@ -145,7 +158,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
 
   const handleSaveAllChanges = async () => {
     if (!hasProfileChanges && !hasPendingFotoChange && !hasPendingCvChange) {
-      return
+      return true
     }
 
     try {
@@ -196,8 +209,10 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
       }
 
       setEditingFields({})
+      return true
     } catch {
       // Keep pending changes so user can retry.
+      return false
     } finally {
       setSaving(false)
     }
@@ -208,6 +223,67 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
       setPendingCvFile(e.target.files[0])
       setShowCvUploadSuccess(true)
       e.target.value = ''
+    }
+  }
+
+  const handleOpenRemoveCvConfirm = () => {
+    if (saving || removingCv) {
+      return
+    }
+
+    setIsRemoveCvConfirmOpen(true)
+  }
+
+  const handleCloseRemoveCvConfirm = () => {
+    if (removingCv) {
+      return
+    }
+
+    setIsRemoveCvConfirmOpen(false)
+  }
+
+  const handleConfirmRemoveCv = async () => {
+    if (removingCv) {
+      return
+    }
+
+    const hadServerCv = Boolean(perfil?.cv_url)
+
+    if (hasPendingCvChange) {
+      setPendingCvFile(null)
+      setShowCvUploadSuccess(false)
+    }
+
+    if (!hadServerCv) {
+      setCvSubido(false)
+      setUploadedCvFileName('')
+      setIsRemoveCvConfirmOpen(false)
+      return
+    }
+
+    try {
+      setRemovingCv(true)
+
+      let removed = false
+
+      if (onRemoveCv) {
+        removed = await onRemoveCv()
+      } else {
+        await api.delete('/alumno/perfil/cv')
+        removed = true
+      }
+
+      if (!removed) {
+        return
+      }
+
+      setCvSubido(false)
+      setUploadedCvFileName('')
+      setShowCvUploadSuccess(false)
+      setPendingCvFile(null)
+      setIsRemoveCvConfirmOpen(false)
+    } finally {
+      setRemovingCv(false)
     }
   }
 
@@ -246,6 +322,13 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
     () => Object.keys(baseFormData).some((key) => formData[key] !== baseFormData[key]),
     [formData, baseFormData],
   )
+  const hasUnsavedChanges = hasProfileChanges || hasPendingFotoChange || hasPendingCvChange
+
+  useImperativeHandle(ref, () => ({
+    hasUnsavedChanges: () => hasUnsavedChanges,
+    isSaving: () => saving,
+    saveChanges: handleSaveAllChanges,
+  }), [hasUnsavedChanges, saving, handleSaveAllChanges])
 
   return (
     <section className="role-panel" ref={panelRef}>
@@ -410,6 +493,17 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
                 Cambiar CV
                 <input type="file" accept=".pdf,.doc,.docx" style={{ display: 'none' }} onChange={handleCvChange} />
               </label>
+
+              <button
+                type="button"
+                className="role-panel__cv-remove-btn"
+                onClick={handleOpenRemoveCvConfirm}
+                disabled={saving || removingCv}
+                aria-label="Quitar CV"
+                title="Quitar CV"
+              >
+                <img src={papeleraIcon} alt="" className="role-panel__cv-remove-icon" />
+              </button>
             </div>
           </div>
         ) : (
@@ -435,8 +529,39 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
           </button>
         </div>
       </div>
+
+      {isRemoveCvConfirmOpen && (
+        <div className="alumno-profile-cv-confirm-backdrop" onClick={handleCloseRemoveCvConfirm}>
+          <div className="empresa-modal alumno-profile-cv-confirm" onClick={(event) => event.stopPropagation()}>
+            <div className="empresa-modal__header">
+              <h2>Quitar CV</h2>
+            </div>
+            <p className="alumno-profile-cv-confirm__text">
+              ¿Seguro que quieres quitar tu documento del currículum? Esta acción eliminará el archivo actual.
+            </p>
+            <div className="empresa-modal__actions">
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                onClick={handleCloseRemoveCvConfirm}
+                disabled={removingCv}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={handleConfirmRemoveCv}
+                disabled={removingCv}
+              >
+                {removingCv ? 'Quitando...' : 'Sí, quitar CV'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
 
-export default AlumnoPerfilPanel
+export default forwardRef(AlumnoPerfilPanel)

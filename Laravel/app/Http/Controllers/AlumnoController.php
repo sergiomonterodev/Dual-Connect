@@ -9,6 +9,8 @@ use App\Models\Vacante;
 use App\Models\VacanteGuardada;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AlumnoController extends Controller
 {
@@ -32,6 +34,22 @@ class AlumnoController extends Controller
         }
 
         return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+    }
+
+    private function cvFileName(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        $fileName = basename($normalizedPath);
+
+        if ($fileName === '' || $fileName === '.') {
+            return null;
+        }
+
+        return rawurldecode($fileName);
     }
 
     public function dashboard(Request $request): JsonResponse
@@ -160,6 +178,7 @@ class AlumnoController extends Controller
                 'centro' => $alumno->centro?->nombre ?? '-',
                 'ciclo' => $alumno->ciclo?->nombre ?? '-',
                 'cv_url' => $this->publicStorageUrl($request, $alumno->cv_url),
+                'cv_file_name' => $this->cvFileName($alumno->cv_url),
             ],
             'mis_candidaturas' => $misCandidaturas,
             'vacantes_sugeridas' => $vacantesSugeridas,
@@ -370,6 +389,7 @@ class AlumnoController extends Controller
                 'centro'        => $alumno->centro?->nombre ?? '-',
                 'ciclo'         => $alumno->ciclo?->nombre ?? '-',
                 'cv_url'        => $this->publicStorageUrl($request, $alumno->cv_url),
+                'cv_file_name'  => $this->cvFileName($alumno->cv_url),
             ],
         ]);
     }
@@ -388,7 +408,30 @@ class AlumnoController extends Controller
             'cv' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
         ]);
 
-        $path = $request->file('cv')->store('cvs', 'public');
+        if ($alumno->cv_url) {
+            $oldCvPath = parse_url($alumno->cv_url, PHP_URL_PATH) ?: $alumno->cv_url;
+            $oldCvPath = ltrim($oldCvPath, '/');
+
+            if (str_starts_with($oldCvPath, 'storage/')) {
+                $oldCvPath = substr($oldCvPath, strlen('storage/'));
+            }
+
+            if ($oldCvPath !== '' && Storage::disk('public')->exists($oldCvPath)) {
+                Storage::disk('public')->delete($oldCvPath);
+            }
+        }
+
+        $originalName = pathinfo($request->file('cv')->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeBaseName = Str::slug($originalName, '-');
+        if ($safeBaseName === '') {
+            $safeBaseName = 'curriculum';
+        }
+
+        $extension = strtolower($request->file('cv')->getClientOriginalExtension() ?: $request->file('cv')->extension());
+        $fileName = $safeBaseName . '.' . $extension;
+        $directory = 'cvs/alumno_' . $alumno->id_alumno;
+
+        $path = $request->file('cv')->storeAs($directory, $fileName, 'public');
         $url = $this->publicStorageUrl($request, $path);
 
         $alumno->update(['cv_url' => $url]);
@@ -396,6 +439,39 @@ class AlumnoController extends Controller
         return response()->json([
             'message' => 'CV subido correctamente.',
             'cv_url'  => $url,
+            'cv_file_name' => $this->cvFileName($path),
+        ]);
+    }
+
+    public function deleteCv(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        if ($alumno->cv_url) {
+            $cvPath = parse_url($alumno->cv_url, PHP_URL_PATH) ?: $alumno->cv_url;
+            $cvPath = ltrim($cvPath, '/');
+
+            if (str_starts_with($cvPath, 'storage/')) {
+                $cvPath = substr($cvPath, strlen('storage/'));
+            }
+
+            if ($cvPath !== '' && Storage::disk('public')->exists($cvPath)) {
+                Storage::disk('public')->delete($cvPath);
+            }
+        }
+
+        $alumno->update(['cv_url' => null]);
+
+        return response()->json([
+            'message' => 'CV eliminado correctamente.',
+            'cv_url'  => null,
+            'cv_file_name' => null,
         ]);
     }
 

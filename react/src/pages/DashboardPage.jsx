@@ -274,9 +274,25 @@ function DashboardPage() {
       const response = await api.post('/alumno/perfil/cv', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
-      setAlumnoPerfil((current) => ({ ...current, cv_url: response.data.cv_url }))
+      setAlumnoPerfil((current) => ({
+        ...current,
+        cv_url: response.data.cv_url,
+        cv_file_name: response.data.cv_file_name || file.name,
+      }))
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo subir el CV.')
+    }
+  }
+
+  const handleRemoveCv = async () => {
+    try {
+      setError('')
+      await api.delete('/alumno/perfil/cv')
+      setAlumnoPerfil((current) => ({ ...current, cv_url: null, cv_file_name: null }))
+      return true
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo eliminar el CV.')
+      return false
     }
   }
 
@@ -447,6 +463,7 @@ function DashboardPage() {
           onUpdatePerfil={handleUpdatePerfil}
           onFotoUpdated={handleAlumnoFotoUpdated}
           onUploadCv={handleUploadCv}
+          onRemoveCv={handleRemoveCv}
           onCrearEntrada={handleCrearEntrada}
           onUpdateEntrada={handleUpdateEntrada}
           onDeleteEntrada={handleDeleteEntrada}
