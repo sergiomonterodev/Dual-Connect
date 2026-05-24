@@ -2102,6 +2102,28 @@
   gap: 10px;
 }
 
+.alumno-profile-close-confirm {
+  width: min(520px, calc(100% - 32px));
+  margin-top: 0;
+  z-index: 2101;
+}
+
+.alumno-profile-close-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 24, 40, 0.28);
+}
+
+.alumno-profile-close-confirm__text {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 .empresa-vacancy-form label {
   display: grid;
   gap: 6px;
@@ -3784,6 +3806,10 @@
 [data-theme="dark"] .empresa-profile-dropdown__summary {
   background: var(--color-bg-shell);
   color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .alumno-profile-close-confirm__text {
+  color: var(--color-text-secondary);
 }
 
 [data-theme="dark"] .empresa-management-card {

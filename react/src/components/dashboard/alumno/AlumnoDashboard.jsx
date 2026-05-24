@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import AlumnoSidebar from '../../sidebar/AlumnoSidebar'
 import AlumnoTopbar from './AlumnoTopbar'
 import AlumnoPerfilPanel from './AlumnoPerfilPanel'
@@ -28,9 +28,42 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
   const [activeTab, setActiveTab] = useState('vacantes')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
+  const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
+  const profilePanelRef = useRef(null)
 
   const toggleVacancyDetails = (vacancyId) => {
     setExpandedVacancyId((current) => (current === vacancyId ? null : vacancyId))
+  }
+
+  const attemptCloseProfileModal = () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    if (profilePanelRef.current?.hasUnsavedChanges?.()) {
+      setIsCloseConfirmOpen(true)
+      return
+    }
+
+    setIsCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleDiscardChangesAndClose = () => {
+    setIsCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleSaveChangesAndClose = async () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    const saved = await profilePanelRef.current?.saveChanges?.()
+    if (saved) {
+      setIsCloseConfirmOpen(false)
+      setIsProfileModalOpen(false)
+    }
   }
 
   return (
@@ -117,14 +150,14 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
           </div>
 
           {isProfileModalOpen && (
-            <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+            <div className="empresa-modal-backdrop" onClick={attemptCloseProfileModal}>
               <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
                 <div className="empresa-modal__header">
                   <h2>Tu Perfil</h2>
                   <button
                     type="button"
                     className="empresa-modal__close alumno-profile-modal__close"
-                    onClick={() => setIsProfileModalOpen(false)}
+                    onClick={attemptCloseProfileModal}
                     aria-label="Cerrar"
                   >
                     &times;
@@ -132,12 +165,42 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                 </div>
 
                 <AlumnoPerfilPanel
+                  ref={profilePanelRef}
                   perfil={perfil}
                   onUpdatePerfil={onUpdatePerfil}
                   onFotoUpdated={onFotoUpdated}
                   onUploadCv={onUploadCv}
                 />
               </div>
+
+              {isCloseConfirmOpen && (
+                <div className="alumno-profile-close-confirm-backdrop" onClick={(event) => event.stopPropagation()}>
+                  <div className="empresa-modal alumno-profile-close-confirm" onClick={(event) => event.stopPropagation()}>
+                    <div className="empresa-modal__header">
+                      <h2>Cambios sin guardar</h2>
+                    </div>
+                    <p className="alumno-profile-close-confirm__text">
+                      Tienes cambios pendientes en tu perfil. ¿Quieres descartarlos o guardarlos antes de salir?
+                    </p>
+                    <div className="empresa-modal__actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm"
+                        onClick={handleDiscardChangesAndClose}
+                      >
+                        Descartar cambios
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={handleSaveChangesAndClose}
+                      >
+                        Guardar cambios
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import api from '../../../services/api'
 import lapizIcon from '../../../assets/lapiz.png'
 
@@ -43,7 +43,7 @@ function fileNameFromUrl(url) {
   }
 }
 
-function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }) {
+function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }, ref) {
   const panelRef = useRef(null)
   const preserveNextServerCvFileNameSyncRef = useRef(false)
   const [formData, setFormData] = useState(normalizeFormData(perfil))
@@ -145,7 +145,7 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
 
   const handleSaveAllChanges = async () => {
     if (!hasProfileChanges && !hasPendingFotoChange && !hasPendingCvChange) {
-      return
+      return true
     }
 
     try {
@@ -196,8 +196,10 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
       }
 
       setEditingFields({})
+      return true
     } catch {
       // Keep pending changes so user can retry.
+      return false
     } finally {
       setSaving(false)
     }
@@ -246,6 +248,13 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
     () => Object.keys(baseFormData).some((key) => formData[key] !== baseFormData[key]),
     [formData, baseFormData],
   )
+  const hasUnsavedChanges = hasProfileChanges || hasPendingFotoChange || hasPendingCvChange
+
+  useImperativeHandle(ref, () => ({
+    hasUnsavedChanges: () => hasUnsavedChanges,
+    isSaving: () => saving,
+    saveChanges: handleSaveAllChanges,
+  }), [hasUnsavedChanges, saving, handleSaveAllChanges])
 
   return (
     <section className="role-panel" ref={panelRef}>
@@ -439,4 +448,4 @@ function AlumnoPerfilPanel({ perfil, onUpdatePerfil, onFotoUpdated, onUploadCv }
   )
 }
 
-export default AlumnoPerfilPanel
+export default forwardRef(AlumnoPerfilPanel)
