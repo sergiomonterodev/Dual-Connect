@@ -949,6 +949,37 @@
   align-items: center;
 }
 
+.role-panel__cv-remove-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d96f6f;
+  border-radius: 8px;
+  background: #fff6f6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.role-panel__cv-remove-btn:hover:not(:disabled) {
+  background: #ffe8e8;
+  border-color: #cc4f4f;
+  transform: translateY(-1px);
+}
+
+.role-panel__cv-remove-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.role-panel__cv-remove-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .role-panel__cv-file-name {
   color: #41557f;
   font-size: 13px;
@@ -2118,6 +2149,27 @@
 }
 
 .alumno-profile-close-confirm__text {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.alumno-profile-cv-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2102;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 24, 40, 0.32);
+}
+
+.alumno-profile-cv-confirm {
+  width: min(520px, calc(100% - 32px));
+  margin-top: 0;
+}
+
+.alumno-profile-cv-confirm__text {
   margin: 0 0 14px;
   color: #475569;
   font-size: 14px;
@@ -3812,6 +3864,10 @@
   color: var(--color-text-secondary);
 }
 
+[data-theme="dark"] .alumno-profile-cv-confirm__text {
+  color: var(--color-text-secondary);
+}
+
 [data-theme="dark"] .empresa-management-card {
   background: var(--color-bg-card);
   border-color: var(--color-border-card);
@@ -4153,6 +4209,16 @@
 
 [data-theme="dark"] .role-panel__cv-file-name {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .role-panel__cv-remove-btn {
+  background: rgba(217, 111, 111, 0.16);
+  border-color: #ad4c4c;
+}
+
+[data-theme="dark"] .role-panel__cv-remove-btn:hover:not(:disabled) {
+  background: rgba(217, 111, 111, 0.24);
+  border-color: #c76161;
 }
 
 [data-theme="dark"] .role-panel__cv-file-name--link:hover {

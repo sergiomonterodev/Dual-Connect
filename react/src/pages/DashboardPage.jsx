@@ -280,6 +280,18 @@ function DashboardPage() {
     }
   }
 
+  const handleRemoveCv = async () => {
+    try {
+      setError('')
+      await api.delete('/alumno/perfil/cv')
+      setAlumnoPerfil((current) => ({ ...current, cv_url: null }))
+      return true
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo eliminar el CV.')
+      return false
+    }
+  }
+
   const handleAlumnoFotoUpdated = (fotoUrl) => {
     setAlumnoPerfil((current) => ({
       ...(current || {}),
@@ -447,6 +459,7 @@ function DashboardPage() {
           onUpdatePerfil={handleUpdatePerfil}
           onFotoUpdated={handleAlumnoFotoUpdated}
           onUploadCv={handleUploadCv}
+          onRemoveCv={handleRemoveCv}
           onCrearEntrada={handleCrearEntrada}
           onUpdateEntrada={handleUpdateEntrada}
           onDeleteEntrada={handleDeleteEntrada}

@@ -9,6 +9,7 @@ use App\Models\Vacante;
 use App\Models\VacanteGuardada;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AlumnoController extends Controller
 {
@@ -396,6 +397,37 @@ class AlumnoController extends Controller
         return response()->json([
             'message' => 'CV subido correctamente.',
             'cv_url'  => $url,
+        ]);
+    }
+
+    public function deleteCv(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $alumno = $usuario->alumno;
+
+        if (! $alumno) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de alumno.'], 403);
+        }
+
+        if ($alumno->cv_url) {
+            $cvPath = parse_url($alumno->cv_url, PHP_URL_PATH) ?: $alumno->cv_url;
+            $cvPath = ltrim($cvPath, '/');
+
+            if (str_starts_with($cvPath, 'storage/')) {
+                $cvPath = substr($cvPath, strlen('storage/'));
+            }
+
+            if ($cvPath !== '' && Storage::disk('public')->exists($cvPath)) {
+                Storage::disk('public')->delete($cvPath);
+            }
+        }
+
+        $alumno->update(['cv_url' => null]);
+
+        return response()->json([
+            'message' => 'CV eliminado correctamente.',
+            'cv_url'  => null,
         ]);
     }
 
