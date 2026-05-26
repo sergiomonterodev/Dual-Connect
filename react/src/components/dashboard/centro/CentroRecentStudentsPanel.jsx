@@ -118,28 +118,20 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
                   <th>Curso</th>
                   <th>Disponibilidad</th>
                   <th>Municipio</th>
-                  <th className="text-end">Diario</th>
+                  <th className="text-end">Detalles</th>
                 </tr>
               </thead>
               <tbody>
                 {alumnosPagina.map((alumno) => (
                   <tr key={alumno.id}>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-link p-0 text-start"
-                        onClick={() => openDiarioModal(alumno)}
-                      >
-                        {alumno.nombre}
-                      </button>
-                    </td>
+                    <td>{alumno.nombre}</td>
                     <td>{alumno.ciclo}</td>
                     <td>{alumno.curso}</td>
                     <td>{alumno.disponibilidad}</td>
                     <td>{alumno.municipio || '-'}</td>
                     <td className="text-end">
                       <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => openDiarioModal(alumno)}>
-                        Ver diario
+                        Ver detalles
                       </button>
                     </td>
                   </tr>
