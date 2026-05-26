@@ -192,6 +192,11 @@ function DashboardPage() {
     }
   }
 
+  const handleGetCentroAlumnoDiario = async (alumnoId) => {
+    const response = await api.get(`/centro/alumnos/${alumnoId}/diario`)
+    return response.data
+  }
+
   const handleUpdateCentroPerfil = async (formData) => {
     try {
       setError('')
@@ -401,8 +406,10 @@ function DashboardPage() {
     setPendingApplyVacancyId(null)
   }
 
-  const userName = user?.nombre || 'Empresa'
   const userRole = user?.rol || 'usuario'
+  const userName = userRole === 'centro'
+    ? (centroPerfil?.nombre || user?.nombre || 'Centro')
+    : (user?.nombre || 'Empresa')
   const greeting = buildGreeting()
 
   if (userRole === 'admin') {
@@ -436,6 +443,7 @@ function DashboardPage() {
         onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
         onCreateConvenio={handleCreateConvenio}
         onDeleteConvenio={handleDeleteConvenio}
+        onGetAlumnoDiario={handleGetCentroAlumnoDiario}
         onUpdatePerfil={handleUpdateCentroPerfil}
         onLogout={handleLogout}
       />

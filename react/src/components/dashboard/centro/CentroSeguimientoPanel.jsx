@@ -11,6 +11,7 @@ function initialsFromName(nombre) {
 
 function estadoBadgeClass(estado) {
   if (estado === 'En prácticas') return 'badge text-bg-success'
+  if (estado === 'Pendiente diario (min 4)') return 'badge text-bg-info text-dark'
   if (estado === 'Con candidaturas') return 'badge text-bg-warning text-dark'
   return 'badge text-bg-secondary'
 }
@@ -23,6 +24,7 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
     : alumnos
 
   const enPracticas = alumnos.filter((a) => a.estado === 'En prácticas').length
+  const pendienteDiario = alumnos.filter((a) => a.estado === 'Pendiente diario (min 4)').length
   const conCandidaturas = alumnos.filter((a) => a.estado === 'Con candidaturas').length
   const sinAsignar = alumnos.filter((a) => a.estado === 'Sin candidaturas').length
 
@@ -40,6 +42,10 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
             <div className="centro-seguimiento__stat">
               <span className="badge text-bg-success">{enPracticas}</span>
               <span>En prácticas</span>
+            </div>
+            <div className="centro-seguimiento__stat">
+              <span className="badge text-bg-info text-dark">{pendienteDiario}</span>
+              <span>Pendiente diario (min 4)</span>
             </div>
             <div className="centro-seguimiento__stat">
               <span className="badge text-bg-warning text-dark">{conCandidaturas}</span>
@@ -60,6 +66,7 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
             >
               <option value="">Todos los alumnos</option>
               <option value="En prácticas">En prácticas</option>
+              <option value="Pendiente diario (min 4)">Pendiente diario (min 4)</option>
               <option value="Con candidaturas">Con candidaturas</option>
               <option value="Sin candidaturas">Sin asignar</option>
             </select>
@@ -81,6 +88,11 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
                       {alumno.empresa_asignada && (
                         <p style={{ color: '#1a7a3c', fontWeight: 600, marginTop: '4px' }}>
                           {alumno.empresa_asignada.nombre} — {alumno.empresa_asignada.vacante_titulo}
+                        </p>
+                      )}
+                      {alumno.estado === 'Pendiente diario (min 4)' && (
+                        <p style={{ color: '#0b5880', fontWeight: 600, marginTop: '4px' }}>
+                          Entradas de diario: {alumno.entradas_diario || 0}/4
                         </p>
                       )}
                     </div>
