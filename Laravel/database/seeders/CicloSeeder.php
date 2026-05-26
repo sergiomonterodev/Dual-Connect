@@ -16,14 +16,14 @@ class CicloSeeder extends Seeder
         $ciclos = [
             ['nombre' => 'Técnico Superior en Desarrollo de Aplicaciones Web', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
             ['nombre' => 'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico Superior en Administración de Sistemas Informáticos', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico en Software', 'familia_profesional' => 'Informática', 'grado' => 'Medio'],
-            ['nombre' => 'Técnico Superior en Administración de Empresas', 'familia_profesional' => 'Administración', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico Superior en Gestión Comercial y Marketing', 'familia_profesional' => 'Administración', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico en Operaciones de Laboratorio', 'familia_profesional' => 'Química', 'grado' => 'Medio'],
-            ['nombre' => 'Técnico Superior en Análisis y Control de Calidad', 'familia_profesional' => 'Química', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico Superior en Dirección de Cocina', 'familia_profesional' => 'Hostelería', 'grado' => 'Superior'],
-            ['nombre' => 'Técnico en Gestión de Alojamiento', 'familia_profesional' => 'Hostelería', 'grado' => 'Medio']
+            ['nombre' => 'Técnico Superior en Administración de Sistemas Informáticos en Red', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
+            ['nombre' => 'Técnico en Sistemas Microinformáticos y Redes', 'familia_profesional' => 'Informática', 'grado' => 'Medio'],
+            ['nombre' => 'Técnico Superior en Ciberseguridad en Entornos de las Tecnologías de la Información', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
+            ['nombre' => 'Técnico Superior en Inteligencia Artificial y Big Data', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
+            ['nombre' => 'Técnico Superior en Desarrollo de Videojuegos y Realidad Virtual', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
+            ['nombre' => 'Técnico en Comercialización de Productos Informáticos', 'familia_profesional' => 'Informática', 'grado' => 'Medio'],
+            ['nombre' => 'Técnico Superior en Cloud Computing y DevOps', 'familia_profesional' => 'Informática', 'grado' => 'Superior'],
+            ['nombre' => 'Técnico Superior en Analítica de Datos y Software Empresarial', 'familia_profesional' => 'Informática', 'grado' => 'Superior']
         ];
 
         foreach ($ciclos as $ciclo) {

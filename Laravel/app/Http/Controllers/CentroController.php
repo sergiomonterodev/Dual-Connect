@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\Candidatura;
 use App\Models\Convenio;
+use App\Models\EntradaDiario;
 use App\Models\Empresa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -198,6 +199,7 @@ class CentroController extends Controller
                 $alumnosEnPracticas = Candidatura::whereIn('id_alumno', $alumnoIds)
                     ->whereHas('vacante', fn($q) => $q->where('id_empresa', $convenio->id_empresa))
                     ->where('estado', 'Aceptada')
+                    ->whereHas('alumno', fn($q) => $q->has('entradasDiario', '>=', 4))
                     ->count();
 
                 return [
@@ -325,17 +327,21 @@ class CentroController extends Controller
                     ])
                     ->orderByDesc('fecha_solicitud'),
             ])
+            ->withCount('entradasDiario')
             ->orderBy('id_alumno')
             ->get()
             ->map(function ($alumno) {
                 $candidaturas = $alumno->candidaturas;
                 $aceptada = $candidaturas->firstWhere('estado', 'Aceptada');
+                $entradasDiario = (int) ($alumno->entradas_diario_count ?? 0);
 
                 $estado = 'Sin candidaturas';
                 $empresa_asignada = null;
 
                 if ($aceptada) {
-                    $estado = 'En prácticas';
+                    $estado = $entradasDiario >= 4
+                        ? 'En prácticas'
+                        : 'Pendiente diario (min 4)';
                     $empresa_asignada = [
                         'nombre' => $aceptada->vacante?->empresa?->nombre ?? '-',
                         'sector' => $aceptada->vacante?->empresa?->sector ?? '-',
@@ -354,6 +360,7 @@ class CentroController extends Controller
                     'curso' => $alumno->curso,
                     'municipio' => $alumno->municipio,
                     'disponibilidad' => $alumno->disponibilidad,
+                    'entradas_diario' => $entradasDiario,
                     'total_candidaturas' => $candidaturas->count(),
                     'estado' => $estado,
                     'empresa_asignada' => $empresa_asignada,
@@ -361,5 +368,49 @@ class CentroController extends Controller
             });
 
         return response()->json(['alumnos' => $alumnos]);
+    }
+
+    public function alumnoDiario(Request $request, Alumno $alumno): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (! $centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        if ((int) $alumno->id_centro !== (int) $centro->id_centro) {
+            return response()->json(['message' => 'No puedes consultar el diario de este alumno.'], 403);
+        }
+
+        $alumno->load([
+            'usuario:id_usuario,nombre,apellidos,email',
+            'ciclo:id_ciclo,nombre',
+        ]);
+
+        $entradas = EntradaDiario::where('id_alumno', $alumno->id_alumno)
+            ->orderByDesc('fecha')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($entrada) => [
+                'id' => $entrada->id_entrada,
+                'titulo' => $entrada->titulo,
+                'contenido' => $entrada->contenido,
+                'fecha' => $entrada->fecha,
+                'horas' => $entrada->horas,
+                'created_at' => $entrada->created_at?->format('Y-m-d H:i:s'),
+            ]);
+
+        return response()->json([
+            'alumno' => [
+                'id' => $alumno->id_alumno,
+                'nombre' => trim(($alumno->usuario?->nombre ?? '') . ' ' . ($alumno->usuario?->apellidos ?? '')),
+                'email' => $alumno->usuario?->email,
+                'ciclo' => $alumno->ciclo?->nombre ?? '-',
+                'curso' => $alumno->curso,
+            ],
+            'entradas' => $entradas,
+        ]);
     }
 }

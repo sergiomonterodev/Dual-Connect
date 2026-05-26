@@ -192,6 +192,11 @@ function DashboardPage() {
     }
   }
 
+  const handleGetCentroAlumnoDiario = async (alumnoId) => {
+    const response = await api.get(`/centro/alumnos/${alumnoId}/diario`)
+    return response.data
+  }
+
   const handleUpdateCentroPerfil = async (formData) => {
     try {
       setError('')
@@ -436,6 +441,7 @@ function DashboardPage() {
         onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
         onCreateConvenio={handleCreateConvenio}
         onDeleteConvenio={handleDeleteConvenio}
+        onGetAlumnoDiario={handleGetCentroAlumnoDiario}
         onUpdatePerfil={handleUpdateCentroPerfil}
         onLogout={handleLogout}
       />
