@@ -10,6 +10,8 @@ use Illuminate\Database\Seeder;
 
 class AlumnoSeeder extends Seeder
 {
+    private const TOTAL_CENTROS = 10;
+
     private const PERFILES = [
         ['sexo' => 'Hombre', 'foto' => 'Hombre01.png', 'curso' => '1º DAW', 'municipio' => 'Madrid'],
         ['sexo' => 'Hombre', 'foto' => 'Hombre02.png', 'curso' => '2º DAW', 'municipio' => 'Barcelona'],
@@ -39,7 +41,12 @@ class AlumnoSeeder extends Seeder
     public function run(): void
     {
         $usuariosAlumno = Usuario::where('rol', 'alumno')->orderBy('id_usuario')->limit(20)->get();
-        $centros = Centro::limit(10)->get();
+        $centros = Centro::orderBy('id_centro')->limit(self::TOTAL_CENTROS)->get();
+
+        if ($centros->isEmpty()) {
+            throw new \RuntimeException('No hay centros disponibles para asociar alumnos.');
+        }
+
         $ciclos = Ciclo::limit(10)->get();
         $disponibilidades = ['Jornada Completa', 'Media Jornada Mañana', 'Media Jornada Tarde', 'Flexible'];
 
@@ -48,7 +55,7 @@ class AlumnoSeeder extends Seeder
 
             Alumno::create([
                 'id_usuario' => $usuario->id_usuario,
-                'id_centro' => $centros[$index % 10]->id_centro,
+                'id_centro' => $centros[$index % $centros->count()]->id_centro,
                 'id_ciclo' => $ciclos[$index % 10]->id_ciclo,
                 'dni' => str_pad((string) ($index + 1), 8, '0', STR_PAD_LEFT) . chr(65 + ($index % 26)),
                 'sexo' => $perfil['sexo'],

@@ -9,12 +9,19 @@ use App\Models\Usuario;
 
 class CentroSeeder extends Seeder
 {
+    private const TOTAL_CENTROS = 10;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        $usuariosCentro = Usuario::where('rol', 'centro')->limit(10)->get();
+        $usuariosCentro = Usuario::where('rol', 'centro')->orderBy('id_usuario')->limit(self::TOTAL_CENTROS)->get();
+
+        if ($usuariosCentro->count() < self::TOTAL_CENTROS) {
+            throw new \RuntimeException('Se requieren al menos 10 usuarios con rol centro para ejecutar CentroSeeder.');
+        }
+
         $municipios = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Bilbao', 'Málaga', 'Murcia', 'Palma', 'Las Palmas', 'Alicante'];
 
         $centros = [
@@ -31,14 +38,16 @@ class CentroSeeder extends Seeder
         ];
 
         foreach ($centros as $index => $centro) {
-            Centro::create([
+            Centro::updateOrCreate([
                 'id_usuario' => $usuariosCentro[$index]->id_usuario,
+            ], [
                 'codigo_centro' => $centro['codigo_centro'],
                 'nombre' => $centro['nombre'],
                 'direccion' => $centro['direccion'],
                 'municipio' => $municipios[$index],
                 'telefono' => '9' . str_pad($index + 1, 8, '0', STR_PAD_LEFT),
-                'email' => 'info' . ($index + 1) . '@centro.com'
+                'email' => 'info' . ($index + 1) . '@centro.com',
+                'foto_url' => 'imagenes/centros/Centro' . str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) . '.png',
             ]);
         }
     }

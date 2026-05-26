@@ -18,7 +18,8 @@ class Centro extends Model
         'direccion',
         'municipio',
         'telefono',
-        'email'
+        'email',
+        'foto_url',
     ];
 
     /**

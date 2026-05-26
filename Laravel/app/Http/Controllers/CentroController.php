@@ -8,11 +8,34 @@ use App\Models\Convenio;
 use App\Models\Empresa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CentroController extends Controller
 {
-    public function dashboard(): JsonResponse
+    private function publicStorageUrl(Request $request, ?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        $normalizedPath = '/' . ltrim($normalizedPath, '/');
+
+        $encodedPath = implode('/', array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', ltrim($normalizedPath, '/')), static fn(string $segment): bool => $segment !== '')
+        ));
+        $normalizedPath = '/' . $encodedPath;
+
+        if (! str_starts_with($normalizedPath, '/storage/')) {
+            $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
+        }
+
+        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+    }
+
+    public function dashboard(Request $request): JsonResponse
     {
         /** @var \App\Models\Usuario $usuario */
         $usuario = auth()->user();
@@ -57,7 +80,7 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
-                'foto_url' => $usuario->foto_url,
+                'foto_url' => $this->publicStorageUrl($request, $centro->foto_url),
             ],
             'resumen' => [
                 'nombre' => $centro->nombre,
@@ -124,7 +147,7 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
-                'foto_url' => $usuario->foto_url,
+                'foto_url' => $this->publicStorageUrl($request, $centro->foto_url),
             ],
         ]);
     }
@@ -138,10 +161,19 @@ class CentroController extends Controller
             'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $path = $request->file('foto')->store('fotos', 'public');
-        $url = asset('storage/' . $path);
+        $centro = $usuario->centro;
 
-        $usuario->update(['foto_url' => $url]);
+        if (! $centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        $file = $request->file('foto');
+        $filename = 'centro_' . $centro->id_centro . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $path = $file->storeAs('imagenes/centros', $filename, 'public');
+
+        $centro->update(['foto_url' => $path]);
+
+        $url = $this->publicStorageUrl($request, $path);
 
         return response()->json(['message' => 'Foto actualizada.', 'foto_url' => $url]);
     }
