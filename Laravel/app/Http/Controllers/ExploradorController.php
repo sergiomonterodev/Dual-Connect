@@ -9,6 +9,28 @@ use Illuminate\Http\Request;
 
 class ExploradorController extends Controller
 {
+    private function publicStorageUrl(Request $request, ?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $normalizedPath = parse_url($path, PHP_URL_PATH) ?: $path;
+        $normalizedPath = '/' . ltrim($normalizedPath, '/');
+
+        $encodedPath = implode('/', array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', ltrim($normalizedPath, '/')), static fn(string $segment): bool => $segment !== '')
+        ));
+        $normalizedPath = '/' . $encodedPath;
+
+        if (! str_starts_with($normalizedPath, '/storage/')) {
+            $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
+        }
+
+        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+    }
+
     public function vacantes(Request $request): JsonResponse
     {
         $query = Vacante::query()
@@ -36,6 +58,9 @@ class ExploradorController extends Controller
             'id' => $v->id_vacante,
             'titulo' => $v->titulo,
             'empresa' => $v->empresa?->nombre ?? '-',
+            'empresa_logo_url' => $v->empresa?->nombre
+                ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $v->empresa->nombre . '.png')
+                : null,
             'sector' => $v->empresa?->sector ?? '-',
             'ciclo' => $v->ciclo?->nombre ?? '-',
             'municipio' => $v->municipio,
@@ -48,16 +73,18 @@ class ExploradorController extends Controller
         return response()->json(['vacantes' => $vacantes]);
     }
 
-    public function directorio(): JsonResponse
+    public function directorio(Request $request): JsonResponse
     {
-        $centros = Centro::with([
+        $centrosBase = Centro::with([
             'convenios' => fn($q) => $q->where('estado', 'Activo')
                 ->with('empresa:id_empresa,nombre,sector,municipio'),
             'alumnos' => fn($q) => $q->with('ciclo:id_ciclo,nombre'),
         ])
             ->orderBy('nombre')
-            ->get()
-            ->map(function ($centro) {
+            ->get();
+
+        $centros = $centrosBase
+            ->map(function ($centro) use ($request) {
                 $ciclos = $centro->alumnos
                     ->pluck('ciclo.nombre')
                     ->filter()
@@ -73,6 +100,7 @@ class ExploradorController extends Controller
                 return [
                     'id' => $centro->id_centro,
                     'nombre' => $centro->nombre,
+                    'logo_url' => $this->publicStorageUrl($request, $centro->foto_url),
                     'municipio' => $centro->municipio,
                     'codigo' => $centro->codigo_centro,
                     'ciclos' => $ciclos,
@@ -80,6 +108,46 @@ class ExploradorController extends Controller
                 ];
             });
 
-        return response()->json(['centros' => $centros]);
+        $empresas = $centrosBase
+            ->flatMap(function ($centro) {
+                $ciclosCentro = $centro->alumnos
+                    ->pluck('ciclo.nombre')
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                return $centro->convenios
+                    ->filter(fn($convenio) => $convenio->empresa !== null)
+                    ->map(fn($convenio) => [
+                        'id' => $convenio->empresa->id_empresa,
+                        'nombre' => $convenio->empresa->nombre,
+                        'sector' => $convenio->empresa->sector,
+                        'municipio' => $convenio->empresa->municipio,
+                        'centro' => $centro->nombre,
+                        'ciclos' => $ciclosCentro,
+                    ]);
+            })
+            ->groupBy('id')
+            ->map(function ($items) use ($request) {
+                $first = $items->first();
+
+                return [
+                    'id' => $first['id'],
+                    'nombre' => $first['nombre'],
+                    'sector' => $first['sector'],
+                    'municipio' => $first['municipio'],
+                    'logo_url' => $this->publicStorageUrl($request, 'imagenes/empresas/' . $first['nombre'] . '.png'),
+                    'centros' => $items->pluck('centro')->unique()->values(),
+                    'ciclos' => $items->flatMap(fn($item) => $item['ciclos'])->unique()->values(),
+                ];
+            })
+            ->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        return response()->json([
+            'centros' => $centros,
+            'empresas' => $empresas,
+        ]);
     }
 }

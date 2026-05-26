@@ -14,8 +14,10 @@ function ExploradorPage() {
   const [expandedId, setExpandedId] = useState(null)
 
   const [centros, setCentros] = useState([])
+  const [empresas, setEmpresas] = useState([])
   const [loadingDirectorio, setLoadingDirectorio] = useState(false)
   const [filtroCentroMunicipio, setFiltroCentroMunicipio] = useState('')
+  const [filtroEmpresaMunicipio, setFiltroEmpresaMunicipio] = useState('')
   const directorioLoaded = useRef(false)
 
   const ciclosDisponibles = [...new Set(vacantes.map((v) => v.ciclo))].filter(Boolean)
@@ -23,10 +25,15 @@ function ExploradorPage() {
   const municipiosDisponibles = [...new Set(vacantes.map((v) => v.municipio))].filter(Boolean)
 
   const municipiosCentros = [...new Set(centros.map((c) => c.municipio))].filter(Boolean).sort()
+  const municipiosEmpresas = [...new Set(empresas.map((e) => e.municipio))].filter(Boolean).sort()
 
   const centrosFiltrados = filtroCentroMunicipio
     ? centros.filter((c) => c.municipio === filtroCentroMunicipio)
     : centros
+
+  const empresasFiltradas = filtroEmpresaMunicipio
+    ? empresas.filter((e) => e.municipio === filtroEmpresaMunicipio)
+    : empresas
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -43,7 +50,7 @@ function ExploradorPage() {
     document.querySelectorAll('.reveal').forEach((element) => observer.observe(element))
 
     return () => observer.disconnect()
-  }, [activeTab, loadingVacantes, vacantes, loadingDirectorio, centrosFiltrados, filtroCentroMunicipio])
+  }, [activeTab, loadingVacantes, vacantes, loadingDirectorio, centrosFiltrados, empresasFiltradas, filtroCentroMunicipio, filtroEmpresaMunicipio])
 
   useEffect(() => {
     let active = true
@@ -64,12 +71,18 @@ function ExploradorPage() {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab)
-    if (tab === 'directorio' && !directorioLoaded.current) {
+    if ((tab === 'centros' || tab === 'empresas') && !directorioLoaded.current) {
       directorioLoaded.current = true
       setLoadingDirectorio(true)
       api.get('/explorador/directorio')
-        .then((res) => setCentros(res.data.centros))
-        .catch(() => setCentros([]))
+        .then((res) => {
+          setCentros(res.data.centros || [])
+          setEmpresas(res.data.empresas || [])
+        })
+        .catch(() => {
+          setCentros([])
+          setEmpresas([])
+        })
         .finally(() => setLoadingDirectorio(false))
     }
   }
@@ -115,10 +128,17 @@ function ExploradorPage() {
             </button>
             <button
               type="button"
-              className={`nav-link ${activeTab === 'directorio' ? 'active' : ''}`}
-              onClick={() => handleTabChange('directorio')}
+              className={`nav-link ${activeTab === 'centros' ? 'active' : ''}`}
+              onClick={() => handleTabChange('centros')}
             >
-              Centros y Empresas
+              Centros
+            </button>
+            <button
+              type="button"
+              className={`nav-link ${activeTab === 'empresas' ? 'active' : ''}`}
+              onClick={() => handleTabChange('empresas')}
+            >
+              Empresas
             </button>
           </div>
         </nav>
@@ -163,7 +183,20 @@ function ExploradorPage() {
                 {vacantes.map((vacante, index) => (
                   <article key={vacante.id} className={`explorador-card reveal ${getRevealDelayClass(index)}`}>
                     <div className="explorador-card__body">
-                      <h2>{vacante.titulo}</h2>
+                      <div className="alumno-vacante__empresa-row">
+                        {vacante.empresa_logo_url ? (
+                          <img
+                            className="alumno-vacante__empresa-logo"
+                            src={vacante.empresa_logo_url}
+                            alt={`Logo de ${vacante.empresa}`}
+                          />
+                        ) : (
+                          <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
+                            {vacante.empresa?.slice(0, 2)?.toUpperCase() || 'EM'}
+                          </span>
+                        )}
+                        <h2>{vacante.titulo}</h2>
+                      </div>
                       <p className="explorador-card__meta">
                         {vacante.empresa} · {vacante.sector} · {vacante.municipio}
                       </p>
@@ -193,7 +226,7 @@ function ExploradorPage() {
           </div>
         )}
 
-        {activeTab === 'directorio' && (
+        {activeTab === 'centros' && (
           <div className="explorador-content">
             <div className="explorador-directorio__filtro reveal reveal--delay-1">
               <select
@@ -222,7 +255,20 @@ function ExploradorPage() {
                   <article key={centro.id} className={`explorador-centro-card reveal ${getRevealDelayClass(index)}`}>
                     <div className="explorador-centro-card__header">
                       <div>
-                        <h2>{centro.nombre}</h2>
+                        <div className="alumno-vacante__empresa-row" style={{ marginBottom: '4px' }}>
+                          {centro.logo_url ? (
+                            <img
+                              className="alumno-vacante__empresa-logo"
+                              src={centro.logo_url}
+                              alt={`Logo de ${centro.nombre}`}
+                            />
+                          ) : (
+                            <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
+                              {centro.nombre?.slice(0, 2)?.toUpperCase() || 'CE'}
+                            </span>
+                          )}
+                          <h2>{centro.nombre}</h2>
+                        </div>
                         <p className="explorador-card__meta">{centro.municipio} · {centro.codigo}</p>
                       </div>
                       <div className="explorador-centro-card__counts">
@@ -252,6 +298,82 @@ function ExploradorPage() {
 
                     {centro.empresas.length === 0 && centro.ciclos.length === 0 && (
                       <p className="explorador-card__meta" style={{ marginTop: '10px' }}>Sin datos de colaboración aún.</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'empresas' && (
+          <div className="explorador-content">
+            <div className="explorador-directorio__filtro reveal reveal--delay-1">
+              <select
+                className="form-select form-select-sm"
+                style={{ maxWidth: '220px' }}
+                value={filtroEmpresaMunicipio}
+                onChange={(e) => setFiltroEmpresaMunicipio(e.target.value)}
+              >
+                <option value="">Todos los municipios</option>
+                {municipiosEmpresas.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              {!loadingDirectorio && (
+                <span className="alumno-filtros__count">
+                  {empresasFiltradas.length} empresa{empresasFiltradas.length !== 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+
+            {loadingDirectorio ? (
+              <p className="text-muted fst-italic py-2">Cargando empresas...</p>
+            ) : empresasFiltradas.length === 0 ? (
+              <p className="text-muted fst-italic py-2">No hay empresas disponibles.</p>
+            ) : (
+              <div className="explorador-list">
+                {empresasFiltradas.map((empresa, index) => (
+                  <article key={empresa.id} className={`explorador-centro-card reveal ${getRevealDelayClass(index)}`}>
+                    <div className="explorador-centro-card__header">
+                      <div>
+                        <div className="alumno-vacante__empresa-row" style={{ marginBottom: '4px' }}>
+                          {empresa.logo_url ? (
+                            <img
+                              className="alumno-vacante__empresa-logo"
+                              src={empresa.logo_url}
+                              alt={`Logo de ${empresa.nombre}`}
+                            />
+                          ) : (
+                            <span className="alumno-vacante__empresa-fallback" aria-hidden="true">
+                              {empresa.nombre?.slice(0, 2)?.toUpperCase() || 'EM'}
+                            </span>
+                          )}
+                          <h2>{empresa.nombre}</h2>
+                        </div>
+                        <p className="explorador-card__meta">{empresa.sector} · {empresa.municipio}</p>
+                      </div>
+                      <div className="explorador-centro-card__counts">
+                        <span>{empresa.centros.length} centro{empresa.centros.length !== 1 ? 's' : ''}</span>
+                        <span>{empresa.ciclos.length} ciclo{empresa.ciclos.length !== 1 ? 's' : ''}</span>
+                      </div>
+                    </div>
+
+                    {empresa.ciclos.length > 0 && (
+                      <div className="explorador-centro-card__ciclos">
+                        {empresa.ciclos.map((ciclo) => (
+                          <span key={ciclo} className="badge text-bg-secondary me-1">{ciclo}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    {empresa.centros.length > 0 && (
+                      <ul className="explorador-centro-card__empresas">
+                        {empresa.centros.map((centroNombre) => (
+                          <li key={centroNombre} className="explorador-empresa-item">
+                            <strong>{centroNombre}</strong>
+                            <span>Centro colaborador</span>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </article>
                 ))}
