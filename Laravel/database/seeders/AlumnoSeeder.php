@@ -11,28 +11,38 @@ use Illuminate\Database\Seeder;
 class AlumnoSeeder extends Seeder
 {
     private const TOTAL_CENTROS = 10;
+    private const CURSOS_INFORMATICA = [
+        '1º DAW',
+        '2º DAW',
+        '1º DAM',
+        '2º DAM',
+        '1º ASIR',
+        '2º ASIR',
+        '1º SMR',
+        '2º SMR',
+    ];
 
     private const PERFILES = [
-        ['sexo' => 'Hombre', 'foto' => 'Hombre01.png', 'curso' => '1º DAW', 'municipio' => 'Madrid'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre02.png', 'curso' => '2º DAW', 'municipio' => 'Barcelona'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre03.png', 'curso' => '1º DAM', 'municipio' => 'Valencia'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre04.png', 'curso' => '2º DAM', 'municipio' => 'Sevilla'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre05.png', 'curso' => '1º ASIR', 'municipio' => 'Bilbao'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre06.png', 'curso' => '2º ASIR', 'municipio' => 'Malaga'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre07.png', 'curso' => '1º SMR', 'municipio' => 'Murcia'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre08.png', 'curso' => '2º SMR', 'municipio' => 'Palma'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre09.png', 'curso' => '1º DAW', 'municipio' => 'Las Palmas'],
-        ['sexo' => 'Hombre', 'foto' => 'Hombre10.png', 'curso' => '2º DAM', 'municipio' => 'Alicante'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer01.png', 'curso' => '1º DAW', 'municipio' => 'Granada'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer02.png', 'curso' => '2º DAW', 'municipio' => 'Cordoba'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer03.png', 'curso' => '1º DAM', 'municipio' => 'Valladolid'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer04.png', 'curso' => '2º DAM', 'municipio' => 'Zaragoza'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer05.png', 'curso' => '1º ASIR', 'municipio' => 'Vigo'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer06.png', 'curso' => '2º ASIR', 'municipio' => 'Gijon'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer07.png', 'curso' => '1º SMR', 'municipio' => 'Santander'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer08.png', 'curso' => '2º SMR', 'municipio' => 'A Coruna'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer09.png', 'curso' => '1º DAW', 'municipio' => 'Cadiz'],
-        ['sexo' => 'Mujer', 'foto' => 'Mujer10.png', 'curso' => '2º DAM', 'municipio' => 'Salamanca'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre01.png', 'municipio' => 'Madrid'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre02.png', 'municipio' => 'Barcelona'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre03.png', 'municipio' => 'Valencia'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre04.png', 'municipio' => 'Sevilla'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre05.png', 'municipio' => 'Bilbao'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre06.png', 'municipio' => 'Malaga'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre07.png', 'municipio' => 'Murcia'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre08.png', 'municipio' => 'Palma'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre09.png', 'municipio' => 'Las Palmas'],
+        ['sexo' => 'Hombre', 'foto' => 'Hombre10.png', 'municipio' => 'Alicante'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer01.png', 'municipio' => 'Granada'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer02.png', 'municipio' => 'Cordoba'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer03.png', 'municipio' => 'Valladolid'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer04.png', 'municipio' => 'Zaragoza'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer05.png', 'municipio' => 'Vigo'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer06.png', 'municipio' => 'Gijon'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer07.png', 'municipio' => 'Santander'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer08.png', 'municipio' => 'A Coruna'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer09.png', 'municipio' => 'Cadiz'],
+        ['sexo' => 'Mujer', 'foto' => 'Mujer10.png', 'municipio' => 'Salamanca'],
     ];
 
     /**
@@ -47,7 +57,12 @@ class AlumnoSeeder extends Seeder
             throw new \RuntimeException('No hay centros disponibles para asociar alumnos.');
         }
 
-        $ciclos = Ciclo::limit(10)->get();
+        $ciclos = Ciclo::where('familia_profesional', 'Informática')->orderBy('id_ciclo')->limit(10)->get();
+
+        if ($ciclos->isEmpty()) {
+            throw new \RuntimeException('No hay ciclos de informática disponibles para asociar alumnos.');
+        }
+
         $disponibilidades = ['Jornada Completa', 'Media Jornada Mañana', 'Media Jornada Tarde', 'Flexible'];
 
         foreach ($usuariosAlumno as $index => $usuario) {
@@ -56,10 +71,10 @@ class AlumnoSeeder extends Seeder
             Alumno::create([
                 'id_usuario' => $usuario->id_usuario,
                 'id_centro' => $centros[$index % $centros->count()]->id_centro,
-                'id_ciclo' => $ciclos[$index % 10]->id_ciclo,
+                'id_ciclo' => $ciclos[$index % $ciclos->count()]->id_ciclo,
                 'dni' => str_pad((string) ($index + 1), 8, '0', STR_PAD_LEFT) . chr(65 + ($index % 26)),
                 'sexo' => $perfil['sexo'],
-                'curso' => $perfil['curso'],
+                'curso' => self::CURSOS_INFORMATICA[$index % count(self::CURSOS_INFORMATICA)],
                 'disponibilidad' => $disponibilidades[array_rand($disponibilidades)],
                 'municipio' => $perfil['municipio'],
                 'foto_url' => asset('storage/imagenes/' . $perfil['foto']),

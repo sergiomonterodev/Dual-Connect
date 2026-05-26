@@ -11,7 +11,9 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
   const [diarioLoading, setDiarioLoading] = useState(false)
   const [diarioError, setDiarioError] = useState('')
   const [alumnoDiario, setAlumnoDiario] = useState(null)
+  const [detallesAlumno, setDetallesAlumno] = useState(null)
   const [entradasDiario, setEntradasDiario] = useState([])
+  const [activeModalTab, setActiveModalTab] = useState('detalles')
 
   const ciclosDisponibles = [...new Set(alumnos.map((a) => a.ciclo))].filter(Boolean)
   const disponibilidadesDisponibles = [...new Set(alumnos.map((a) => a.disponibilidad))].filter(Boolean)
@@ -42,7 +44,9 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
 
       const data = await onGetAlumnoDiario(alumno.id)
       setAlumnoDiario(data.alumno || alumno)
+      setDetallesAlumno(data.detalles || {})
       setEntradasDiario(data.entradas || [])
+      setActiveModalTab('detalles')
     } catch (error) {
       setAlumnoDiario(alumno)
       setEntradasDiario([])
@@ -156,7 +160,7 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
         <div className="empresa-modal-backdrop" onClick={closeDiarioModal}>
           <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
             <div className="empresa-modal__header">
-              <h2>Diario de prácticas</h2>
+              <h2>{alumnoDiario?.nombre || 'Alumno'}</h2>
               <button
                 type="button"
                 className="empresa-modal__close"
@@ -167,29 +171,101 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
               </button>
             </div>
 
-            <p className="text-muted mb-2">
-              <strong>{alumnoDiario?.nombre || '-'}</strong>
-              {alumnoDiario?.ciclo ? ` · ${alumnoDiario.ciclo}` : ''}
-              {alumnoDiario?.curso ? ` · ${alumnoDiario.curso}` : ''}
-            </p>
+            <ul className="nav nav-tabs mb-3" role="tablist">
+              <li className="nav-item" role="presentation">
+                <button
+                  className={`nav-link ${activeModalTab === 'detalles' ? 'active' : ''}`}
+                  onClick={() => setActiveModalTab('detalles')}
+                  role="tab"
+                >
+                  Detalles
+                </button>
+              </li>
+              <li className="nav-item" role="presentation">
+                <button
+                  className={`nav-link ${activeModalTab === 'diario' ? 'active' : ''}`}
+                  onClick={() => setActiveModalTab('diario')}
+                  role="tab"
+                >
+                  Diario
+                </button>
+              </li>
+            </ul>
 
             {diarioLoading ? (
-              <p className="text-muted fst-italic py-2">Cargando diario...</p>
+              <p className="text-muted fst-italic py-2">Cargando información...</p>
             ) : diarioError ? (
               <p className="alert alert-danger py-2 mb-0">{diarioError}</p>
-            ) : entradasDiario.length === 0 ? (
-              <p className="text-muted fst-italic py-2 mb-0">Este alumno aún no tiene entradas en su diario.</p>
             ) : (
-              <div className="role-list" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-                {entradasDiario.map((entrada) => (
-                  <article key={entrada.id} className="role-list-item" style={{ display: 'block' }}>
-                    <h3>{entrada.titulo}</h3>
-                    <p><strong>Fecha:</strong> {entrada.fecha || '-'}</p>
-                    <p><strong>Horas:</strong> {entrada.horas ?? '-'}</p>
-                    <p style={{ marginTop: '8px', whiteSpace: 'pre-wrap' }}>{entrada.contenido || '-'}</p>
-                  </article>
-                ))}
-              </div>
+              <>
+                {activeModalTab === 'detalles' && (
+                  <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                      <article className="role-profile-item">
+                        <span>DNI</span>
+                        <strong>{detallesAlumno?.dni || '-'}</strong>
+                      </article>
+                      <article className="role-profile-item">
+                        <span>Sexo</span>
+                        <strong>{detallesAlumno?.sexo || '-'}</strong>
+                      </article>
+                      <article className="role-profile-item">
+                        <span>Disponibilidad</span>
+                        <strong>{detallesAlumno?.disponibilidad || '-'}</strong>
+                      </article>
+                      <article className="role-profile-item">
+                        <span>Municipio</span>
+                        <strong>{detallesAlumno?.municipio || '-'}</strong>
+                      </article>
+                      <article className="role-profile-item">
+                        <span>Ciclo</span>
+                        <strong>{alumnoDiario?.ciclo || '-'}</strong>
+                      </article>
+                      <article className="role-profile-item">
+                        <span>Curso</span>
+                        <strong>{alumnoDiario?.curso || '-'}</strong>
+                      </article>
+                    </div>
+
+                    <article className="role-profile-item" style={{ marginBottom: '12px' }}>
+                      <span>Email</span>
+                      <strong>{alumnoDiario?.email || '-'}</strong>
+                    </article>
+
+                    {detallesAlumno?.foto_url && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <p style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#6b7590', textTransform: 'uppercase', fontWeight: 600 }}>Foto</p>
+                        <img src={detallesAlumno.foto_url} alt="Foto del alumno" style={{ maxWidth: '100%', borderRadius: '8px', maxHeight: '120px', objectFit: 'cover' }} />
+                      </div>
+                    )}
+
+                    {detallesAlumno?.cv_url && (
+                      <a href={detallesAlumno.cv_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
+                        Descargar CV
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {activeModalTab === 'diario' && (
+                  <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                    {entradasDiario.length === 0 ? (
+                      <p className="text-muted fst-italic py-2 mb-0">Este alumno aún no tiene entradas en su diario.</p>
+                    ) : (
+                      <div className="role-list">
+                        {entradasDiario.map((entrada) => (
+                          <article key={entrada.id} className="role-list-item" style={{ display: 'block' }}>
+                            <h3>{entrada.titulo}</h3>
+                            <p><strong>Fecha:</strong> {entrada.fecha || '-'}</p>
+                            <p><strong>Horas:</strong> {entrada.horas ?? '-'}</p>
+                            <p style={{ marginTop: '8px', whiteSpace: 'pre-wrap' }}>{entrada.contenido || '-'}</p>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

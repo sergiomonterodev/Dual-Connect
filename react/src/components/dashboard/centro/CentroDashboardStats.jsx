@@ -1,16 +1,7 @@
 function CentroDashboardStats({ resumen }) {
   return (
     <div className="row g-3 mb-3">
-      <div className="col-6 col-md-3">
-        <div className="card h-100 border-0 shadow-sm">
-          <div className="card-body">
-            <p className="text-uppercase text-muted small fw-bold mb-1">Centro</p>
-            <p className="h5 fw-bold text-primary mb-1">{resumen?.nombre || '-'}</p>
-            <span className="small text-muted">{resumen?.codigo || '-'}</span>
-          </div>
-        </div>
-      </div>
-      <div className="col-6 col-md-3">
+      <div className="col-6 col-md-4">
         <div className="card h-100 border-0 shadow-sm">
           <div className="card-body">
             <p className="text-uppercase text-muted small fw-bold mb-1">Alumnos Totales</p>
@@ -19,7 +10,7 @@ function CentroDashboardStats({ resumen }) {
           </div>
         </div>
       </div>
-      <div className="col-6 col-md-3">
+      <div className="col-6 col-md-4">
         <div className="card h-100 border-0 shadow-sm">
           <div className="card-body">
             <p className="text-uppercase text-muted small fw-bold mb-1">Con Candidaturas</p>
@@ -28,7 +19,7 @@ function CentroDashboardStats({ resumen }) {
           </div>
         </div>
       </div>
-      <div className="col-6 col-md-3">
+      <div className="col-6 col-md-4">
         <div className="card h-100 border-0 shadow-sm">
           <div className="card-body">
             <p className="text-uppercase text-muted small fw-bold mb-1">Candidaturas Totales</p>

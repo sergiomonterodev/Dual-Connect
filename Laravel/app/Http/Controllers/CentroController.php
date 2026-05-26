@@ -410,6 +410,15 @@ class CentroController extends Controller
                 'ciclo' => $alumno->ciclo?->nombre ?? '-',
                 'curso' => $alumno->curso,
             ],
+            'detalles' => [
+                'dni' => $alumno->dni,
+                'sexo' => $alumno->sexo,
+                'disponibilidad' => $alumno->disponibilidad,
+                'municipio' => $alumno->municipio,
+                'foto_url' => $this->publicStorageUrl($request, $alumno->foto_url),
+                'cv_url' => $this->publicStorageUrl($request, $alumno->cv_url),
+                'cv_file_name' => $alumno->cv_url ? 'CV cargado' : null,
+            ],
             'entradas' => $entradas,
         ]);
     }

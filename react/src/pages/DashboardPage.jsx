@@ -406,8 +406,10 @@ function DashboardPage() {
     setPendingApplyVacancyId(null)
   }
 
-  const userName = user?.nombre || 'Empresa'
   const userRole = user?.rol || 'usuario'
+  const userName = userRole === 'centro'
+    ? (centroPerfil?.nombre || user?.nombre || 'Centro')
+    : (user?.nombre || 'Empresa')
   const greeting = buildGreeting()
 
   if (userRole === 'admin') {
