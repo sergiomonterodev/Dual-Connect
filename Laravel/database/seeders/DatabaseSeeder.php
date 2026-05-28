@@ -21,8 +21,10 @@ class DatabaseSeeder extends Seeder
             CentroSeeder::class,
             EmpresaSeeder::class,
             AlumnoSeeder::class,
+            EntradaDiarioSeeder::class,
             VacanteSeeder::class,
             CandidaturaSeeder::class,
+            NotificacionSeeder::class,
             ConvenioSeeder::class,
         ]);
     }
