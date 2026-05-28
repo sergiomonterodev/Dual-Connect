@@ -370,6 +370,7 @@ function DashboardPage() {
           candidaturas: (vacante.candidaturas ?? 0) + 1,
         }
       }))
+      setNotificacionesNoLeidas((current) => current + 1)
     } catch (requestError) {
       setError(requestError?.response?.data?.message || 'No se pudo enviar la candidatura.')
     } finally {

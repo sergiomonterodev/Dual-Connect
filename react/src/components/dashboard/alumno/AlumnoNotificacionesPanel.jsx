@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import api from '../../../services/api'
 
+function getNotificationType(message) {
+  const text = String(message || '').toLowerCase()
+
+  if (text.includes('rechazada')) return 'rejected'
+  if (text.includes('aceptada')) return 'accepted'
+  if (text.includes('inscrito') || text.includes('inscripcion') || text.includes('inscripción')) return 'applied'
+
+  return 'default'
+}
+
 function AlumnoNotificacionesPanel({ onMarcarLeidas }) {
   const [notificaciones, setNotificaciones] = useState([])
   const [loading, setLoading] = useState(true)
@@ -8,11 +18,21 @@ function AlumnoNotificacionesPanel({ onMarcarLeidas }) {
   useEffect(() => {
     let active = true
     api.get('/alumno/notificaciones')
-      .then((res) => { if (active) setNotificaciones(res.data.notificaciones) })
+      .then(async (res) => {
+        if (!active) return
+
+        const loaded = res.data.notificaciones || []
+        setNotificaciones(loaded)
+
+        if (loaded.some((n) => !n.leida)) {
+          setNotificaciones((prev) => prev.map((n) => ({ ...n, leida: true })))
+          await onMarcarLeidas()
+        }
+      })
       .catch(() => {})
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [])
+  }, [onMarcarLeidas])
 
   const handleMarcar = async () => {
     await onMarcarLeidas()
@@ -36,15 +56,21 @@ function AlumnoNotificacionesPanel({ onMarcarLeidas }) {
         <p className="empresa-empty-state">No tienes notificaciones.</p>
       ) : (
         <div className="role-list">
-          {notificaciones.map((n) => (
-            <article key={n.id} className={`role-list-item${n.leida ? '' : ' role-list-item--unread'}`}>
+          {notificaciones.map((n) => {
+            const type = getNotificationType(n.mensaje)
+
+            return (
+            <article
+              key={n.id}
+              className={`role-list-item role-list-item--notif role-list-item--notif-${type}${n.leida ? '' : ' role-list-item--unread'}`}
+            >
               <div>
                 <p style={{ margin: 0 }}>{n.mensaje}</p>
                 <span className="text-muted" style={{ fontSize: '12px' }}>{n.fecha}</span>
               </div>
               {!n.leida && <span className="badge text-bg-danger">Nueva</span>}
             </article>
-          ))}
+          )})}
         </div>
       )}
     </section>
