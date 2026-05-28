@@ -69,7 +69,7 @@ function LandingPage() {
 
   return (
     <div className="landing-page">
-      <BrandHeader />
+      <BrandHeader variant="marketing" />
 
       <section className="landing-hero">
         <h1 className="reveal">Conecta tu futuro profesional</h1>
