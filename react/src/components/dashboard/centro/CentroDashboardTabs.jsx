@@ -23,13 +23,6 @@ function CentroDashboardTabs({ activeTab, onChange }) {
         >
           Seguimiento
         </button>
-        <button
-          type="button"
-          className={`nav-link ${activeTab === 'graficas' ? 'active' : ''}`}
-          onClick={() => onChange('graficas')}
-        >
-          Estadísticas
-        </button>
       </div>
     </nav>
   )

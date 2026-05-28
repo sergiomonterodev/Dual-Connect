@@ -7,10 +7,10 @@ import iconNotificaciones from '../../assets/notificacion.png'
 import iconAjustes from '../../assets/ajustes.png'
 
 const NAV_ITEMS = [
+  { label: 'Inicio',       icon: iconCandidatos,     tab: 'inicio'      },
   { label: 'Alumnos',      icon: iconCandidatos,     tab: 'alumnos'     },
   { label: 'Convenios',    icon: iconCandidatos,     tab: 'convenios'   },
   { label: 'Seguimiento',  icon: iconNotificaciones, tab: 'seguimiento' },
-  { label: 'Estadísticas', icon: iconAjustes,        tab: 'graficas'    },
   { label: 'Ajustes',      icon: iconAjustes,        tab: null          },
 ]
 

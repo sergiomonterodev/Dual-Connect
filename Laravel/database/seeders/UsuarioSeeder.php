@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioSeeder extends Seeder
 {
+    private const TOTAL_ALUMNOS = 120;
+
     private const EMPRESAS = [
         ['nombre' => 'ByteNova', 'email' => 'empresa.bytenova@example.com'],
         ['nombre' => 'Dataryx Technologies', 'email' => 'empresa.dataryx@example.com'],
@@ -43,6 +45,21 @@ class UsuarioSeeder extends Seeder
         ['nombre' => 'Alba', 'apellidos' => 'Dominguez Rojas', 'sexo' => 'Mujer'],
     ];
 
+    private const NOMBRES_EXTRA_HOMBRE = [
+        'Carlos', 'Raul', 'Ivan', 'Miguel', 'Ruben', 'Victor', 'Marcos', 'Nicolas', 'Juan', 'Fernando',
+        'Tomas', 'Cristian', 'Joel', 'Unai', 'Gael', 'Andres', 'Bruno', 'Ismael', 'Samuel', 'Gabriel',
+    ];
+
+    private const NOMBRES_EXTRA_MUJER = [
+        'Laura', 'Aitana', 'Noelia', 'Carla', 'Nerea', 'Patricia', 'Rocio', 'Cristina', 'Sofia', 'Ines',
+        'Julia', 'Alicia', 'Blanca', 'Celia', 'Ariadna', 'Valeria', 'Miriam', 'Raquel', 'Veronica', 'Beatriz',
+    ];
+
+    private const APELLIDOS_EXTRA = [
+        'Garcia', 'Rodriguez', 'Gonzalez', 'Fernandez', 'Lopez', 'Martinez', 'Sanchez', 'Perez', 'Gomez', 'Martin',
+        'Jimenez', 'Ruiz', 'Hernandez', 'Diaz', 'Moreno', 'Munoz', 'Alvarez', 'Romero', 'Alonso', 'Gutierrez',
+    ];
+
     public function run(): void
     {
         Usuario::firstOrCreate(
@@ -64,7 +81,24 @@ class UsuarioSeeder extends Seeder
             );
         }
 
-        foreach (self::ALUMNOS as $index => $alumno) {
+        $alumnos = self::ALUMNOS;
+
+        for ($i = count($alumnos); $i < self::TOTAL_ALUMNOS; $i++) {
+            $isMujer = $i % 2 === 1;
+            $nombresPool = $isMujer ? self::NOMBRES_EXTRA_MUJER : self::NOMBRES_EXTRA_HOMBRE;
+
+            $nombre = $nombresPool[$i % count($nombresPool)];
+            $apellido1 = self::APELLIDOS_EXTRA[$i % count(self::APELLIDOS_EXTRA)];
+            $apellido2 = self::APELLIDOS_EXTRA[($i + 7) % count(self::APELLIDOS_EXTRA)];
+
+            $alumnos[] = [
+                'nombre' => $nombre,
+                'apellidos' => $apellido1 . ' ' . $apellido2,
+                'sexo' => $isMujer ? 'Mujer' : 'Hombre',
+            ];
+        }
+
+        foreach ($alumnos as $index => $alumno) {
             Usuario::firstOrCreate(
                 ['email' => 'alumno' . ($index + 1) . '@example.com'],
                 ['nombre' => $alumno['nombre'], 'apellidos' => $alumno['apellidos'], 'password' => Hash::make('password'), 'rol' => 'alumno']

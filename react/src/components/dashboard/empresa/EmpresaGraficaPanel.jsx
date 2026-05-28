@@ -83,7 +83,7 @@ function EmpresaGraficaPanel({ vacantes, canAccessGrowthFeatures }) {
                   className="btn btn-primary btn-sm"
                   onClick={() => navigate('/planes?scope=empresa')}
                 >
-                  Ver planes
+                  Mejorar plan
                 </button>
               </div>
             )}
