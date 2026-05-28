@@ -7,6 +7,8 @@ import AlumnoVacantesPanel from './AlumnoVacantesPanel'
 import AlumnoDiarioPanel from './AlumnoDiarioPanel'
 import AlumnoNotificacionesPanel from './AlumnoNotificacionesPanel'
 import AlumnoGuardadasPanel from './AlumnoGuardadasPanel'
+import AlumnoConfiguracionCuentaPanel from './AlumnoConfiguracionCuentaPanel'
+import AlumnoAyudaSoportePanel from './AlumnoAyudaSoportePanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -145,6 +147,17 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
 
               {activeTab === 'notificaciones' && (
                 <AlumnoNotificacionesPanel onMarcarLeidas={onMarcarLeidas} />
+              )}
+
+              {activeTab === 'configuracion-cuenta' && (
+                <AlumnoConfiguracionCuentaPanel
+                  onOpenProfile={() => setIsProfileModalOpen(true)}
+                  onLogout={onLogout}
+                />
+              )}
+
+              {activeTab === 'ayuda-soporte' && (
+                <AlumnoAyudaSoportePanel />
               )}
             </div>
           </div>
