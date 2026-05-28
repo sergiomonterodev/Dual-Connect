@@ -1299,6 +1299,25 @@
   background: #eef3ff;
 }
 
+.role-list-item--notif.role-list-item--notif-applied {
+  border-color: #cfd5df;
+  background: #f2f4f7;
+}
+
+.role-list-item--notif.role-list-item--notif-accepted {
+  border-color: #9fdbb4;
+  background: #ebf9ef;
+}
+
+.role-list-item--notif.role-list-item--notif-rejected {
+  border-color: #e9a4ad;
+  background: #fdeff1;
+}
+
+.role-list-item--notif.role-list-item--unread {
+  box-shadow: inset 0 0 0 1px rgba(47, 95, 197, 0.25);
+}
+
 .role-list-item h3 {
   margin: 0;
   color: #1b3264;
@@ -4226,6 +4245,25 @@
 [data-theme="dark"] .empresa-management-application {
   background: var(--color-bg-shell);
   border-color: var(--color-border-card);
+}
+
+[data-theme="dark"] .role-list-item--notif.role-list-item--notif-applied {
+  background: #1c2430;
+  border-color: #4d5a6c;
+}
+
+[data-theme="dark"] .role-list-item--notif.role-list-item--notif-accepted {
+  background: #172a21;
+  border-color: #3e7d58;
+}
+
+[data-theme="dark"] .role-list-item--notif.role-list-item--notif-rejected {
+  background: #2d1b22;
+  border-color: #8f4a58;
+}
+
+[data-theme="dark"] .role-list-item--notif.role-list-item--unread {
+  box-shadow: inset 0 0 0 1px rgba(137, 178, 255, 0.32);
 }
 
 [data-theme="dark"] .explorador-centro-card {

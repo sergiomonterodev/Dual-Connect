@@ -619,6 +619,12 @@ class AlumnoController extends Controller
             'estado'         => 'Pendiente',
         ]);
 
+        Notificacion::create([
+            'id_usuario' => $usuario->id_usuario,
+            'mensaje' => 'Te has inscrito en la vacante "' . ($vacante->titulo ?? 'Sin título') . '". Tu candidatura está pendiente de revisión.',
+            'leida' => false,
+        ]);
+
         $candidatura->load([
             'vacante:id_vacante,id_empresa,id_ciclo,titulo,descripcion,sector_empresa,centros_colaboradores,municipio,modalidad,modalidad_detalle,dias_presenciales,lugar_practicas,permite_remoto_municipio,curso_objetivo,modulos_relacionados,competencias,tareas_principales,herramientas,objetivos_formativos,requisitos_tecnicos,requisitos_personales,requisitos_adicionales,estado,fecha_publicacion,num_plazas',
             'vacante.empresa:id_empresa,nombre',
