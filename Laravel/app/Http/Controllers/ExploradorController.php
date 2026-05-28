@@ -6,9 +6,21 @@ use App\Models\Centro;
 use App\Models\Vacante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ExploradorController extends Controller
 {
+    private function resolveCentroPhotoPath(Centro $centro): ?string
+    {
+        if ($centro->foto_url) {
+            return $centro->foto_url;
+        }
+
+        $defaultPath = 'imagenes/centros/Centro' . str_pad((string) $centro->id_centro, 2, '0', STR_PAD_LEFT) . '.png';
+
+        return Storage::disk('public')->exists($defaultPath) ? $defaultPath : null;
+    }
+
     private function publicStorageUrl(Request $request, ?string $path): ?string
     {
         if (! $path) {
@@ -28,7 +40,12 @@ class ExploradorController extends Controller
             $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
         }
 
-        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+        $baseUrl = rtrim((string) config('app.url', ''), '/');
+        if ($baseUrl === '') {
+            $baseUrl = rtrim($request->getSchemeAndHttpHost(), '/');
+        }
+
+        return $baseUrl . $normalizedPath;
     }
 
     public function vacantes(Request $request): JsonResponse
@@ -100,7 +117,7 @@ class ExploradorController extends Controller
                 return [
                     'id' => $centro->id_centro,
                     'nombre' => $centro->nombre,
-                    'logo_url' => $this->publicStorageUrl($request, $centro->foto_url),
+                    'logo_url' => $this->publicStorageUrl($request, $this->resolveCentroPhotoPath($centro)),
                     'municipio' => $centro->municipio,
                     'codigo' => $centro->codigo_centro,
                     'ciclos' => $ciclos,

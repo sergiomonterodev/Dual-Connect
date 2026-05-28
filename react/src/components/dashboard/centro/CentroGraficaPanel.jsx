@@ -76,7 +76,7 @@ function CentroGraficaPanel({ alumnos, planInfo }) {
             <div className="col-12">
               <div className="alert alert-info d-flex align-items-center gap-3 mb-0 py-2">
                 <span>🏆 El historial extendido y estadísticas avanzadas están disponibles en el plan <strong>Avanzado</strong>.</span>
-                <button type="button" className="btn btn-primary btn-sm ms-auto" onClick={() => navigate('/planes')}>
+                <button type="button" className="btn btn-primary btn-sm ms-auto" onClick={() => navigate('/planes?scope=centro')}>
                   Ver planes
                 </button>
               </div>

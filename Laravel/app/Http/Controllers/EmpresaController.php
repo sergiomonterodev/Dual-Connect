@@ -47,16 +47,18 @@ class EmpresaController extends Controller
         return $this->publicStorageUrl($request, 'imagenes/Empresas/' . $companyName . '.png');
     }
 
-    private function mapVacanteForDashboard(Vacante $vacante, Request $request): array
+    private function mapVacanteForDashboard(Vacante $vacante, Request $request, ?string $empresaLogoUrl = null): array
     {
         $hoy = Carbon::now()->startOfDay();
         $fechaPublicacion = $vacante->fecha_publicacion instanceof Carbon
             ? $vacante->fecha_publicacion->copy()
             : Carbon::parse($vacante->fecha_publicacion);
+        $estadoActual = strtolower((string) $vacante->estado);
+        $cerradaManualmente = $estadoActual === 'cerrada';
 
         // Regla actual: cada vacante permanece abierta 30 dias desde su publicacion.
         $fechaCierre = $fechaPublicacion->copy()->addDays(30);
-        $esCerrada = $hoy->greaterThanOrEqualTo($fechaCierre->copy()->startOfDay());
+        $esCerrada = $cerradaManualmente || $hoy->greaterThanOrEqualTo($fechaCierre->copy()->startOfDay());
         $diasRestantes = $esCerrada ? 0 : $hoy->diffInDays($fechaCierre, false);
 
         return [
@@ -64,6 +66,7 @@ class EmpresaController extends Controller
             'id_ciclo'      => $vacante->id_ciclo,
             'titulo'        => $vacante->titulo,
             'descripcion'   => $vacante->descripcion,
+            'empresa_logo_url' => $empresaLogoUrl,
             'municipio'     => $vacante->municipio,
             'modalidad'     => $vacante->modalidad,
             'estado'        => $esCerrada ? 'Cerrada' : 'Abierta',
@@ -113,6 +116,8 @@ class EmpresaController extends Controller
         }
 
         // Vacantes de la empresa con ciclo relacionado y contador de candidaturas
+        $empresaLogoUrl = $this->companyLogoUrl($request, $empresa->nombre);
+
         $vacantes = Vacante::where('id_empresa', $empresa->id_empresa)
             ->with([
                 'ciclo:id_ciclo,nombre',
@@ -128,7 +133,7 @@ class EmpresaController extends Controller
             ->withCount('candidaturas')
             ->orderByDesc('fecha_publicacion')
             ->get()
-            ->map(fn($v) => $this->mapVacanteForDashboard($v, $request));
+            ->map(fn($v) => $this->mapVacanteForDashboard($v, $request, $empresaLogoUrl));
 
         $vacanteIds = Vacante::where('id_empresa', $empresa->id_empresa)
             ->pluck('id_vacante');
@@ -176,7 +181,7 @@ class EmpresaController extends Controller
         return response()->json([
             'perfil' => [
                 'nombre'    => $empresa->nombre,
-                'logo_url'  => $this->companyLogoUrl($request, $empresa->nombre),
+                'logo_url'  => $empresaLogoUrl,
                 'foto_url'  => $usuario->foto_url,
                 'sector'    => $empresa->sector,
                 'municipio' => $empresa->municipio,
@@ -313,7 +318,7 @@ class EmpresaController extends Controller
 
         return response()->json([
             'message' => 'Vacante creada correctamente.',
-            'vacante' => $this->mapVacanteForDashboard($vacante, $request),
+            'vacante' => $this->mapVacanteForDashboard($vacante, $request, $this->companyLogoUrl($request, $empresa->nombre)),
         ], 201);
     }
 
@@ -362,7 +367,7 @@ class EmpresaController extends Controller
 
         return response()->json([
             'message' => 'Vacante actualizada correctamente.',
-            'vacante' => $this->mapVacanteForDashboard($vacante, $request),
+            'vacante' => $this->mapVacanteForDashboard($vacante, $request, $this->companyLogoUrl($request, $empresa->nombre)),
         ]);
     }
 
@@ -383,6 +388,40 @@ class EmpresaController extends Controller
         $vacante->delete();
 
         return response()->json(['message' => 'Vacante eliminada correctamente.']);
+    }
+
+    public function closeVacante(Request $request, Vacante $vacante): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        if ($vacante->id_empresa !== $empresa->id_empresa) {
+            return response()->json(['message' => 'No puedes cerrar esta vacante.'], 403);
+        }
+
+        $vacante->update(['estado' => 'Cerrada']);
+
+        $vacante->load([
+            'ciclo:id_ciclo,nombre',
+            'candidaturas' => fn($query) => $query
+                ->with([
+                    'alumno:id_alumno,id_usuario,id_ciclo,dni,curso,disponibilidad,municipio,foto_url,cv_url',
+                    'alumno.usuario:id_usuario,nombre',
+                    'alumno.ciclo:id_ciclo,nombre',
+                    'evaluacion',
+                ])
+                ->orderByDesc('created_at'),
+        ])->loadCount('candidaturas');
+
+        return response()->json([
+            'message' => 'Vacante cerrada correctamente.',
+            'vacante' => $this->mapVacanteForDashboard($vacante, $request, $this->companyLogoUrl($request, $empresa->nombre)),
+        ]);
     }
 
     public function updateCandidaturaEstado(Request $request, Candidatura $candidatura): JsonResponse

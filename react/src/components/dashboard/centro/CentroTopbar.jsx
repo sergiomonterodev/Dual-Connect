@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
+import usuarioIcon from '../../../assets/usuario.png'
 
 function initialsFromName(name) {
   if (!name) {
@@ -72,26 +73,14 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile, pla
         <div className="empresa-profile-menu" ref={profileMenuRef}>
           <button
             type="button"
-            className={`empresa-profile-trigger ${isProfileMenuOpen ? 'is-open' : ''}`}
+            className={`empresa-profile-trigger empresa-profile-trigger--icon-only ${isProfileMenuOpen ? 'is-open' : ''}`}
             onClick={() => setIsProfileMenuOpen((current) => !current)}
             aria-haspopup="menu"
             aria-expanded={isProfileMenuOpen}
             aria-label="Abrir menu de perfil"
           >
-            {perfil?.foto_url ? (
-              <img
-                src={perfil.foto_url}
-                alt=""
-                aria-hidden="true"
-                className="alumno-topbar__photo alumno-topbar__photo--trigger"
-              />
-            ) : (
-              <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
-            )}
-            <div className="empresa-profile-trigger__content">
-              <strong>{userName}</strong>
-              <span>{planLabel}</span>
-            </div>
+            <img className="alumno-topbar__user-icon" src={usuarioIcon} alt="" aria-hidden="true" />
+            <span className="alumno-topbar__profile-label">Mi perfil</span>
             <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
           </button>
 
@@ -107,7 +96,7 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile, pla
                 type="button"
                 className="empresa-profile-dropdown__item"
                 role="menuitem"
-                onClick={() => { navigate('/planes'); setIsProfileMenuOpen(false) }}
+                onClick={() => { navigate('/planes?scope=centro'); setIsProfileMenuOpen(false) }}
               >
                 <span>💳 Ver planes</span>
               </button>

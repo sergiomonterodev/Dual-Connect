@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
+import usuarioIcon from '../../../assets/usuario.png'
 
 function initialsFromName(name) {
   if (!name) {
@@ -67,26 +68,14 @@ function AlumnoTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
         <div className="empresa-profile-menu" ref={profileMenuRef}>
           <button
             type="button"
-            className={`empresa-profile-trigger ${isProfileMenuOpen ? 'is-open' : ''}`}
+            className={`empresa-profile-trigger empresa-profile-trigger--icon-only ${isProfileMenuOpen ? 'is-open' : ''}`}
             onClick={() => setIsProfileMenuOpen((current) => !current)}
             aria-haspopup="menu"
             aria-expanded={isProfileMenuOpen}
             aria-label="Abrir menu de perfil"
           >
-            {perfil?.foto_url ? (
-              <img
-                className="alumno-topbar__photo alumno-topbar__photo--trigger"
-                src={perfil.foto_url}
-                alt=""
-                aria-hidden="true"
-              />
-            ) : (
-              <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
-            )}
-            <div className="empresa-profile-trigger__content">
-              <strong>{userName}</strong>
-              <span>Cuenta de alumno</span>
-            </div>
+            <img className="alumno-topbar__user-icon" src={usuarioIcon} alt="" aria-hidden="true" />
+            <span className="alumno-topbar__profile-label">Mi perfil</span>
             <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
           </button>
 

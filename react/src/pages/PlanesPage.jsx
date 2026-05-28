@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandHeader from '../components/BrandHeader'
 import api from '../services/api'
 import { getUser } from '../services/auth'
@@ -57,46 +57,103 @@ function PlanCard({ planId, planData, features, isCurrent, isPopular, onSelect, 
 
 function PlanesPage() {
   const user = getUser()
-  const rol = user?.rol || 'empresa'
+  const rol = String(user?.rol || 'empresa').toLowerCase()
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const forcedScope = params.get('scope')
+  const isCentroOnly = forcedScope === 'centro' || (Boolean(user) && rol === 'centro')
+  const isEmpresaOnly = forcedScope === 'empresa' || (Boolean(user) && rol === 'empresa')
 
-  const defaultTab = rol === 'centro' ? 'centros' : 'empresas'
+  const defaultTab = isCentroOnly ? 'centros' : (isEmpresaOnly ? 'empresas' : (rol === 'centro' ? 'centros' : 'empresas'))
   const [activeTab, setActiveTab] = useState(defaultTab)
   const [planEmpresa, setPlanEmpresaState] = useState(getPlanEmpresa())
   const [planCentro, setPlanCentroState] = useState(getPlanCentro())
   const [selecting, setSelecting] = useState(false)
   const [success, setSuccess] = useState(null)
+  const [error, setError] = useState(null)
   const navigate = useNavigate()
 
+  useEffect(() => {
+    let active = true
+
+    const syncPlan = async () => {
+      try {
+        if (rol === 'empresa') {
+          const response = await api.get('/empresa/plan')
+          if (!active) return
+          const serverPlan = response?.data?.plan
+          if (serverPlan) {
+            setPlanEmpresa(serverPlan)
+            setPlanEmpresaState(serverPlan)
+          }
+        }
+
+        if (rol === 'centro') {
+          const response = await api.get('/centro/plan')
+          if (!active) return
+          const serverPlan = response?.data?.plan
+          if (serverPlan) {
+            setPlanCentro(serverPlan)
+            setPlanCentroState(serverPlan)
+          }
+        }
+      } catch {
+        if (!active) return
+        setError('No se pudo sincronizar el plan actual. Vuelve a intentarlo en unos segundos.')
+      }
+    }
+
+    syncPlan()
+
+    return () => {
+      active = false
+    }
+  }, [rol])
+
   const handleSelectEmpresa = async (planId) => {
+    setSuccess(null)
+    setError(null)
     try {
       setSelecting(true)
       if (rol === 'empresa') {
         await api.patch('/empresa/plan', { plan: planId })
+        setPlanEmpresa(planId)
+        setPlanEmpresaState(planId)
+        setSuccess(`Tu plan de empresa ahora es ${PLANES_EMPRESA[planId]?.nombre || planId}.`)
+      } else {
+        setPlanEmpresa(planId)
+        setPlanEmpresaState(planId)
+        setSuccess(`Plan de empresa seleccionado: ${PLANES_EMPRESA[planId]?.nombre || planId}.`)
       }
-      setPlanEmpresa(planId)
-      setPlanEmpresaState(planId)
-      setSuccess('Plan activado correctamente.')
-      setTimeout(() => setSuccess(null), 3000)
-    } catch {
-      setSuccess(null)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el plan de empresa. El cambio no se ha guardado.')
     } finally {
+      setTimeout(() => setError(null), 4000)
+      setTimeout(() => setSuccess(null), 3000)
       setSelecting(false)
     }
   }
 
   const handleSelectCentro = async (planId) => {
+    setSuccess(null)
+    setError(null)
     try {
       setSelecting(true)
       if (rol === 'centro') {
         await api.patch('/centro/plan', { plan: planId })
+        setPlanCentro(planId)
+        setPlanCentroState(planId)
+        setSuccess(`Tu plan de centro ahora es ${PLANES_CENTRO[planId]?.nombre || planId}.`)
+      } else {
+        setPlanCentro(planId)
+        setPlanCentroState(planId)
+        setSuccess(`Plan de centro seleccionado: ${PLANES_CENTRO[planId]?.nombre || planId}.`)
       }
-      setPlanCentro(planId)
-      setPlanCentroState(planId)
-      setSuccess('Plan activado correctamente.')
-      setTimeout(() => setSuccess(null), 3000)
-    } catch {
-      setSuccess(null)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo actualizar el plan de centro. El cambio no se ha guardado.')
     } finally {
+      setTimeout(() => setError(null), 4000)
+      setTimeout(() => setSuccess(null), 3000)
       setSelecting(false)
     }
   }
@@ -115,24 +172,30 @@ function PlanesPage() {
           <div className="alert alert-success planes-alert" role="alert">{success}</div>
         )}
 
-        <div className="planes-tabs">
-          <button
-            type="button"
-            className={`planes-tabs__btn${activeTab === 'empresas' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('empresas')}
-          >
-            Empresas
-          </button>
-          <button
-            type="button"
-            className={`planes-tabs__btn${activeTab === 'centros' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('centros')}
-          >
-            Centros Educativos
-          </button>
-        </div>
+        {error && (
+          <div className="alert alert-danger planes-alert" role="alert">{error}</div>
+        )}
 
-        {activeTab === 'empresas' && (
+        {!isEmpresaOnly && !isCentroOnly && (
+          <div className="planes-tabs">
+            <button
+              type="button"
+              className={`planes-tabs__btn${activeTab === 'empresas' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('empresas')}
+            >
+              Empresas
+            </button>
+            <button
+              type="button"
+              className={`planes-tabs__btn${activeTab === 'centros' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('centros')}
+            >
+              Centros Educativos
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'empresas' && !isCentroOnly && (
           <div className="planes-grid">
             {Object.entries(PLANES_EMPRESA).map(([id, data]) => (
               <PlanCard
@@ -149,7 +212,7 @@ function PlanesPage() {
           </div>
         )}
 
-        {activeTab === 'centros' && (
+        {activeTab === 'centros' && !isEmpresaOnly && (
           <div className="planes-grid">
             {Object.entries(PLANES_CENTRO).map(([id, data]) => (
               <PlanCard

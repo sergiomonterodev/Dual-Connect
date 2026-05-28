@@ -29,7 +29,7 @@ function EmpresaCrearVacanteSection({
           <button
             type="button"
             className="btn btn-primary btn-sm ms-auto"
-            onClick={() => navigate('/planes')}
+            onClick={() => navigate('/planes?scope=empresa')}
           >
             Actualiza tu plan
           </button>

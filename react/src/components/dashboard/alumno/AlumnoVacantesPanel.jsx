@@ -73,7 +73,7 @@ function AlumnoVacantesPanel({
   return (
     <section className="role-panel">
       <div className="role-panel__header">
-        <h2>Vacantes Sugeridas</h2>
+        <h2>Vacantes</h2>
       </div>
 
       {!loading && vacantes.length > 0 && (

@@ -19,10 +19,10 @@ function EmpresaCandidatosPanel({
   updatingCandidaturaId,
   onToggleCandidateDetails,
   onApplicationStatusChange,
-  planInfo,
+  canAccessGrowthFeatures,
 }) {
   const navigate = useNavigate()
-  const puedeEvaluar = planInfo?.limites?.evaluaciones ?? false
+  const puedeEvaluar = canAccessGrowthFeatures
   const candidatos = vacantes.flatMap((vacante) =>
     (vacante.inscritos || []).map((inscrito) => ({
       ...inscrito,
@@ -110,7 +110,7 @@ function EmpresaCandidatosPanel({
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => navigate('/planes')}
+                onClick={() => navigate('/planes?scope=empresa')}
               >
                 Ver planes
               </button>

@@ -62,9 +62,6 @@ function EmpresaSidebar({ activeTab, onTabChange, vacantesCount = 0, onLogout })
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
-                <button type="button" className="empresa-sidebar__dropdown-item" onClick={() => navigate('/planes')}>
-                  💳 Ver planes
-                </button>
                 <button type="button" className="empresa-sidebar__dropdown-item">
                   Configuración de Cuenta
                 </button>

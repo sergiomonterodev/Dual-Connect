@@ -50,6 +50,7 @@ function EmpresaDashboard({
   const [updatingCandidaturaId, setUpdatingCandidaturaId] = useState(null)
   const [creatingVacancy, setCreatingVacancy] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [confirmCloseId, setConfirmCloseId] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
   const [newVacancyForm, setNewVacancyForm] = useState({
     id_ciclo: '',
@@ -170,6 +171,33 @@ function EmpresaDashboard({
     }
   }
 
+  const handleCloseVacancy = async (vacancyId) => {
+    try {
+      setError('')
+      const response = await api.patch(`/empresa/vacantes/${vacancyId}/cerrar`)
+      const updatedVacancy = response?.data?.vacante
+
+      if (!updatedVacancy) {
+        return
+      }
+
+      setVacantes((current) => current.map((vacancy) => (
+        vacancy.id === vacancyId ? updatedVacancy : vacancy
+      )))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || 'No se pudo cerrar la vacante.')
+    }
+  }
+
+  const handleConfirmCloseVacancy = async () => {
+    if (!confirmCloseId) {
+      return
+    }
+
+    await handleCloseVacancy(confirmCloseId)
+    setConfirmCloseId(null)
+  }
+
   const handleStartEditVacancy = (vacancy) => {
     setError('')
     setEditingVacancyId(vacancy.id)
@@ -223,6 +251,8 @@ function EmpresaDashboard({
 
   const vacantesActivas = vacantes.filter((vacancy) => !vacancy.es_cerrada)
   const vacantesCerradas = vacantes.filter((vacancy) => vacancy.es_cerrada)
+  const normalizedEmpresaPlan = String(planInfo?.plan || '').trim().toLowerCase()
+  const canAccessGrowthFeatures = normalizedEmpresaPlan === 'growth' || normalizedEmpresaPlan === 'pro'
 
   return (
     <div className="dashboard-page dashboard-page--empresa">
@@ -269,6 +299,7 @@ function EmpresaDashboard({
                   editingVacancyId={editingVacancyId}
                   onEditVacancy={handleStartEditVacancy}
                   onDeleteVacancy={(id) => setConfirmDeleteId(id)}
+                  onCloseVacancy={(id) => setConfirmCloseId(id)}
                   onShowClosed={() => setActiveEmpresaTab('vacantes-cerradas')}
                   formatDate={formatDate}
                 />
@@ -289,7 +320,10 @@ function EmpresaDashboard({
               )}
 
               {activeEmpresaTab === 'graficas' && (
-                <EmpresaGraficaPanel vacantes={vacantes} plan={planInfo?.plan} />
+                <EmpresaGraficaPanel
+                  vacantes={vacantes}
+                  canAccessGrowthFeatures={canAccessGrowthFeatures}
+                />
               )}
 
               {activeEmpresaTab === 'candidatos' && (
@@ -300,7 +334,7 @@ function EmpresaDashboard({
                   updatingCandidaturaId={updatingCandidaturaId}
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
-                  planInfo={planInfo}
+                  canAccessGrowthFeatures={canAccessGrowthFeatures}
                 />
               )}
 
@@ -322,6 +356,15 @@ function EmpresaDashboard({
                 danger
                 onConfirm={handleDeleteVacancy}
                 onCancel={() => setConfirmDeleteId(null)}
+              />
+
+              <EmpresaConfirmModal
+                isOpen={Boolean(confirmCloseId)}
+                title="Cerrar vacante"
+                message="¿Seguro que quieres cerrar esta vacante? Pasará a vacantes cerradas."
+                confirmLabel="Cerrar vacante"
+                onConfirm={handleConfirmCloseVacancy}
+                onCancel={() => setConfirmCloseId(null)}
               />
 
               {isProfileModalOpen && (
