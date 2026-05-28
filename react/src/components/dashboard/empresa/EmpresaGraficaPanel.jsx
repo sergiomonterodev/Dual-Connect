@@ -10,7 +10,8 @@ function EmpresaGraficaPanel({ vacantes, canAccessGrowthFeatures }) {
   useEffect(() => {
     if (!canvasRef.current || vacantes.length === 0) return
 
-    const labels = vacantes.map((v) => v.titulo.length > 20 ? v.titulo.slice(0, 20) + '…' : v.titulo)
+    const labels = vacantes.map((_, index) => `V${index + 1}`)
+    const fullTitles = vacantes.map((v) => v.titulo || 'Sin titulo')
     const data   = vacantes.map((v) => v.candidaturas)
 
     const chart = new Chart(canvasRef.current, {
@@ -26,8 +27,31 @@ function EmpresaGraficaPanel({ vacantes, canAccessGrowthFeatures }) {
       },
       options: {
         responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => {
+                const idx = items[0]?.dataIndex ?? -1
+                const code = idx >= 0 ? `V${idx + 1}` : ''
+                const title = fullTitles[idx] || 'Sin titulo'
+                return `${code} - ${title}`
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            ticks: {
+              maxRotation: 0,
+              minRotation: 0,
+              autoSkip: false,
+              padding: 10,
+            },
+          },
+          y: { beginAtZero: true, ticks: { stepSize: 1 } },
+        },
       },
     })
 
@@ -42,21 +66,36 @@ function EmpresaGraficaPanel({ vacantes, canAccessGrowthFeatures }) {
       {vacantes.length === 0 ? (
         <p className="text-muted fst-italic py-2">No hay vacantes para mostrar.</p>
       ) : (
-        <div style={{ position: 'relative' }}>
-          <canvas ref={canvasRef} style={{ filter: puedeVer ? 'none' : 'blur(4px)' }} />
-          {!puedeVer && (
-            <div className="planes-overlay">
-              <span className="badge text-bg-warning fs-6">🚀 Requiere plan Growth o superior</span>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => navigate('/planes?scope=empresa')}
-              >
-                Ver planes
-              </button>
-            </div>
-          )}
-        </div>
+        <>
+          <div
+            className="empresa-chart-wrap"
+            style={{
+              position: 'relative',
+              height: `${Math.max(300, 220 + vacantes.length * 36)}px`,
+            }}
+          >
+            <canvas ref={canvasRef} style={{ filter: puedeVer ? 'none' : 'blur(4px)' }} />
+            {!puedeVer && (
+              <div className="planes-overlay">
+                <span className="badge text-bg-warning fs-6">🚀 Requiere plan Growth o superior</span>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => navigate('/planes?scope=empresa')}
+                >
+                  Ver planes
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="empresa-chart-legend" aria-label="Listado de vacantes en la gráfica">
+            {vacantes.map((vacante, index) => (
+              <p key={vacante.id || `${vacante.titulo}-${index}`} className="empresa-chart-legend__item">
+                <strong>V{index + 1}:</strong> {vacante.titulo || 'Sin titulo'} <span>({vacante.candidaturas} candidaturas)</span>
+              </p>
+            ))}
+          </div>
+        </>
       )}
     </section>
   )

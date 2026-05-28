@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             CandidaturaSeeder::class,
             NotificacionSeeder::class,
             ConvenioSeeder::class,
+            EstadisticasEmpresaSeeder::class,
         ]);
     }
 }

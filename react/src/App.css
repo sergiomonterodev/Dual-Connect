@@ -1154,11 +1154,15 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-
 .alumno-diario__icon-btn {
   height: 34px;
   border: 1px solid transparent;
   border-radius: 9px;
+[data-theme="dark"] .empresa-candidate-filters__controls input {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1445,6 +1449,12 @@
   gap: 10px;
 }
 
+.empresa-candidate-filters__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .alumno-filtros__selects select {
   width: 100%;
   padding: 8px 10px;
@@ -1454,6 +1464,16 @@
   color: #34405f;
   font-size: 13px;
   cursor: pointer;
+}
+
+.empresa-candidate-filters__controls input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d0daf0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #34405f;
+  font-size: 13px;
 }
 
 .alumno-filtros__meta {
@@ -1479,11 +1499,12 @@
 .paginador {
   display: flex;
   align-items: center;
-  justify-content: center;
+  width: 100%;
   gap: 16px;
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid #dce5f5;
+  justify-content: center;
 }
 
 .paginador__info {
@@ -1780,6 +1801,50 @@
   backdrop-filter: blur(16px);
   position: relative;
   z-index: 50;
+}
+
+.empresa-chart-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.empresa-chart-legend {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.empresa-chart-legend__item {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #d3def2;
+  background: #f5f8ff;
+  color: #1f2c49;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.empresa-chart-legend__item strong {
+  color: #123f91;
+}
+
+.empresa-chart-legend__item span {
+  color: #566684;
+}
+
+[data-theme="dark"] .empresa-chart-legend__item {
+  border-color: #2b3e61;
+  background: #1a2740;
+  color: #dde8ff;
+}
+
+[data-theme="dark"] .empresa-chart-legend__item strong {
+  color: #8fb3ff;
+}
+
+[data-theme="dark"] .empresa-chart-legend__item span {
+  color: #aac0e4;
 }
 
 .empresa-topbar__intro {
@@ -2399,13 +2464,18 @@
 .empresa-modal__close {
   width: 34px;
   height: 34px;
-  border: 1px solid #d6e0f2;
+  border: 1px solid #c93d3d;
   border-radius: 10px;
-  background: #ffffff;
-  color: #2c395a;
+  background: #d84b4b;
+  color: #ffffff;
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
+}
+
+.empresa-modal__close:hover {
+  background: #c73a3a;
+  border-color: #b83232;
 }
 
 .alumno-profile-modal__close {
@@ -3327,6 +3397,10 @@
     right: 0;
   }
 
+  .empresa-candidate-filters__controls {
+    grid-template-columns: 1fr;
+  }
+
   .empresa-management-applications {
     gap: 12px;
   }
@@ -3536,6 +3610,8 @@
   .empresa-card-grid--candidates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+    display: grid;
+    gap: 10px;
 }
 
 /* ===========================
@@ -4080,9 +4156,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   font-size: 14px;
   color: var(--color-text-primary, #334155);
 }
+  justify-content: center;
 
 .planes-card__feature span {
   font-weight: 700;
@@ -4579,12 +4657,14 @@
 }
 
 [data-theme="dark"] .empresa-panel--closed .empresa-modal__close {
-  color: #d3def2;
+  background: #d84b4b;
+  border-color: #c93d3d;
+  color: #ffffff;
 }
 
 [data-theme="dark"] .empresa-panel--closed .empresa-modal__close:hover {
-  background: rgba(109, 140, 195, 0.22);
-  color: #ffffff;
+  background: #c73a3a;
+  border-color: #b83232;
 }
 
 [data-theme="dark"] .role-list-item--notif.role-list-item--notif-applied {
@@ -4922,6 +5002,76 @@
   border-color: var(--color-border-panel);
 }
 
+[data-theme="dark"] .explorador-page .nav-tabs {
+  border-bottom-color: #31435f;
+}
+
+[data-theme="dark"] .explorador-page .nav-link {
+  color: #b8cff6;
+  background: rgba(23, 33, 51, 0.72);
+  border-color: #31435f;
+}
+
+[data-theme="dark"] .explorador-page .nav-link:hover {
+  color: #eff5ff;
+  background: rgba(47, 79, 134, 0.62);
+}
+
+[data-theme="dark"] .explorador-page .nav-link.active {
+  color: #f4f8ff;
+  background: #2f4f86;
+  border-color: #6895dd #6895dd #2f4f86;
+}
+
+[data-theme="dark"] .explorador-page .explorador-tab {
+  color: #a9b7cf;
+}
+
+[data-theme="dark"] .explorador-page .explorador-tab:hover,
+[data-theme="dark"] .explorador-page .explorador-tab.is-active {
+  color: #f4f8ff;
+}
+
+[data-theme="dark"] .explorador-page .explorador-directorio__filtro select {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
+[data-theme="dark"] .empresa-candidate-filters__controls input {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-centro-card__header h2,
+[data-theme="dark"] .explorador-page .explorador-card__body h2 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-card__meta,
+[data-theme="dark"] .explorador-page .explorador-card__desc,
+[data-theme="dark"] .explorador-page .explorador-centro-card__counts,
+[data-theme="dark"] .explorador-page .explorador-empresa-item span {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-tag {
+  background: #1f2d46;
+  color: #c9dafc;
+}
+
+[data-theme="dark"] .explorador-page .explorador-centro-card__empresas {
+  border-top-color: #31435f;
+}
+
+[data-theme="dark"] .explorador-page .explorador-empresa-item strong {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .explorador-page .explorador-empresa-item span {
+  color: var(--color-text-secondary);
+}
+
 [data-theme="dark"] .explorador-page .explorador-directorio__filtro select {
   background: var(--color-bg-input);
   border-color: var(--color-border-input);
@@ -5043,6 +5193,18 @@
 }
 
 [data-theme="dark"] .alumno-filtros__selects select {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .empresa-candidate-filters__controls input {
+  background: var(--color-bg-input);
+  border-color: var(--color-border-input);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .empresa-candidate-filters__controls input {
   background: var(--color-bg-input);
   border-color: var(--color-border-input);
   color: var(--color-text-primary);
