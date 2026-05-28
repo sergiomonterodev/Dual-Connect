@@ -10,6 +10,8 @@ import EmpresaConfirmModal from './EmpresaConfirmModal'
 import EmpresaCandidatosPanel from './EmpresaCandidatosPanel'
 import EmpresaPerfilPanel from './EmpresaPerfilPanel'
 import EmpresaGraficaPanel from './EmpresaGraficaPanel'
+import EmpresaConfiguracionCuentaPanel from './EmpresaConfiguracionCuentaPanel'
+import EmpresaAyudaSoportePanel from './EmpresaAyudaSoportePanel'
 
 function formatDate(dateString) {
   if (!dateString) {
@@ -336,6 +338,17 @@ function EmpresaDashboard({
                   onApplicationStatusChange={handleApplicationStatusChange}
                   canAccessGrowthFeatures={canAccessGrowthFeatures}
                 />
+              )}
+
+              {activeEmpresaTab === 'configuracion-cuenta' && (
+                <EmpresaConfiguracionCuentaPanel
+                  onOpenProfile={() => setIsProfileModalOpen(true)}
+                  onLogout={onLogout}
+                />
+              )}
+
+              {activeEmpresaTab === 'ayuda-soporte' && (
+                <EmpresaAyudaSoportePanel />
               )}
 
               <EmpresaEditVacancyModal

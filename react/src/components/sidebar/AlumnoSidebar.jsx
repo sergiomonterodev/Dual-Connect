@@ -19,6 +19,7 @@ const NAV_ITEMS = [
 
 function AlumnoSidebar({ activeTab, onTabChange, candidaturasCount = 0, notificacionesCount = 0 }) {
   const [ajustesOpen, setAjustesOpen] = useState(false)
+  const ajustesTabs = ['configuracion-cuenta', 'ayuda-soporte']
 
   const handleNavClick = (item) => {
     if (item.label === 'Ajustes') {
@@ -41,9 +42,16 @@ function AlumnoSidebar({ activeTab, onTabChange, candidaturasCount = 0, notifica
       <nav className="empresa-sidebar__nav" aria-label="Menu principal">
         {NAV_ITEMS.map((item) => (
           <div key={item.label} className="empresa-sidebar__nav-item">
+            {(() => {
+              const isAjustesItem = item.label === 'Ajustes'
+              const isItemActive = isAjustesItem
+                ? ajustesTabs.includes(activeTab)
+                : activeTab === item.tab
+
+              return (
             <button
               type="button"
-              className={`empresa-sidebar__link${activeTab === item.tab ? ' is-active' : ''}`}
+              className={`empresa-sidebar__link${isItemActive ? ' is-active' : ''}`}
               onClick={() => handleNavClick(item)}
               aria-expanded={item.label === 'Ajustes' ? ajustesOpen : undefined}
             >
@@ -63,13 +71,29 @@ function AlumnoSidebar({ activeTab, onTabChange, candidaturasCount = 0, notifica
                 >▾</span>
               ) : null}
             </button>
+              )
+            })()}
 
             {item.label === 'Ajustes' && ajustesOpen && (
               <div className="empresa-sidebar__dropdown">
-                <button type="button" className="empresa-sidebar__dropdown-item">
+                <button
+                  type="button"
+                  className="empresa-sidebar__dropdown-item"
+                  onClick={() => {
+                    onTabChange('configuracion-cuenta')
+                    setAjustesOpen(false)
+                  }}
+                >
                   Configuración de Cuenta
                 </button>
-                <button type="button" className="empresa-sidebar__dropdown-item">
+                <button
+                  type="button"
+                  className="empresa-sidebar__dropdown-item"
+                  onClick={() => {
+                    onTabChange('ayuda-soporte')
+                    setAjustesOpen(false)
+                  }}
+                >
                   Ayuda y Soporte
                 </button>
               </div>
