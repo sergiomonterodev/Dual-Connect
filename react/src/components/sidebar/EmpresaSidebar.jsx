@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import logoSrc from '../../assets/logo.jfif'
+import { getTheme, toggleTheme } from '../../services/theme'
+import logoSrc from '../../assets/logo.jpg'
 import iconInicio from '../../assets/casa.png'
 import iconCandidatos from '../../assets/silueta-de-multiples-usuarios.png'
 import iconVacantes from '../../assets/vacante-de-trabajo.png'

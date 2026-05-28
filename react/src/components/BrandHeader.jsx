@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import dualConnectLogo from '../assets/logo-texto.jfif'
+import dualConnectLogo from '../assets/logo-texto.jpg'
 
 function BrandHeader({ tagline = 'Conectando Centros, Empresas y Alumnos' }) {
   return (

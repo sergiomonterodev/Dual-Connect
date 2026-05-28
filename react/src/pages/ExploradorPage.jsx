@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
-import dualConnectLogo from '../assets/logo-texto.jfif'
+import dualConnectLogo from '../assets/logo-texto.jpg'
 
 const FILTROS_VACIOS = { ciclo: '', modalidad: '', municipio: '' }
 
