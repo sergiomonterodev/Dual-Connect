@@ -1715,7 +1715,7 @@
 .empresa-shell {
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   display: grid;
   grid-template-rows: auto 1fr;
 }
@@ -1732,6 +1732,8 @@
   background: var(--color-bg-topbar);
   border-bottom: 1px solid var(--color-border-panel);
   backdrop-filter: blur(16px);
+  position: relative;
+  z-index: 50;
 }
 
 .empresa-topbar__intro {

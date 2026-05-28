@@ -136,7 +136,7 @@ class AlumnoController extends Controller
                 'descripcion' => $vacante->descripcion,
                 'empresa' => $vacante->empresa?->nombre ?? '-',
                 'empresa_logo_url' => $vacante->empresa?->nombre
-                    ? $this->publicStorageUrl($request, 'imagenes/empresas/' . $vacante->empresa->nombre . '.png')
+                    ? $this->publicStorageUrl($request, 'imagenes/Empresas/' . $vacante->empresa->nombre . '.png')
                     : null,
                 'sector_empresa' => $vacante->sector_empresa ?? '-',
                 'centros_colaboradores' => $vacante->centros_colaboradores,

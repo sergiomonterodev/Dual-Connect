@@ -43,7 +43,7 @@ class EmpresaController extends Controller
 
     private function companyLogoUrl(Request $request, string $companyName): string
     {
-        return $this->publicStorageUrl($request, 'imagenes/empresas/' . $companyName . '.png');
+        return $this->publicStorageUrl($request, 'imagenes/Empresas/' . $companyName . '.png');
     }
 
     private function mapVacanteForDashboard(Vacante $vacante, Request $request): array
