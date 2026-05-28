@@ -39,6 +39,8 @@ function DashboardPage() {
   const [centroConvenios, setCentroConvenios] = useState([])
   const [centroSeguimiento, setCentroSeguimiento] = useState([])
   const [centroEmpresasDisponibles, setCentroEmpresasDisponibles] = useState([])
+  const [empresaPlanInfo, setEmpresaPlanInfo] = useState(null)
+  const [centroPlanInfo, setCentroPlanInfo] = useState(null)
   const [ciclosAdmin, setCiclosAdmin] = useState([])
   const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState(0)
   const [applyingVacancyId, setApplyingVacancyId] = useState(null)
@@ -69,6 +71,7 @@ function DashboardPage() {
           }
 
           setEmpresaPerfil(dashRes.data.perfil)
+          setEmpresaPlanInfo({ plan: dashRes.data.plan, limites: dashRes.data.limites, uso: dashRes.data.uso })
           setVacantes(dashRes.data.vacantes)
           setCiclosEmpresa(dashRes.data.ciclos || [])
           setCandidatos(dashRes.data.candidatos_recomendados)
@@ -113,6 +116,7 @@ function DashboardPage() {
           if (!active) return
 
           setCentroPerfil(centroRes.data.perfil)
+          setCentroPlanInfo({ plan: centroRes.data.plan, limites: centroRes.data.limites, uso: centroRes.data.uso })
           setCentroResumen(centroRes.data.resumen)
           setCentroAlumnos(centroRes.data.alumnos_recientes)
           setCentroConvenios(conveniosRes.data.convenios)
@@ -440,6 +444,7 @@ function DashboardPage() {
         convenios={centroConvenios}
         seguimiento={centroSeguimiento}
         empresasDisponibles={centroEmpresasDisponibles}
+        planInfo={centroPlanInfo}
         onLoadEmpresasDisponibles={handleLoadEmpresasDisponibles}
         onCreateConvenio={handleCreateConvenio}
         onDeleteConvenio={handleDeleteConvenio}
@@ -533,6 +538,7 @@ function DashboardPage() {
         candidatos={candidatos}
         candidaturas={candidaturas}
         ciclosEmpresa={ciclosEmpresa}
+        planInfo={empresaPlanInfo}
         onUpdatePerfil={handleUpdateEmpresaPerfil}
         onLogout={handleLogout}
       />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
 
 function initialsFromName(name) {
@@ -14,8 +15,12 @@ function initialsFromName(name) {
     .join('')
 }
 
-function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
+const PLAN_BADGE = { esencial: '📋 Esencial', plus: '⚡ Plus', avanzado: '🏆 Avanzado' }
+
+function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile, plan }) {
+  const navigate = useNavigate()
   const initials = initialsFromName(userName)
+  const planLabel = PLAN_BADGE[plan] ?? PLAN_BADGE.esencial
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
 
@@ -85,7 +90,7 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
             )}
             <div className="empresa-profile-trigger__content">
               <strong>{userName}</strong>
-              <span>Cuenta de centro</span>
+              <span>{planLabel}</span>
             </div>
             <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
           </button>
@@ -95,9 +100,17 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
               <div className="empresa-profile-dropdown__summary">
                 <span className="empresa-profile-dropdown__label">Sesion activa</span>
                 <strong>{userName}</strong>
-                <span>Centro</span>
+                <span>{planLabel}</span>
               </div>
 
+              <button
+                type="button"
+                className="empresa-profile-dropdown__item"
+                role="menuitem"
+                onClick={() => { navigate('/planes'); setIsProfileMenuOpen(false) }}
+              >
+                <span>💳 Ver planes</span>
+              </button>
               <button
                 type="button"
                 className="empresa-profile-dropdown__item"

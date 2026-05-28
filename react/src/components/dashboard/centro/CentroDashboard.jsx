@@ -8,7 +8,7 @@ import CentroSeguimientoPanel from './CentroSeguimientoPanel'
 import CentroPerfilPanel from './CentroPerfilPanel'
 import CentroGraficaPanel from './CentroGraficaPanel'
 
-function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, alumnos, convenios, seguimiento, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onGetAlumnoDiario, onUpdatePerfil, onLogout }) {
+function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, alumnos, convenios, seguimiento, empresasDisponibles, planInfo, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onGetAlumnoDiario, onUpdatePerfil, onLogout }) {
   const [activeTab, setActiveTab] = useState('alumnos')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 
@@ -27,6 +27,7 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
           greeting={greeting}
           onLogout={onLogout}
           onOpenProfile={() => setIsProfileModalOpen(true)}
+          plan={planInfo?.plan}
         />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--centro">
@@ -59,15 +60,16 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
                   onLoadEmpresasDisponibles={onLoadEmpresasDisponibles}
                   onCreateConvenio={onCreateConvenio}
                   onDeleteConvenio={onDeleteConvenio}
+                  planInfo={planInfo}
                 />
               )}
 
               {activeTab === 'seguimiento' && (
-                <CentroSeguimientoPanel loading={loading} alumnos={seguimiento} />
+                <CentroSeguimientoPanel loading={loading} alumnos={seguimiento} planInfo={planInfo} />
               )}
 
               {activeTab === 'graficas' && (
-                <CentroGraficaPanel alumnos={seguimiento} />
+                <CentroGraficaPanel alumnos={seguimiento} planInfo={planInfo} />
               )}
             </div>
           </div>

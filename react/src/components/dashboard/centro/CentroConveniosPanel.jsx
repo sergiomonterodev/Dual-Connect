@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const EMPTY_FORM = { id_empresa: '', fecha_inicio: '', estado: 'Activo' }
 
-function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio }) {
+function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, planInfo }) {
+  const navigate = useNavigate()
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [creating, setCreating] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+
+  const limite = planInfo?.limites?.convenios ?? null
+  const uso = planInfo?.uso?.convenios ?? convenios.length
+  const limitAlcanzado = limite !== null && uso >= limite
 
   const handleOpenForm = async () => {
     setShowForm(true)
@@ -39,12 +45,29 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
     <section className="role-panel">
       <div className="role-panel__header">
         <h2>Convenios con Empresas</h2>
-        {!showForm && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleOpenForm}>
-            Nuevo convenio
-          </button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {limite !== null && (
+            <span className="text-muted small">{uso} / {limite}</span>
+          )}
+          {!showForm && (
+            limitAlcanzado ? (
+              <button type="button" className="btn btn-warning btn-sm" onClick={() => navigate('/planes')}>
+                Actualiza tu plan
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleOpenForm}>
+                Nuevo convenio
+              </button>
+            )
+          )}
+        </div>
       </div>
+
+      {limitAlcanzado && !showForm && (
+        <div className="alert alert-warning py-2 mb-2">
+          Has alcanzado el límite de <strong>{limite} convenios</strong> de tu plan.
+        </div>
+      )}
 
       {showForm && (
         <form className="empresa-vacancy-form" onSubmit={handleSubmit} style={{ marginBottom: '16px' }}>

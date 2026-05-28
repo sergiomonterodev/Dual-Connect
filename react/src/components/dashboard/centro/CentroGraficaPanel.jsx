@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Chart from 'chart.js/auto'
 
-function CentroGraficaPanel({ alumnos }) {
+function CentroGraficaPanel({ alumnos, planInfo }) {
   const canvasCiclosRef = useRef(null)
   const canvasEstadoRef = useRef(null)
+  const navigate = useNavigate()
+
+  const historialExtendido = planInfo?.limites?.historial_extendido ?? false
 
   useEffect(() => {
     if (!canvasCiclosRef.current || alumnos.length === 0) return
@@ -68,6 +72,16 @@ function CentroGraficaPanel({ alumnos }) {
             <h6 className="text-muted mb-2">Estado de prácticas</h6>
             <canvas ref={canvasEstadoRef} />
           </div>
+          {!historialExtendido && (
+            <div className="col-12">
+              <div className="alert alert-info d-flex align-items-center gap-3 mb-0 py-2">
+                <span>🏆 El historial extendido y estadísticas avanzadas están disponibles en el plan <strong>Avanzado</strong>.</span>
+                <button type="button" className="btn btn-primary btn-sm ms-auto" onClick={() => navigate('/planes')}>
+                  Ver planes
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

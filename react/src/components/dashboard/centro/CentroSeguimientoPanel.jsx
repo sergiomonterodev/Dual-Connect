@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import api from '../../../services/api'
 
 function initialsFromName(nombre) {
   return nombre
@@ -16,8 +17,11 @@ function estadoBadgeClass(estado) {
   return 'badge text-bg-secondary'
 }
 
-function CentroSeguimientoPanel({ loading, alumnos }) {
+function CentroSeguimientoPanel({ loading, alumnos, planInfo }) {
   const [filtroEstado, setFiltroEstado] = useState('')
+  const [exportando, setExportando] = useState(false)
+
+  const puedeExportar = planInfo?.limites?.exportacion_csv ?? false
 
   const alumnosFiltrados = filtroEstado
     ? alumnos.filter((a) => a.estado === filtroEstado)
@@ -28,10 +32,36 @@ function CentroSeguimientoPanel({ loading, alumnos }) {
   const conCandidaturas = alumnos.filter((a) => a.estado === 'Con candidaturas').length
   const sinAsignar = alumnos.filter((a) => a.estado === 'Sin candidaturas').length
 
+  const handleExportar = async () => {
+    try {
+      setExportando(true)
+      const response = await api.get('/centro/seguimiento/exportar', { responseType: 'blob' })
+      const url = window.URL.createObjectURL(new Blob([response.data]))
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', `seguimiento_${new Date().toISOString().slice(0, 10)}.csv`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } finally {
+      setExportando(false)
+    }
+  }
+
   return (
     <section className="role-panel">
       <div className="role-panel__header">
         <h2>Seguimiento de Prácticas</h2>
+        <button
+          type="button"
+          className="btn btn-outline-secondary btn-sm"
+          onClick={puedeExportar ? handleExportar : undefined}
+          disabled={!puedeExportar || exportando}
+          title={puedeExportar ? 'Exportar a CSV' : 'Requiere plan Plus o superior'}
+        >
+          {exportando ? 'Exportando...' : `Exportar CSV${!puedeExportar ? ' 🔒' : ''}`}
+        </button>
       </div>
 
       {loading ? (
