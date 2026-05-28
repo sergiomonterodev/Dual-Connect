@@ -25,6 +25,7 @@ function EmpresaClosedVacanciesPanel({
   onToggleCandidateDetails,
   onApplicationStatusChange,
   onEvaluarAlumno,
+  onShowActiveVacancies,
 }) {
   const [pagina, setPagina] = useState(1)
   const [evaluandoId, setEvaluandoId] = useState(null)
@@ -59,6 +60,13 @@ function EmpresaClosedVacanciesPanel({
     <section className="empresa-panel empresa-panel--compact empresa-panel--closed">
       <div className="empresa-panel__header">
         <h2>Vacantes Cerradas</h2>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-sm"
+          onClick={onShowActiveVacancies}
+        >
+          Ver vacantes activas
+        </button>
       </div>
 
       {loading ? (

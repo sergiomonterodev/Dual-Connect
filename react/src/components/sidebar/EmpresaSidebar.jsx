@@ -45,7 +45,9 @@ function EmpresaSidebar({ activeTab, onTabChange, vacantesCount = 0, onLogout })
               const isAjustesItem = item.label === 'Ajustes'
               const isItemActive = isAjustesItem
                 ? ajustesTabs.includes(activeTab)
-                : activeTab === item.tab
+                : item.label === 'Inicio'
+                  ? activeTab === 'vacantes' || activeTab === 'vacantes-cerradas'
+                  : activeTab === item.tab
 
               return (
             <button

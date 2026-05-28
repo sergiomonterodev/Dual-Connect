@@ -2661,9 +2661,28 @@
   background: #f7faff;
   padding: 10px;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: 10px;
-  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "avatar info state"
+    "avatar actions actions"
+    "details details details";
+  gap: 10px 12px;
+  align-items: start;
+}
+
+.empresa-management-application > :first-child {
+  grid-area: avatar;
+}
+
+.empresa-management-application > :nth-child(2) {
+  grid-area: info;
+  min-width: 0;
+}
+
+.empresa-management-application > .badge {
+  grid-area: state;
+  justify-self: end;
+  align-self: start;
 }
 
 .empresa-management-application h4 {
@@ -2679,9 +2698,11 @@
 }
 
 .empresa-management-application__actions {
+  grid-area: actions;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  justify-self: stretch;
 }
 
 .empresa-management-application__actions .empresa-cta {
@@ -2690,7 +2711,7 @@
 }
 
 .empresa-candidate-details {
-  grid-column: 1 / -1;
+  grid-area: details;
   border-top: 1px solid #dbe4f2;
   margin-top: 6px;
   padding-top: 8px;
@@ -2720,7 +2741,12 @@
   }
 
   .empresa-management-application {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar info state"
+      "avatar actions actions"
+      "details details details";
+    align-items: start;
   }
 
   .empresa-management-application__actions {
@@ -3299,6 +3325,61 @@
 
   .role-list-item__actions .badge {
     right: 0;
+  }
+
+  .empresa-management-applications {
+    gap: 12px;
+  }
+
+  .empresa-management-application {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar info state"
+      "avatar actions actions"
+      "details details details";
+    align-items: start;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .empresa-management-application > :first-child {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+
+  .empresa-management-application > :nth-child(2) {
+    min-width: 0;
+  }
+
+  .empresa-management-application .badge {
+    justify-self: start;
+  }
+
+  .empresa-management-application__actions {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .empresa-management-application__actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .empresa-management-application__actions .btn-outline-secondary {
+    grid-column: 1 / -1;
+  }
+
+  .empresa-candidate-details {
+    grid-column: 1 / -1;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .empresa-candidate-details p {
+    line-height: 1.4;
   }
 }
 
@@ -4370,10 +4451,76 @@
   border-color: var(--color-border-card);
 }
 
+[data-theme="dark"] .empresa-management-applications {
+  gap: 12px;
+}
+
 [data-theme="dark"] .empresa-vacancy-candidate-item,
 [data-theme="dark"] .empresa-management-application {
   background: var(--color-bg-shell);
   border-color: var(--color-border-card);
+}
+
+[data-theme="dark"] .empresa-management-application {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.04);
+}
+
+[data-theme="dark"] .empresa-management-application h4 {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .empresa-management-application p {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .empresa-management-application .badge {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dark"] .empresa-management-application .btn-outline-secondary {
+  background: #1a2638;
+  border-color: #364a68;
+  color: #d8e4fa;
+}
+
+[data-theme="dark"] .empresa-management-application .btn-outline-secondary:hover {
+  background: #243550;
+  border-color: #4e668a;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .empresa-management-application .btn-success {
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.18);
+}
+
+[data-theme="dark"] .empresa-management-application .btn-danger {
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.18);
+}
+
+[data-theme="dark"] .empresa-management-application .btn-primary {
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+}
+
+[data-theme="dark"] .empresa-management-application .empresa-avatar--application {
+  background: linear-gradient(180deg, #274063 0%, #1a2c46 100%);
+  color: #eef4ff;
+  border: 1px solid #395274;
+}
+
+[data-theme="dark"] .empresa-management-application .empresa-avatar--application-photo {
+  border-color: #395274;
+}
+
+[data-theme="dark"] .empresa-management-application .empresa-candidate-details {
+  border-top-color: #2d405d;
+  background: rgba(15, 26, 44, 0.52);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+[data-theme="dark"] .empresa-management-application .empresa-candidate-details p {
+  color: #c8d6ef;
 }
 
 [data-theme="dark"] .empresa-panel--closed .empresa-management-card {
@@ -4396,14 +4543,6 @@
   border-color: #314664;
 }
 
-[data-theme="dark"] .empresa-panel--closed .empresa-management-application h4 {
-  color: #eef4ff;
-}
-
-[data-theme="dark"] .empresa-panel--closed .empresa-management-application p {
-  color: #9fb1cf;
-}
-
 [data-theme="dark"] .empresa-panel--closed .empresa-management-application .badge {
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
@@ -4423,23 +4562,6 @@
 
 [data-theme="dark"] .empresa-panel--closed .empresa-management-application .btn-primary {
   box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
-}
-
-[data-theme="dark"] .empresa-panel--closed .empresa-avatar--application {
-  background: linear-gradient(180deg, #274063 0%, #1a2c46 100%);
-  color: #eef4ff;
-  border: 1px solid #395274;
-}
-
-[data-theme="dark"] .empresa-panel--closed .empresa-candidate-details {
-  border-top-color: #2d405d;
-  background: rgba(15, 26, 44, 0.52);
-  border-radius: 10px;
-  padding: 10px;
-}
-
-[data-theme="dark"] .empresa-panel--closed .empresa-candidate-details p {
-  color: #c8d6ef;
 }
 
 [data-theme="dark"] .empresa-panel--closed .empresa-modal-backdrop {

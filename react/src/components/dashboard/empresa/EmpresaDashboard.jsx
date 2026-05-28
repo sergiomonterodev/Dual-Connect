@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import api from '../../../services/api'
 import EmpresaSidebar from '../../sidebar/EmpresaSidebar'
 import EmpresaTopbar from './EmpresaTopbar'
@@ -54,6 +54,8 @@ function EmpresaDashboard({
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [confirmCloseId, setConfirmCloseId] = useState(null)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
+  const [isProfileCloseConfirmOpen, setIsProfileCloseConfirmOpen] = useState(false)
+  const profilePanelRef = useRef(null)
   const [newVacancyForm, setNewVacancyForm] = useState({
     id_ciclo: '',
     titulo: '',
@@ -251,6 +253,37 @@ function EmpresaDashboard({
     setEditingVacancyId(null)
   }
 
+  const attemptCloseProfileModal = () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    if (profilePanelRef.current?.hasUnsavedChanges?.()) {
+      setIsProfileCloseConfirmOpen(true)
+      return
+    }
+
+    setIsProfileCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleDiscardProfileChangesAndClose = () => {
+    setIsProfileCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleSaveProfileChangesAndClose = async () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    const saved = await profilePanelRef.current?.saveChanges?.()
+    if (saved) {
+      setIsProfileCloseConfirmOpen(false)
+      setIsProfileModalOpen(false)
+    }
+  }
+
   const vacantesActivas = vacantes.filter((vacancy) => !vacancy.es_cerrada)
   const vacantesCerradas = vacantes.filter((vacancy) => vacancy.es_cerrada)
   const normalizedEmpresaPlan = String(planInfo?.plan || '').trim().toLowerCase()
@@ -318,6 +351,7 @@ function EmpresaDashboard({
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
                   onEvaluarAlumno={handleEvaluarAlumno}
+                  onShowActiveVacancies={() => setActiveEmpresaTab('vacantes')}
                 />
               )}
 
@@ -381,14 +415,14 @@ function EmpresaDashboard({
               />
 
               {isProfileModalOpen && (
-                <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+                <div className="empresa-modal-backdrop" onClick={attemptCloseProfileModal}>
                   <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
                     <div className="empresa-modal__header">
                       <h2>Perfil de Empresa</h2>
                       <button
                         type="button"
                         className="empresa-modal__close"
-                        onClick={() => setIsProfileModalOpen(false)}
+                        onClick={attemptCloseProfileModal}
                         aria-label="Cerrar"
                       >
                         ×
@@ -396,10 +430,40 @@ function EmpresaDashboard({
                     </div>
 
                     <EmpresaPerfilPanel
+                      ref={profilePanelRef}
                       perfil={perfil}
                       onUpdatePerfil={onUpdatePerfil}
                     />
                   </div>
+
+                  {isProfileCloseConfirmOpen && (
+                    <div className="alumno-profile-close-confirm-backdrop" onClick={(event) => event.stopPropagation()}>
+                      <div className="empresa-modal alumno-profile-close-confirm" onClick={(event) => event.stopPropagation()}>
+                        <div className="empresa-modal__header">
+                          <h2>Cambios sin guardar</h2>
+                        </div>
+                        <p className="alumno-profile-close-confirm__text">
+                          Tienes cambios pendientes en tu perfil. ¿Quieres descartarlos o guardarlos antes de salir?
+                        </p>
+                        <div className="empresa-modal__actions">
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={handleDiscardProfileChangesAndClose}
+                          >
+                            Descartar cambios
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-success btn-sm"
+                            onClick={handleSaveProfileChangesAndClose}
+                          >
+                            Guardar cambios
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
