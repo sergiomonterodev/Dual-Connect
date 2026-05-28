@@ -98,7 +98,7 @@ function CentroTopbar({ userName, perfil, greeting, onLogout, onOpenProfile, pla
                 role="menuitem"
                 onClick={() => { navigate('/planes?scope=centro'); setIsProfileMenuOpen(false) }}
               >
-                <span>💳 Ver planes</span>
+                <span>💳 Mejorar plan</span>
               </button>
               <button
                 type="button"

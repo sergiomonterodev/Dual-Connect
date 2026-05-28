@@ -35,9 +35,12 @@ function EmpresaClosedVacanciesPanel({
 
   const vacantesPagina = vacantes.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
-  const handleAbrirEval = (inscritoId) => {
-    setEvaluandoId(inscritoId)
-    setEvalForm({ nota: '', comentario: '' })
+  const handleAbrirEval = (inscrito) => {
+    setEvaluandoId(inscrito.id)
+    setEvalForm({
+      nota: inscrito.evaluacion?.nota?.toString() || '',
+      comentario: inscrito.evaluacion?.comentario || '',
+    })
   }
 
   const handleCancelarEval = () => {
@@ -139,7 +142,15 @@ function EmpresaClosedVacanciesPanel({
                 <div className="empresa-management-applications">
                   {selectedVacancy.inscritos.map((inscrito) => (
                     <article key={inscrito.id} className="empresa-management-application">
-                      <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
+                      {inscrito.detalles?.foto_url ? (
+                        <img
+                          className="empresa-avatar empresa-avatar--application empresa-avatar--application-photo"
+                          src={inscrito.detalles.foto_url}
+                          alt={`Foto de ${inscrito.nombre}`}
+                        />
+                      ) : (
+                        <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
+                      )}
                       <div>
                         <h4>{inscrito.nombre}</h4>
                         <p>{inscrito.fecha}</p>
@@ -169,6 +180,15 @@ function EmpresaClosedVacanciesPanel({
                         >
                           {expandedCandidateDetailsId === inscrito.id ? 'Ocultar detalles' : 'Detalles'}
                         </button>
+                        {inscrito.estado === 'Aceptada' && evaluandoId !== inscrito.id && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => handleAbrirEval(inscrito)}
+                          >
+                            {inscrito.evaluacion ? 'Cambiar evaluación' : 'Evaluar'}
+                          </button>
+                        )}
                       </div>
 
                       {expandedCandidateDetailsId === inscrito.id && (
@@ -183,14 +203,7 @@ function EmpresaClosedVacanciesPanel({
                       )}
 
                       {inscrito.estado === 'Aceptada' && (
-                        inscrito.evaluacion ? (
-                          <div className="empresa-candidate-details">
-                            <p><strong>Evaluación:</strong> ★ {inscrito.evaluacion.nota}/10</p>
-                            {inscrito.evaluacion.comentario && (
-                              <p><strong>Comentario:</strong> {inscrito.evaluacion.comentario}</p>
-                            )}
-                          </div>
-                        ) : evaluandoId === inscrito.id ? (
+                        evaluandoId === inscrito.id ? (
                           <div className="empresa-candidate-details">
                             <div className="d-flex flex-column gap-2">
                               <label className="fw-semibold small">
@@ -236,17 +249,14 @@ function EmpresaClosedVacanciesPanel({
                               </div>
                             </div>
                           </div>
-                        ) : (
-                          <div style={{ marginTop: '8px' }}>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => handleAbrirEval(inscrito.id)}
-                            >
-                              Evaluar
-                            </button>
+                        ) : inscrito.evaluacion ? (
+                          <div className="empresa-candidate-details">
+                            <p><strong>Evaluación:</strong> ★ {inscrito.evaluacion.nota}/10</p>
+                            {inscrito.evaluacion.comentario && (
+                              <p><strong>Comentario:</strong> {inscrito.evaluacion.comentario}</p>
+                            )}
                           </div>
-                        )
+                        ) : null
                       )}
                     </article>
                   ))}

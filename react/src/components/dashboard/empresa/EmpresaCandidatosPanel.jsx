@@ -1,4 +1,8 @@
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Paginador from '../../Paginador'
+
+const POR_PAGINA = 6
 
 function initialsFromName(name) {
   if (!name) return 'DC'
@@ -22,13 +26,64 @@ function EmpresaCandidatosPanel({
   canAccessGrowthFeatures,
 }) {
   const navigate = useNavigate()
+  const [pagina, setPagina] = useState(1)
+  const [filtroEstado, setFiltroEstado] = useState('')
+  const [filtroVacante, setFiltroVacante] = useState('')
   const puedeEvaluar = canAccessGrowthFeatures
-  const candidatos = vacantes.flatMap((vacante) =>
+  const candidatos = useMemo(() => vacantes.flatMap((vacante) =>
     (vacante.inscritos || []).map((inscrito) => ({
       ...inscrito,
       vacante_titulo: vacante.titulo,
     }))
-  )
+  ), [vacantes])
+
+  const vacantesDisponibles = useMemo(() => {
+    return [...new Set(candidatos.map((inscrito) => inscrito.vacante_titulo).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  }, [candidatos])
+
+  const candidatosFiltrados = useMemo(() => {
+    const estadoNormalizado = filtroEstado.trim().toLowerCase()
+    const vacanteSeleccionada = filtroVacante.trim()
+
+    return candidatos.filter((inscrito) => {
+      const coincideEstado = !estadoNormalizado || (inscrito.estado || '').toLowerCase() === estadoNormalizado
+      const coincideVacante = !vacanteSeleccionada || (inscrito.vacante_titulo || '') === vacanteSeleccionada
+
+      return coincideEstado && coincideVacante
+    })
+  }, [candidatos, filtroEstado, filtroVacante])
+
+  const totalPaginas = Math.ceil(candidatosFiltrados.length / POR_PAGINA)
+  const candidatosPagina = candidatosFiltrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+
+  useEffect(() => {
+    if (pagina > totalPaginas && totalPaginas > 0) {
+      setPagina(totalPaginas)
+    }
+
+    if (totalPaginas === 0 && pagina !== 1) {
+      setPagina(1)
+    }
+  }, [pagina, totalPaginas])
+
+  useEffect(() => {
+    setPagina(1)
+  }, [filtroEstado, filtroVacante])
+
+  const handleFiltroEstadoChange = (event) => {
+    setFiltroEstado(event.target.value)
+  }
+
+  const handleFiltroVacanteChange = (event) => {
+    setFiltroVacante(event.target.value)
+  }
+
+  const limpiarFiltros = () => {
+    setFiltroEstado('')
+    setFiltroVacante('')
+  }
+
+  const hayFiltros = Boolean(filtroEstado || filtroVacante)
 
   return (
     <section className="empresa-panel empresa-panel--compact">
@@ -36,14 +91,50 @@ function EmpresaCandidatosPanel({
         <h2>Todos los Candidatos</h2>
       </div>
 
+      <div className="alumno-filtros" style={{ marginBottom: '14px' }}>
+        <div className="alumno-filtros__selects empresa-candidate-filters__controls">
+          <select
+            className="form-select form-select-sm"
+            value={filtroEstado}
+            onChange={handleFiltroEstadoChange}
+          >
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Aceptada">Aceptada</option>
+            <option value="Rechazada">Rechazada</option>
+          </select>
+          <select
+            className="form-select form-select-sm"
+            value={filtroVacante}
+            onChange={handleFiltroVacanteChange}
+          >
+            <option value="">Todas las vacantes</option>
+            {vacantesDisponibles.map((vacante) => (
+              <option key={vacante} value={vacante}>{vacante}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="alumno-filtros__meta">
+          <span className="alumno-filtros__count">
+            {candidatosFiltrados.length} candidato{candidatosFiltrados.length !== 1 ? 's' : ''}
+          </span>
+          {hayFiltros && (
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+      </div>
+
       {loading ? (
         <p className="text-muted fst-italic py-2">Cargando candidatos...</p>
-      ) : candidatos.length === 0 ? (
+      ) : candidatosFiltrados.length === 0 ? (
         <p className="text-muted fst-italic py-2">Aún no hay candidatos en ninguna de tus vacantes.</p>
       ) : (
         <div style={{ position: 'relative' }}>
           <div className={`empresa-management-applications${!puedeEvaluar ? ' is-blurred' : ''}`} style={{ filter: !puedeEvaluar ? 'blur(3px)' : 'none', pointerEvents: !puedeEvaluar ? 'none' : 'auto' }}>
-            {candidatos.map((inscrito) => (
+            {candidatosPagina.map((inscrito) => (
               <article key={inscrito.id} className="empresa-management-application">
                 {inscrito.detalles?.foto_url ? (
                   <img
@@ -104,6 +195,13 @@ function EmpresaCandidatosPanel({
             ))}
           </div>
 
+          <Paginador
+            total={candidatosFiltrados.length}
+            porPagina={POR_PAGINA}
+            paginaActual={pagina}
+            onChange={setPagina}
+          />
+
           {!puedeEvaluar && (
             <div className="planes-overlay">
               <span className="badge text-bg-warning fs-6">🚀 Evaluación disponible desde Growth</span>
@@ -112,7 +210,7 @@ function EmpresaCandidatosPanel({
                 className="btn btn-primary btn-sm"
                 onClick={() => navigate('/planes?scope=empresa')}
               >
-                Ver planes
+                Mejorar plan
               </button>
             </div>
           )}

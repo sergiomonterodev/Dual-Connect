@@ -50,33 +50,42 @@ class AlumnoSeeder extends Seeder
      */
     public function run(): void
     {
-        $usuariosAlumno = Usuario::where('rol', 'alumno')->orderBy('id_usuario')->limit(20)->get();
+        $usuariosAlumno = Usuario::where('rol', 'alumno')->orderBy('id_usuario')->get();
         $centros = Centro::orderBy('id_centro')->limit(self::TOTAL_CENTROS)->get();
 
         if ($centros->isEmpty()) {
             throw new \RuntimeException('No hay centros disponibles para asociar alumnos.');
         }
 
-        $ciclos = Ciclo::where('familia_profesional', 'Informática')->orderBy('id_ciclo')->limit(10)->get();
+        $ciclos = Ciclo::where('familia_profesional', 'Informática')->orderBy('id_ciclo')->get();
 
         if ($ciclos->isEmpty()) {
             throw new \RuntimeException('No hay ciclos de informática disponibles para asociar alumnos.');
         }
 
         $disponibilidades = ['Jornada Completa', 'Media Jornada Mañana', 'Media Jornada Tarde', 'Flexible'];
+        $centrosCount = $centros->count();
+        $ciclosCount = $ciclos->count();
+        $perfilesCount = count(self::PERFILES);
+        $cursosCount = count(self::CURSOS_INFORMATICA);
 
         foreach ($usuariosAlumno as $index => $usuario) {
-            $perfil = self::PERFILES[$index];
+            $perfil = self::PERFILES[$index % $perfilesCount];
+            $centroIndex = $index % $centrosCount;
+            $rotacionCentro = intdiv($index, $centrosCount);
+            $cicloIndex = ($centroIndex + $rotacionCentro) % $ciclosCount;
 
-            Alumno::create([
+            Alumno::updateOrCreate([
                 'id_usuario' => $usuario->id_usuario,
-                'id_centro' => $centros[$index % $centros->count()]->id_centro,
-                'id_ciclo' => $ciclos[$index % $ciclos->count()]->id_ciclo,
-                'dni' => str_pad((string) ($index + 1), 8, '0', STR_PAD_LEFT) . chr(65 + ($index % 26)),
+            ], [
+                'id_usuario' => $usuario->id_usuario,
+                'id_centro' => $centros[$centroIndex]->id_centro,
+                'id_ciclo' => $ciclos[$cicloIndex]->id_ciclo,
+                'dni' => str_pad((string) (($index % 99999999) + 1), 8, '0', STR_PAD_LEFT) . chr(65 + ($index % 26)),
                 'sexo' => $perfil['sexo'],
-                'curso' => self::CURSOS_INFORMATICA[$index % count(self::CURSOS_INFORMATICA)],
-                'disponibilidad' => $disponibilidades[array_rand($disponibilidades)],
-                'municipio' => $perfil['municipio'],
+                'curso' => self::CURSOS_INFORMATICA[($index + $rotacionCentro) % $cursosCount],
+                'disponibilidad' => $disponibilidades[$index % count($disponibilidades)],
+                'municipio' => $centros[$centroIndex]->municipio ?? $perfil['municipio'],
                 'foto_url' => asset('storage/imagenes/' . $perfil['foto']),
                 'cv_url' => 'storage/cv/alumno' . ($index + 1) . '.pdf'
             ]);

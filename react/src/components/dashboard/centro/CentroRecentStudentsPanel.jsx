@@ -4,6 +4,21 @@ import Paginador from '../../Paginador'
 const FILTROS_VACIOS = { busqueda: '', ciclo: '', disponibilidad: '' }
 const POR_PAGINA = 10
 
+function initialsFromAlumno(alumno) {
+  const nombreCompleto = alumno?.nombre || ''
+
+  if (!nombreCompleto.trim()) {
+    return 'AL'
+  }
+
+  return nombreCompleto
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
+}
+
 function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
   const [filtros, setFiltros] = useState(FILTROS_VACIOS)
   const [pagina, setPagina] = useState(1)
@@ -63,7 +78,7 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
   const alumnosPagina = alumnosFiltrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   return (
-    <section className="role-panel">
+    <section className="role-panel centro-alumnos-panel">
       <div className="role-panel__header">
         <h2>Alumnos del Centro</h2>
       </div>
@@ -150,7 +165,7 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
 
       {diarioModalOpen && (
         <div className="empresa-modal-backdrop" onClick={closeDiarioModal}>
-          <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
+          <div className="empresa-modal centro-alumnos-modal" onClick={(event) => event.stopPropagation()}>
             <div className="empresa-modal__header">
               <h2>{alumnoDiario?.nombre || 'Alumno'}</h2>
               <button
@@ -163,7 +178,7 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
               </button>
             </div>
 
-            <ul className="nav nav-tabs mb-3" role="tablist">
+            <ul className="nav nav-tabs mb-3 centro-alumnos-modal__tabs" role="tablist">
               <li className="nav-item" role="presentation">
                 <button
                   className={`nav-link ${activeModalTab === 'detalles' ? 'active' : ''}`}
@@ -191,8 +206,25 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
             ) : (
               <>
                 {activeModalTab === 'detalles' && (
-                  <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+                  <div className="centro-alumnos-modal__scroll">
+                    <article className="alumno-profile-card centro-alumnos-modal__profile-card">
+                      {detallesAlumno?.foto_url ? (
+                        <img src={detallesAlumno.foto_url} alt="Foto del alumno" className="role-panel__avatar-img" />
+                      ) : (
+                        <div className="role-panel__avatar-placeholder">{initialsFromAlumno(alumnoDiario)}</div>
+                      )}
+
+                      <div className="alumno-profile-card__body">
+                        <span className="alumno-profile-card__eyebrow">Perfil académico</span>
+                        <h3>{alumnoDiario?.nombre || 'Alumno sin nombre'}</h3>
+                        <p>{alumnoDiario?.ciclo || '-'} · {alumnoDiario?.curso || '-'}</p>
+                        <div className="alumno-profile-card__meta">
+                          <span>{detallesAlumno?.municipio || '-'}</span>
+                        </div>
+                      </div>
+                    </article>
+
+                    <div className="role-profile-grid centro-alumnos-modal__profile-grid">
                       <article className="role-profile-item">
                         <span>DNI</span>
                         <strong>{detallesAlumno?.dni || '-'}</strong>
@@ -217,40 +249,34 @@ function CentroRecentStudentsPanel({ loading, alumnos, onGetAlumnoDiario }) {
                         <span>Curso</span>
                         <strong>{alumnoDiario?.curso || '-'}</strong>
                       </article>
+                      <article className="role-profile-item">
+                        <span>Email</span>
+                        <strong>{alumnoDiario?.email || '-'}</strong>
+                      </article>
                     </div>
 
-                    <article className="role-profile-item" style={{ marginBottom: '12px' }}>
-                      <span>Email</span>
-                      <strong>{alumnoDiario?.email || '-'}</strong>
-                    </article>
-
-                    {detallesAlumno?.foto_url && (
-                      <div style={{ marginBottom: '12px' }}>
-                        <p style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#6b7590', textTransform: 'uppercase', fontWeight: 600 }}>Foto</p>
-                        <img src={detallesAlumno.foto_url} alt="Foto del alumno" style={{ maxWidth: '100%', borderRadius: '8px', maxHeight: '120px', objectFit: 'cover' }} />
-                      </div>
-                    )}
-
                     {detallesAlumno?.cv_url && (
-                      <a href={detallesAlumno.cv_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
-                        Descargar CV
-                      </a>
+                      <div className="centro-alumnos-modal__cv-action">
+                        <a href={detallesAlumno.cv_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
+                          Descargar CV
+                        </a>
+                      </div>
                     )}
                   </div>
                 )}
 
                 {activeModalTab === 'diario' && (
-                  <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                  <div className="centro-alumnos-modal__scroll">
                     {entradasDiario.length === 0 ? (
                       <p className="text-muted fst-italic py-2 mb-0">Este alumno aún no tiene entradas en su diario.</p>
                     ) : (
                       <div className="role-list">
                         {entradasDiario.map((entrada) => (
-                          <article key={entrada.id} className="role-list-item" style={{ display: 'block' }}>
+                          <article key={entrada.id} className="role-list-item centro-alumnos-modal__diario-item">
                             <h3>{entrada.titulo}</h3>
                             <p><strong>Fecha:</strong> {entrada.fecha || '-'}</p>
                             <p><strong>Horas:</strong> {entrada.horas ?? '-'}</p>
-                            <p style={{ marginTop: '8px', whiteSpace: 'pre-wrap' }}>{entrada.contenido || '-'}</p>
+                            <p className="centro-alumnos-modal__diario-content">{entrada.contenido || '-'}</p>
                           </article>
                         ))}
                       </div>

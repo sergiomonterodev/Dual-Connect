@@ -50,7 +50,7 @@ function CentroSeguimientoPanel({ loading, alumnos, planInfo }) {
   }
 
   return (
-    <section className="role-panel">
+    <section className="role-panel centro-seguimiento-panel">
       <div className="role-panel__header">
         <h2>Seguimiento de Prácticas</h2>
         <button
@@ -89,8 +89,7 @@ function CentroSeguimientoPanel({ loading, alumnos, planInfo }) {
 
           <div className="centro-seguimiento__filtro">
             <select
-              className="form-select form-select-sm"
-              style={{ maxWidth: '220px' }}
+              className="form-select form-select-sm centro-seguimiento__select"
               value={filtroEstado}
               onChange={(e) => setFiltroEstado(e.target.value)}
             >
@@ -108,29 +107,29 @@ function CentroSeguimientoPanel({ loading, alumnos, planInfo }) {
             <ul className="role-list">
               {alumnosFiltrados.map((alumno) => (
                 <li key={alumno.id} className="role-list-item">
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                  <div className="centro-seguimiento__alumno-main">
                     <div className="empresa-avatar empresa-avatar--candidate" aria-hidden="true">
                       {initialsFromName(alumno.nombre || '?')}
                     </div>
-                    <div style={{ minWidth: 0 }}>
+                    <div className="centro-seguimiento__alumno-data">
                       <h3>{alumno.nombre || '-'}</h3>
                       <p>{alumno.ciclo} · {alumno.curso} · {alumno.disponibilidad || '-'}</p>
                       {alumno.empresa_asignada && (
-                        <p style={{ color: '#1a7a3c', fontWeight: 600, marginTop: '4px' }}>
+                        <p className="centro-seguimiento__empresa">
                           {alumno.empresa_asignada.nombre} — {alumno.empresa_asignada.vacante_titulo}
                         </p>
                       )}
                       {alumno.estado === 'Pendiente diario (min 4)' && (
-                        <p style={{ color: '#0b5880', fontWeight: 600, marginTop: '4px' }}>
+                        <p className="centro-seguimiento__diario">
                           Entradas de diario: {alumno.entradas_diario || 0}/4
                         </p>
                       )}
                     </div>
                   </div>
-                  <div className="role-list-item__actions" style={{ alignSelf: 'center' }}>
+                  <div className="role-list-item__actions centro-seguimiento__actions">
                     <span className={estadoBadgeClass(alumno.estado)}>{alumno.estado}</span>
                     {alumno.total_candidaturas > 0 && (
-                      <p style={{ fontSize: '12px', color: '#6b7590', textAlign: 'right', margin: '4px 0 0' }}>
+                      <p className="centro-seguimiento__candidaturas">
                         {alumno.total_candidaturas} candidatura{alumno.total_candidaturas !== 1 ? 's' : ''}
                       </p>
                     )}

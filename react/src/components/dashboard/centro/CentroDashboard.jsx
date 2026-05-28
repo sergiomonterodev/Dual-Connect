@@ -1,16 +1,48 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import CentroSidebar from '../../sidebar/CentroSidebar'
 import CentroTopbar from './CentroTopbar'
-import CentroDashboardStats from './CentroDashboardStats'
+import CentroInicioPanel from './CentroInicioPanel'
 import CentroRecentStudentsPanel from './CentroRecentStudentsPanel'
 import CentroConveniosPanel from './CentroConveniosPanel'
 import CentroSeguimientoPanel from './CentroSeguimientoPanel'
 import CentroPerfilPanel from './CentroPerfilPanel'
-import CentroGraficaPanel from './CentroGraficaPanel'
 
 function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, alumnos, convenios, seguimiento, empresasDisponibles, planInfo, onLoadEmpresasDisponibles, onCreateConvenio, onDeleteConvenio, onGetAlumnoDiario, onUpdatePerfil, onLogout }) {
-  const [activeTab, setActiveTab] = useState('alumnos')
+  const [activeTab, setActiveTab] = useState('inicio')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
+  const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
+  const profilePanelRef = useRef(null)
+
+  const attemptCloseProfileModal = () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    if (profilePanelRef.current?.hasUnsavedChanges?.()) {
+      setIsCloseConfirmOpen(true)
+      return
+    }
+
+    setIsCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleDiscardChangesAndClose = () => {
+    setIsCloseConfirmOpen(false)
+    setIsProfileModalOpen(false)
+  }
+
+  const handleSaveChangesAndClose = async () => {
+    if (profilePanelRef.current?.isSaving?.()) {
+      return
+    }
+
+    const saved = await profilePanelRef.current?.saveChanges?.()
+    if (saved) {
+      setIsCloseConfirmOpen(false)
+      setIsProfileModalOpen(false)
+    }
+  }
 
   return (
     <div className="dashboard-page dashboard-page--centro">
@@ -31,19 +63,21 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
         />
 
         <main className="empresa-dashboard role-dashboard role-dashboard--centro">
-          <section className="empresa-dashboard__hero role-hero role-hero--centro">
-            <div>
-              <h1>Hola, {userName}</h1>
-              <p>{greeting}. Gestiona el seguimiento de tus alumnos.</p>
-            </div>
-          </section>
-
           {error && <p className="alert alert-danger py-2 mb-2">{error}</p>}
-
-          <CentroDashboardStats resumen={resumen} />
 
           <div className="empresa-dashboard__grid role-grid role-grid--centro">
             <div className="empresa-dashboard__column empresa-dashboard__column--main">
+              {activeTab === 'inicio' && (
+                <CentroInicioPanel
+                  resumen={resumen}
+                  seguimiento={seguimiento}
+                  alumnos={alumnos}
+                  planInfo={planInfo}
+                  onGoToAlumnos={() => setActiveTab('alumnos')}
+                  onGoToSeguimiento={() => setActiveTab('seguimiento')}
+                />
+              )}
+
               {activeTab === 'alumnos' && (
                 <CentroRecentStudentsPanel
                   loading={loading}
@@ -67,30 +101,55 @@ function CentroDashboard({ userName, greeting, loading, error, resumen, perfil, 
               {activeTab === 'seguimiento' && (
                 <CentroSeguimientoPanel loading={loading} alumnos={seguimiento} planInfo={planInfo} />
               )}
-
-              {activeTab === 'graficas' && (
-                <CentroGraficaPanel alumnos={seguimiento} planInfo={planInfo} />
-              )}
             </div>
           </div>
 
           {isProfileModalOpen && (
-            <div className="empresa-modal-backdrop" onClick={() => setIsProfileModalOpen(false)}>
+            <div className="empresa-modal-backdrop" onClick={attemptCloseProfileModal}>
               <div className="empresa-modal" onClick={(event) => event.stopPropagation()}>
                 <div className="empresa-modal__header">
                   <h2>Perfil de Centro</h2>
                   <button
                     type="button"
                     className="empresa-modal__close"
-                    onClick={() => setIsProfileModalOpen(false)}
+                    onClick={attemptCloseProfileModal}
                     aria-label="Cerrar"
                   >
                     ×
                   </button>
                 </div>
 
-                <CentroPerfilPanel perfil={perfil} onUpdatePerfil={onUpdatePerfil} />
+                <CentroPerfilPanel ref={profilePanelRef} perfil={perfil} onUpdatePerfil={onUpdatePerfil} />
               </div>
+
+              {isCloseConfirmOpen && (
+                <div className="alumno-profile-close-confirm-backdrop" onClick={(event) => event.stopPropagation()}>
+                  <div className="empresa-modal alumno-profile-close-confirm" onClick={(event) => event.stopPropagation()}>
+                    <div className="empresa-modal__header">
+                      <h2>Cambios sin guardar</h2>
+                    </div>
+                    <p className="alumno-profile-close-confirm__text">
+                      Tienes cambios pendientes en tu perfil. ¿Quieres descartarlos o guardarlos antes de salir?
+                    </p>
+                    <div className="empresa-modal__actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm"
+                        onClick={handleDiscardChangesAndClose}
+                      >
+                        Descartar cambios
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={handleSaveChangesAndClose}
+                      >
+                        Guardar cambios
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>
