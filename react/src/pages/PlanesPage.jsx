@@ -160,7 +160,7 @@ function PlanesPage() {
 
   return (
     <div className="planes-page">
-      <BrandHeader />
+      <BrandHeader variant="marketing" />
 
       <main className="planes-main">
         <div className="planes-hero">
@@ -196,7 +196,7 @@ function PlanesPage() {
         )}
 
         {activeTab === 'empresas' && !isCentroOnly && (
-          <div className="planes-grid">
+          <div className="planes-grid planes-grid--empresa">
             {Object.entries(PLANES_EMPRESA).map(([id, data]) => (
               <PlanCard
                 key={id}

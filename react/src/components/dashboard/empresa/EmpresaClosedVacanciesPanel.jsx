@@ -56,7 +56,7 @@ function EmpresaClosedVacanciesPanel({
   }
 
   return (
-    <section className="empresa-panel empresa-panel--compact">
+    <section className="empresa-panel empresa-panel--compact empresa-panel--closed">
       <div className="empresa-panel__header">
         <h2>Vacantes Cerradas</h2>
       </div>
@@ -74,7 +74,7 @@ function EmpresaClosedVacanciesPanel({
               className="empresa-management-card"
             >
               <header className="empresa-management-card__header">
-                <div className="d-flex align-items-center gap-2">
+                <div className="empresa-management-card__summary">
                   {vacancy.empresa_logo_url ? (
                     <img
                       className="empresa-vacancy-card__icon"
@@ -84,7 +84,7 @@ function EmpresaClosedVacanciesPanel({
                   ) : (
                     <div className="empresa-vacancy-card__icon">▣</div>
                   )}
-                  <div>
+                  <div className="empresa-management-card__text">
                     <h3>{vacancy.titulo}</h3>
                     <p>{vacancy.ciclo} · {vacancy.municipio} · {vacancy.modalidad}</p>
                   </div>
