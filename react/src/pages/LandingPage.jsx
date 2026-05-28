@@ -40,9 +40,11 @@ function LandingPage() {
       },
       { threshold: 0.1 }
     )
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
+
+    document.querySelectorAll('.reveal:not(.reveal--visible)').forEach((el) => observer.observe(el))
+
     return () => observer.disconnect()
-  }, [])
+  }, [planesTab])
 
   const planesEmpresa = Object.entries(PLANES_EMPRESA)
   const planesCentro = Object.entries(PLANES_CENTRO)
@@ -56,6 +58,7 @@ function LandingPage() {
         <p className="reveal reveal--delay-1">La plataforma que une centros educativos, empresas y alumnos de FP Dual.</p>
         <div className="landing-hero__actions reveal reveal--delay-2">
           <Link to="/register" className="btn btn-primary btn-lg">Crear cuenta gratis</Link>
+          <Link to="/login" className="btn btn-outline-primary btn-lg">Iniciar sesión</Link>
           <Link to="/explorador" className="btn btn-outline-secondary btn-lg">Ver vacantes</Link>
         </div>
       </section>

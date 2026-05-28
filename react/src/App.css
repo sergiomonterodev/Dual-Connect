@@ -4154,6 +4154,93 @@
   background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
 }
 
+[data-theme="dark"] .landing-planes h2 {
+  color: #e7eefc;
+}
+
+[data-theme="dark"] .landing-planes > p {
+  color: #a9b7cf;
+}
+
+[data-theme="dark"] .landing-planes .planes-tabs {
+  background: rgba(23, 33, 51, 0.56);
+  border: 1px solid #31435f;
+  border-radius: 12px;
+  padding: 6px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+[data-theme="dark"] .landing-planes .planes-tabs__btn {
+  border-color: #4f79bb;
+  color: #b8cff6;
+  background: transparent;
+}
+
+[data-theme="dark"] .landing-planes .planes-tabs__btn.is-active,
+[data-theme="dark"] .landing-planes .planes-tabs__btn:hover {
+  background: #2f4f86;
+  border-color: #6895dd;
+  color: #f4f8ff;
+}
+
+[data-theme="dark"] .landing-planes .planes-card {
+  background: linear-gradient(180deg, rgba(30, 43, 65, 0.96) 0%, rgba(22, 33, 51, 0.98) 100%);
+  border-color: #334761;
+  box-shadow: 0 14px 34px rgba(5, 12, 25, 0.44);
+}
+
+[data-theme="dark"] .landing-planes .planes-card--destacado {
+  border-color: #5e8fdd;
+  box-shadow: 0 18px 36px rgba(42, 87, 173, 0.3);
+}
+
+[data-theme="dark"] .landing-planes .planes-card__nombre {
+  color: #e5edfc;
+}
+
+[data-theme="dark"] .landing-planes .planes-card__precio {
+  color: #8bb4ff;
+}
+
+[data-theme="dark"] .landing-planes .planes-card__feature {
+  color: #c9d6ef;
+}
+
+[data-theme="dark"] .landing-planes .planes-card__feature span {
+  color: #57d28b;
+}
+
+[data-theme="dark"] .landing-planes .planes-card__feature--no {
+  color: #8fa0bf;
+}
+
+[data-theme="dark"] .landing-planes .planes-card__feature--no span {
+  color: #f88b9c;
+}
+
+[data-theme="dark"] .landing-planes .planes-card .btn-outline-primary {
+  border-color: #5e8fdd;
+  color: #cfe1ff;
+}
+
+[data-theme="dark"] .landing-planes .planes-card .btn-outline-primary:hover {
+  background: #375c98;
+  border-color: #7babf2;
+  color: #f8fbff;
+}
+
+[data-theme="dark"] .landing-planes .planes-card .btn-primary {
+  background: #3f6fd1;
+  border-color: #3f6fd1;
+}
+
+[data-theme="dark"] .landing-planes .planes-card .btn-primary:hover {
+  background: #5382e0;
+  border-color: #5382e0;
+}
+
 [data-theme="dark"] .login-page {
   background: linear-gradient(180deg, #0f172a 0%, #111827 40%, #0f172a 100%);
 }
