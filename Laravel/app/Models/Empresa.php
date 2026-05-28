@@ -19,7 +19,8 @@ class Empresa extends Model
         'direccion',
         'municipio',
         'telefono',
-        'email'
+        'email',
+        'plan',
     ];
 
     /**

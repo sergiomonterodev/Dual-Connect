@@ -8,6 +8,7 @@ use App\Models\Ciclo;
 use App\Models\Evaluacion;
 use App\Models\Notificacion;
 use App\Models\Vacante;
+use App\Services\PlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -167,6 +168,11 @@ class EmpresaController extends Controller
                 'disponibilidad' => $a->disponibilidad,
             ]);
 
+        $planService = new PlanService();
+        $plan = $empresa->plan ?? 'start';
+        $limites = $planService->getLimitsEmpresa($plan);
+        $uso = $planService->getUsoEmpresa($empresa);
+
         return response()->json([
             'perfil' => [
                 'nombre'    => $empresa->nombre,
@@ -179,6 +185,9 @@ class EmpresaController extends Controller
                 'email'     => $empresa->email,
                 'cif'       => $empresa->cif,
             ],
+            'plan'    => $plan,
+            'limites' => $limites,
+            'uso'     => $uso,
             'vacantes'              => $vacantes,
             'vacantes_activas'      => $vacantes->where('es_cerrada', false)->values(),
             'vacantes_cerradas'     => $vacantes->where('es_cerrada', true)->values(),
@@ -263,6 +272,11 @@ class EmpresaController extends Controller
 
         if (! $empresa) {
             return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $planService = new PlanService();
+        if (!$planService->canCreateVacante($empresa)) {
+            return response()->json(['message' => 'Has alcanzado el límite de vacantes activas de tu plan.', 'upgrade_required' => true], 403);
         }
 
         $data = $request->validate([
@@ -432,6 +446,11 @@ class EmpresaController extends Controller
             return response()->json(['message' => 'No puedes gestionar esta candidatura.'], 403);
         }
 
+        $planService = new PlanService();
+        if (!$planService->canEvaluate($empresa)) {
+            return response()->json(['message' => 'Tu plan no incluye evaluación de alumnos.', 'upgrade_required' => true], 403);
+        }
+
         if ($candidatura->estado !== 'Aceptada') {
             return response()->json(['message' => 'Solo puedes evaluar candidaturas aceptadas.'], 422);
         }
@@ -451,6 +470,51 @@ class EmpresaController extends Controller
                 'nota'       => $evaluacion->nota,
                 'comentario' => $evaluacion->comentario,
             ],
+        ]);
+    }
+
+    public function getPlan(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $planService = new PlanService();
+        $plan = $empresa->plan ?? 'start';
+
+        return response()->json([
+            'plan'    => $plan,
+            'limites' => $planService->getLimitsEmpresa($plan),
+            'uso'     => $planService->getUsoEmpresa($empresa),
+        ]);
+    }
+
+    public function updatePlan(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $empresa = $usuario->empresa;
+
+        if (! $empresa) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de empresa.'], 403);
+        }
+
+        $data = $request->validate([
+            'plan' => ['required', 'in:start,growth,pro'],
+        ]);
+
+        $empresa->update(['plan' => $data['plan']]);
+
+        $planService = new PlanService();
+
+        return response()->json([
+            'plan'    => $empresa->plan,
+            'limites' => $planService->getLimitsEmpresa($empresa->plan),
+            'uso'     => $planService->getUsoEmpresa($empresa),
         ]);
     }
 }

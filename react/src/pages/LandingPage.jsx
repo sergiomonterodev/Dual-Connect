@@ -3,9 +3,23 @@ import { Link } from 'react-router-dom'
 import api from '../services/api'
 import BrandHeader from '../components/BrandHeader'
 import LandingCarousel from '../components/LandingCarousel'
+import { PLANES_EMPRESA, PLANES_CENTRO } from '../services/plan'
+
+const FEATURES_EMPRESA = {
+  start:  ['3 vacantes activas', '40 candidaturas/mes', 'Gestión de candidatos', '1 usuario'],
+  growth: ['12 vacantes activas', '220 candidaturas/mes', 'Evaluación de alumnos', '3 usuarios'],
+  pro:    ['Vacantes ilimitadas', 'Candidaturas ilimitadas', 'Evaluación de alumnos', '10 usuarios', 'Soporte prioritario'],
+}
+
+const FEATURES_CENTRO = {
+  esencial: ['120 alumnos', '8 convenios', 'Seguimiento básico'],
+  plus:     ['400 alumnos', '30 convenios', 'Exportación CSV', 'Seguimiento avanzado'],
+  avanzado: ['Alumnos ilimitados', 'Convenios ilimitados', 'Exportación CSV', 'Historial extendido', 'Soporte prioritario'],
+}
 
 function LandingPage() {
   const [stats, setStats] = useState({ centros: 0, empresas: 0, alumnos: 0, vacantes_abiertas: 0 })
+  const [planesTab, setPlanesTab] = useState('empresas')
 
   useEffect(() => {
     let active = true
@@ -29,6 +43,9 @@ function LandingPage() {
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [])
+
+  const planesEmpresa = Object.entries(PLANES_EMPRESA)
+  const planesCentro = Object.entries(PLANES_CENTRO)
 
   return (
     <div className="landing-page">
@@ -100,10 +117,78 @@ function LandingPage() {
         </div>
       </section>
 
+      <section className="landing-planes reveal">
+        <h2>Planes y precios</h2>
+        <p>Elige el plan que mejor se adapte a tu organización.</p>
+
+        <div className="planes-tabs">
+          <button
+            type="button"
+            className={`planes-tabs__btn${planesTab === 'empresas' ? ' is-active' : ''}`}
+            onClick={() => setPlanesTab('empresas')}
+          >
+            Empresas
+          </button>
+          <button
+            type="button"
+            className={`planes-tabs__btn${planesTab === 'centros' ? ' is-active' : ''}`}
+            onClick={() => setPlanesTab('centros')}
+          >
+            Centros Educativos
+          </button>
+        </div>
+
+        {planesTab === 'empresas' && (
+          <div className="planes-grid">
+            {planesEmpresa.map(([id, data], i) => (
+              <div key={id} className={`planes-card${id === 'growth' ? ' planes-card--destacado' : ''} reveal${i > 0 ? ` reveal--delay-${i}` : ''}`}>
+                {id === 'growth' && <span className="badge text-bg-primary planes-card__badge">Más popular</span>}
+                <div className="planes-card__header">
+                  <h2 className="planes-card__nombre">{data.nombre}</h2>
+                  <p className="planes-card__precio">{data.precio}</p>
+                </div>
+                <ul className="planes-card__features">
+                  {FEATURES_EMPRESA[id].map((f) => (
+                    <li key={f} className="planes-card__feature"><span aria-hidden="true">✓</span> {f}</li>
+                  ))}
+                </ul>
+                <div className="planes-card__footer">
+                  <Link to="/register" className={`btn w-100 ${id === 'growth' ? 'btn-primary' : 'btn-outline-primary'}`}>
+                    Empezar
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {planesTab === 'centros' && (
+          <div className="planes-grid">
+            {planesCentro.map(([id, data], i) => (
+              <div key={id} className={`planes-card${id === 'plus' ? ' planes-card--destacado' : ''} reveal${i > 0 ? ` reveal--delay-${i}` : ''}`}>
+                {id === 'plus' && <span className="badge text-bg-primary planes-card__badge">Más popular</span>}
+                <div className="planes-card__header">
+                  <h2 className="planes-card__nombre">{data.nombre}</h2>
+                  <p className="planes-card__precio">{data.precio}</p>
+                </div>
+                <ul className="planes-card__features">
+                  {FEATURES_CENTRO[id].map((f) => (
+                    <li key={f} className="planes-card__feature"><span aria-hidden="true">✓</span> {f}</li>
+                  ))}
+                </ul>
+                <div className="planes-card__footer">
+                  <Link to="/register" className={`btn w-100 ${id === 'plus' ? 'btn-primary' : 'btn-outline-primary'}`}>
+                    Empezar
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <footer className="landing-footer reveal">
         <Link to="/explorador">Explorar vacantes sin registrarse</Link>
-        <span>·</span>
-        <Link to="/planes">Planes y precios</Link>
         <span>·</span>
         <Link to="/login">Iniciar sesión</Link>
       </footer>

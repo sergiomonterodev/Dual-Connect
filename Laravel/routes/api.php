@@ -56,6 +56,12 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::patch('/empresa/candidaturas/{candidatura}', [EmpresaController::class, 'updateCandidaturaEstado']);
 	Route::post('/empresa/candidaturas/{candidatura}/evaluacion', [EmpresaController::class, 'evaluarAlumno']);
 
+	Route::get('/empresa/plan', [EmpresaController::class, 'getPlan']);
+	Route::patch('/empresa/plan', [EmpresaController::class, 'updatePlan']);
+	Route::get('/centro/plan', [CentroController::class, 'getPlan']);
+	Route::patch('/centro/plan', [CentroController::class, 'updatePlan']);
+	Route::get('/centro/seguimiento/exportar', [CentroController::class, 'exportarSeguimiento']);
+
 	Route::get('/admin/ciclos', [AdminController::class, 'ciclos']);
 	Route::post('/admin/ciclos', [AdminController::class, 'createCiclo']);
 	Route::patch('/admin/ciclos/{ciclo}', [AdminController::class, 'updateCiclo']);

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import logoutIcon from '../../../assets/cerrar-sesion.png'
-import { isPremium } from '../../../services/plan'
 
 function initialsFromName(name) {
   if (!name) {
@@ -16,10 +15,12 @@ function initialsFromName(name) {
     .join('')
 }
 
-function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) {
+const PLAN_BADGE = { start: '⭐ Start', growth: '🚀 Growth', pro: '👑 Pro' }
+
+function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile, plan }) {
   const navigate = useNavigate()
-  const premium = isPremium()
   const initials = initialsFromName(userName)
+  const planLabel = PLAN_BADGE[plan] ?? PLAN_BADGE.start
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const profileMenuRef = useRef(null)
 
@@ -101,11 +102,8 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
               <div className="empresa-avatar empresa-avatar--topbar">{initials}</div>
             )}
             <div className="empresa-profile-trigger__content">
-              <strong>
-                {userName}
-                {premium && <span style={{ marginLeft: '6px' }} title="Plan Premium">👑</span>}
-              </strong>
-              <span>Cuenta de empresa</span>
+              <strong>{userName}</strong>
+              <span>{planLabel}</span>
             </div>
             <span className="empresa-profile-trigger__chevron" aria-hidden="true">▾</span>
           </button>
@@ -115,7 +113,7 @@ function EmpresaTopbar({ userName, perfil, greeting, onLogout, onOpenProfile }) 
               <div className="empresa-profile-dropdown__summary">
                 <span className="empresa-profile-dropdown__label">Sesion activa</span>
                 <strong>{userName}</strong>
-                <span>{premium ? '👑 Plan Premium' : 'Plan Gratuito'}</span>
+                <span>{planLabel}</span>
               </div>
               
               <button

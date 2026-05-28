@@ -20,6 +20,7 @@ class Centro extends Model
         'telefono',
         'email',
         'foto_url',
+        'plan',
     ];
 
     /**

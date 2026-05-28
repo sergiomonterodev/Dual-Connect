@@ -33,6 +33,7 @@ function EmpresaDashboard({
   candidatos,
   candidaturas: initialCandidaturas,
   ciclosEmpresa,
+  planInfo,
   onUpdatePerfil,
   onLogout,
 }) {
@@ -239,6 +240,7 @@ function EmpresaDashboard({
           greeting={greeting}
           onLogout={onLogout}
           onOpenProfile={() => setIsProfileModalOpen(true)}
+          plan={planInfo?.plan}
         />
 
         <main className="empresa-dashboard">
@@ -254,6 +256,7 @@ function EmpresaDashboard({
                   onChange={handleVacancyFormChange}
                   onSubmit={handleCreateVacancy}
                   creatingVacancy={creatingVacancy}
+                  planInfo={planInfo}
                 />
               </div>
             </div>
@@ -286,7 +289,7 @@ function EmpresaDashboard({
               )}
 
               {activeEmpresaTab === 'graficas' && (
-                <EmpresaGraficaPanel vacantes={vacantes} />
+                <EmpresaGraficaPanel vacantes={vacantes} plan={planInfo?.plan} />
               )}
 
               {activeEmpresaTab === 'candidatos' && (
@@ -297,6 +300,7 @@ function EmpresaDashboard({
                   updatingCandidaturaId={updatingCandidaturaId}
                   onToggleCandidateDetails={toggleCandidateDetails}
                   onApplicationStatusChange={handleApplicationStatusChange}
+                  planInfo={planInfo}
                 />
               )}
 

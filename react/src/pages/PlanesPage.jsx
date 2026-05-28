@@ -1,59 +1,104 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import BrandHeader from '../components/BrandHeader'
-import { getPlan, setPlan } from '../services/plan'
+import api from '../services/api'
+import { getUser } from '../services/auth'
+import { PLANES_EMPRESA, PLANES_CENTRO, getPlanEmpresa, getPlanCentro, setPlanEmpresa, setPlanCentro } from '../services/plan'
 
-const PLANES = [
-  {
-    id: 'gratuito',
-    nombre: 'Gratuito',
-    precio: '0 €/mes',
-    destacado: false,
-    features: [
-      { texto: '2 vacantes activas', incluido: true },
-      { texto: 'Estadísticas avanzadas', incluido: false },
-      { texto: 'Candidatos recomendados', incluido: false },
-      { texto: 'Soporte por email', incluido: false },
-      { texto: 'Soporte prioritario 24/7', incluido: false },
-    ],
-  },
-  {
-    id: 'profesional',
-    nombre: 'Profesional',
-    precio: '9,99 €/mes',
-    destacado: false,
-    features: [
-      { texto: '10 vacantes activas', incluido: true },
-      { texto: 'Estadísticas avanzadas', incluido: true },
-      { texto: 'Candidatos recomendados', incluido: true },
-      { texto: 'Soporte por email', incluido: true },
-      { texto: 'Soporte prioritario 24/7', incluido: false },
-    ],
-  },
-  {
-    id: 'premium',
-    nombre: 'Premium',
-    precio: '24,99 €/mes',
-    destacado: true,
-    features: [
-      { texto: 'Vacantes ilimitadas', incluido: true },
-      { texto: 'Estadísticas avanzadas', incluido: true },
-      { texto: 'Candidatos recomendados', incluido: true },
-      { texto: 'Soporte por email', incluido: true },
-      { texto: 'Soporte prioritario 24/7', incluido: true },
-    ],
-  },
-]
+const FEATURES_EMPRESA = {
+  start:  ['3 vacantes activas', '40 candidaturas/mes', 'Gestión de candidatos', '1 usuario'],
+  growth: ['12 vacantes activas', '220 candidaturas/mes', 'Evaluación de alumnos', '3 usuarios'],
+  pro:    ['Vacantes ilimitadas', 'Candidaturas ilimitadas', 'Evaluación de alumnos', '10 usuarios', 'Soporte prioritario'],
+}
+
+const FEATURES_CENTRO = {
+  esencial: ['120 alumnos', '8 convenios', 'Seguimiento básico'],
+  plus:     ['400 alumnos', '30 convenios', 'Exportación CSV', 'Seguimiento avanzado'],
+  avanzado: ['Alumnos ilimitados', 'Convenios ilimitados', 'Exportación CSV', 'Historial extendido', 'Soporte prioritario'],
+}
+
+const BADGE_EMPRESA = { start: '⭐ Start', growth: '🚀 Growth', pro: '👑 Pro' }
+const BADGE_CENTRO  = { esencial: '📋 Esencial', plus: '⚡ Plus', avanzado: '🏆 Avanzado' }
+
+function PlanCard({ planId, planData, features, isCurrent, isPopular, onSelect, selecting }) {
+  return (
+    <div className={`planes-card${isPopular ? ' planes-card--destacado' : ''}`}>
+      {isPopular && <span className="badge text-bg-primary planes-card__badge">Más popular</span>}
+      <div className="planes-card__header">
+        <h2 className="planes-card__nombre">{planData.nombre}</h2>
+        <p className="planes-card__precio">{planData.precio}</p>
+      </div>
+      <ul className="planes-card__features">
+        {features.map((f) => (
+          <li key={f} className="planes-card__feature">
+            <span aria-hidden="true">✓</span> {f}
+          </li>
+        ))}
+      </ul>
+      <div className="planes-card__footer">
+        {isCurrent ? (
+          <button type="button" className="btn btn-outline-secondary w-100" disabled>
+            Plan actual
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`btn w-100 ${isPopular ? 'btn-primary' : 'btn-outline-primary'}`}
+            onClick={() => onSelect(planId)}
+            disabled={selecting}
+          >
+            {selecting ? 'Activando...' : 'Seleccionar'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
 
 function PlanesPage() {
-  const [planActual, setPlanActual] = useState(getPlan())
-  const [activado, setActivado] = useState(null)
+  const user = getUser()
+  const rol = user?.rol || 'empresa'
 
-  const handleSelectPlan = (planId) => {
-    setPlan(planId)
-    setPlanActual(planId)
-    setActivado(planId)
-    setTimeout(() => setActivado(null), 3000)
+  const defaultTab = rol === 'centro' ? 'centros' : 'empresas'
+  const [activeTab, setActiveTab] = useState(defaultTab)
+  const [planEmpresa, setPlanEmpresaState] = useState(getPlanEmpresa())
+  const [planCentro, setPlanCentroState] = useState(getPlanCentro())
+  const [selecting, setSelecting] = useState(false)
+  const [success, setSuccess] = useState(null)
+  const navigate = useNavigate()
+
+  const handleSelectEmpresa = async (planId) => {
+    try {
+      setSelecting(true)
+      if (rol === 'empresa') {
+        await api.patch('/empresa/plan', { plan: planId })
+      }
+      setPlanEmpresa(planId)
+      setPlanEmpresaState(planId)
+      setSuccess('Plan activado correctamente.')
+      setTimeout(() => setSuccess(null), 3000)
+    } catch {
+      setSuccess(null)
+    } finally {
+      setSelecting(false)
+    }
+  }
+
+  const handleSelectCentro = async (planId) => {
+    try {
+      setSelecting(true)
+      if (rol === 'centro') {
+        await api.patch('/centro/plan', { plan: planId })
+      }
+      setPlanCentro(planId)
+      setPlanCentroState(planId)
+      setSuccess('Plan activado correctamente.')
+      setTimeout(() => setSuccess(null), 3000)
+    } catch {
+      setSuccess(null)
+    } finally {
+      setSelecting(false)
+    }
   }
 
   return (
@@ -62,64 +107,76 @@ function PlanesPage() {
 
       <main className="planes-main">
         <div className="planes-hero">
-          <h1>Planes para empresas</h1>
-          <p>Elige el plan que mejor se adapte a tu empresa y conecta con el talento de FP Dual.</p>
+          <h1>Planes de suscripción</h1>
+          <p>Elige el plan que mejor se adapte a tu organización y conecta con el talento de FP Dual.</p>
         </div>
 
-        {activado && (
-          <div className="alert alert-success planes-alert" role="alert">
-            Plan activado correctamente.
+        {success && (
+          <div className="alert alert-success planes-alert" role="alert">{success}</div>
+        )}
+
+        <div className="planes-tabs">
+          <button
+            type="button"
+            className={`planes-tabs__btn${activeTab === 'empresas' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('empresas')}
+          >
+            Empresas
+          </button>
+          <button
+            type="button"
+            className={`planes-tabs__btn${activeTab === 'centros' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('centros')}
+          >
+            Centros Educativos
+          </button>
+        </div>
+
+        {activeTab === 'empresas' && (
+          <div className="planes-grid">
+            {Object.entries(PLANES_EMPRESA).map(([id, data]) => (
+              <PlanCard
+                key={id}
+                planId={id}
+                planData={data}
+                features={FEATURES_EMPRESA[id]}
+                isCurrent={planEmpresa === id}
+                isPopular={id === 'growth'}
+                onSelect={handleSelectEmpresa}
+                selecting={selecting}
+              />
+            ))}
           </div>
         )}
 
-        <div className="planes-grid">
-          {PLANES.map((plan) => (
-            <div
-              key={plan.id}
-              className={`planes-card${plan.destacado ? ' planes-card--destacado' : ''}`}
-            >
-              {plan.destacado && (
-                <span className="badge text-bg-primary planes-card__badge">Más popular</span>
-              )}
-              <div className="planes-card__header">
-                <h2 className="planes-card__nombre">
-                  {plan.id === 'premium' && <span style={{ marginRight: '6px' }}>👑</span>}
-                  {plan.nombre}
-                </h2>
-                <p className="planes-card__precio">{plan.precio}</p>
-              </div>
-              <ul className="planes-card__features">
-                {plan.features.map((f) => (
-                  <li key={f.texto} className={`planes-card__feature${f.incluido ? '' : ' planes-card__feature--no'}`}>
-                    <span aria-hidden="true">{f.incluido ? '✓' : '✗'}</span>
-                    {f.texto}
-                  </li>
-                ))}
-              </ul>
-              <div className="planes-card__footer">
-                {planActual === plan.id ? (
-                  <button type="button" className="btn btn-outline-secondary w-100" disabled>
-                    Plan actual
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={`btn w-100 ${plan.destacado ? 'btn-primary' : 'btn-outline-primary'}`}
-                    onClick={() => handleSelectPlan(plan.id)}
-                  >
-                    Seleccionar
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+        {activeTab === 'centros' && (
+          <div className="planes-grid">
+            {Object.entries(PLANES_CENTRO).map(([id, data]) => (
+              <PlanCard
+                key={id}
+                planId={id}
+                planData={data}
+                features={FEATURES_CENTRO[id]}
+                isCurrent={planCentro === id}
+                isPopular={id === 'plus'}
+                onSelect={handleSelectCentro}
+                selecting={selecting}
+              />
+            ))}
+          </div>
+        )}
       </main>
 
       <footer className="landing-footer">
-        <Link to="/">Inicio</Link>
+        {rol === 'empresa' || rol === 'centro' || rol === 'alumno' ? (
+          <button type="button" className="btn btn-link p-0" onClick={() => navigate('/dashboard')}>
+            Volver al panel
+          </button>
+        ) : (
+          <Link to="/login">Volver al login</Link>
+        )}
         <span>·</span>
-        <Link to="/login">Volver al login</Link>
+        <Link to="/">Inicio</Link>
       </footer>
     </div>
   )

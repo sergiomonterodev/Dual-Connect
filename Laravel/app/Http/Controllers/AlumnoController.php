@@ -7,6 +7,7 @@ use App\Models\EntradaDiario;
 use App\Models\Notificacion;
 use App\Models\Vacante;
 use App\Models\VacanteGuardada;
+use App\Services\PlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -601,6 +602,14 @@ class AlumnoController extends Controller
 
         if ($existingApplication) {
             return response()->json(['message' => 'Ya te has inscrito en esta oferta.'], 409);
+        }
+
+        $vacante->load('empresa');
+        if ($vacante->empresa) {
+            $planService = new PlanService();
+            if (!$planService->canCreateCandidatura($vacante->empresa)) {
+                return response()->json(['message' => 'La empresa ha alcanzado el límite de candidaturas mensual.'], 403);
+            }
         }
 
         $candidatura = Candidatura::create([

@@ -7,6 +7,7 @@ use App\Models\Candidatura;
 use App\Models\Convenio;
 use App\Models\EntradaDiario;
 use App\Models\Empresa;
+use App\Services\PlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -73,7 +74,15 @@ class CentroController extends Controller
 
         $conveniosTotales = Convenio::where('id_centro', $centro->id_centro)->count();
 
+        $planService = new PlanService();
+        $plan = $centro->plan ?? 'esencial';
+        $limites = $planService->getLimitsCentro($plan);
+        $uso = $planService->getUsoCentro($centro);
+
         return response()->json([
+            'plan'    => $plan,
+            'limites' => $limites,
+            'uso'     => $uso,
             'perfil' => [
                 'nombre' => $centro->nombre,
                 'codigo_centro' => $centro->codigo_centro,
@@ -232,6 +241,11 @@ class CentroController extends Controller
             'fecha_inicio' => ['required', 'date'],
             'estado' => ['required', 'string', 'in:Activo,Inactivo'],
         ]);
+
+        $planService = new PlanService();
+        if (!$planService->canCreateConvenio($centro)) {
+            return response()->json(['message' => 'Has alcanzado el límite de convenios de tu plan.', 'upgrade_required' => true], 403);
+        }
 
         $exists = Convenio::where('id_centro', $centro->id_centro)
             ->where('id_empresa', $data['id_empresa'])
@@ -420,6 +434,100 @@ class CentroController extends Controller
                 'cv_file_name' => $alumno->cv_url ? 'CV cargado' : null,
             ],
             'entradas' => $entradas,
+        ]);
+    }
+
+    public function getPlan(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (! $centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        $planService = new PlanService();
+        $plan = $centro->plan ?? 'esencial';
+
+        return response()->json([
+            'plan'    => $plan,
+            'limites' => $planService->getLimitsCentro($plan),
+            'uso'     => $planService->getUsoCentro($centro),
+        ]);
+    }
+
+    public function updatePlan(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (! $centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        $data = $request->validate([
+            'plan' => ['required', 'in:esencial,plus,avanzado'],
+        ]);
+
+        $centro->update(['plan' => $data['plan']]);
+
+        $planService = new PlanService();
+
+        return response()->json([
+            'plan'    => $centro->plan,
+            'limites' => $planService->getLimitsCentro($centro->plan),
+            'uso'     => $planService->getUsoCentro($centro),
+        ]);
+    }
+
+    public function exportarSeguimiento(Request $request): JsonResponse
+    {
+        /** @var \App\Models\Usuario $usuario */
+        $usuario = $request->user();
+        $centro = $usuario->centro;
+
+        if (! $centro) {
+            return response()->json(['message' => 'No se ha encontrado el perfil de centro.'], 403);
+        }
+
+        $planService = new PlanService();
+        if (! $planService->canExportCsv($centro)) {
+            return response()->json(['message' => 'La exportación CSV requiere plan Plus o superior.'], 403);
+        }
+
+        $alumnos = Alumno::where('id_centro', $centro->id_centro)
+            ->with([
+                'usuario:id_usuario,nombre,apellidos,email',
+                'ciclo:id_ciclo,nombre',
+                'candidaturas.vacante.empresa:id_empresa,nombre',
+            ])
+            ->withCount('entradasDiario')
+            ->get();
+
+        $rows = [['Nombre', 'Email', 'Ciclo', 'Curso', 'Municipio', 'Disponibilidad', 'Entradas Diario', 'Empresa Asignada', 'Vacante']];
+
+        foreach ($alumnos as $alumno) {
+            $aceptada = $alumno->candidaturas->firstWhere('estado', 'Aceptada');
+            $rows[] = [
+                trim(($alumno->usuario?->nombre ?? '') . ' ' . ($alumno->usuario?->apellidos ?? '')),
+                $alumno->usuario?->email ?? '-',
+                $alumno->ciclo?->nombre ?? '-',
+                $alumno->curso ?? '-',
+                $alumno->municipio ?? '-',
+                $alumno->disponibilidad ?? '-',
+                $alumno->entradas_diario_count ?? 0,
+                $aceptada?->vacante?->empresa?->nombre ?? '-',
+                $aceptada?->vacante?->titulo ?? '-',
+            ];
+        }
+
+        $csv = implode("\n", array_map(fn($row) => implode(';', array_map(fn($cell) => '"' . str_replace('"', '""', $cell) . '"', $row)), $rows));
+
+        return response($csv, 200, [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="seguimiento_' . now()->format('Y-m-d') . '.csv"',
         ]);
     }
 }
