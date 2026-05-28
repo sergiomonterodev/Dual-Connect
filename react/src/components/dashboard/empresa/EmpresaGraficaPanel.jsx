@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Chart from 'chart.js/auto'
 
-function EmpresaGraficaPanel({ vacantes, plan }) {
+function EmpresaGraficaPanel({ vacantes, canAccessGrowthFeatures }) {
   const canvasRef = useRef(null)
   const navigate = useNavigate()
-  const puedeVer = plan === 'growth' || plan === 'pro'
+  const puedeVer = canAccessGrowthFeatures
 
   useEffect(() => {
     if (!canvasRef.current || vacantes.length === 0) return
@@ -50,7 +50,7 @@ function EmpresaGraficaPanel({ vacantes, plan }) {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => navigate('/planes')}
+                onClick={() => navigate('/planes?scope=empresa')}
               >
                 Ver planes
               </button>

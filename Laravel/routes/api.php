@@ -52,6 +52,7 @@ Route::middleware('auth:api')->group(function (): void {
 	Route::patch('/empresa/perfil', [EmpresaController::class, 'updatePerfil']);
 	Route::post('/empresa/vacantes', [EmpresaController::class, 'createVacante']);
 	Route::patch('/empresa/vacantes/{vacante}', [EmpresaController::class, 'updateVacante']);
+	Route::patch('/empresa/vacantes/{vacante}/cerrar', [EmpresaController::class, 'closeVacante']);
 	Route::delete('/empresa/vacantes/{vacante}', [EmpresaController::class, 'deleteVacante']);
 	Route::patch('/empresa/candidaturas/{candidatura}', [EmpresaController::class, 'updateCandidaturaEstado']);
 	Route::post('/empresa/candidaturas/{candidatura}/evaluacion', [EmpresaController::class, 'evaluarAlumno']);

@@ -71,10 +71,6 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
     }
   }
 
-  const exportarPDF = () => {
-    alert('Generando PDF del diario de prácticas...')
-  }
-
   const toggleExpand = (id) => {
     setExpandedId((current) => (current === id ? null : id))
   }
@@ -117,11 +113,6 @@ function AlumnoDiarioPanel({ loading, entradas, onCrearEntrada, onUpdateEntrada,
       <div className="role-panel__header">
         <h2>Diario de Prácticas</h2>
         <div className="alumno-diario__header-actions">
-          {entradas.length > 0 && (
-            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={exportarPDF}>
-              Exportar PDF
-            </button>
-          )}
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowCreateForm((prev) => !prev)}>
             {showCreateForm ? 'Cancelar' : 'Nueva entrada'}
           </button>

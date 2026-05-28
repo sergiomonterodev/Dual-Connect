@@ -30,6 +30,7 @@ function EmpresaClosedVacanciesPanel({
   const [evaluandoId, setEvaluandoId] = useState(null)
   const [evalForm, setEvalForm] = useState({ nota: '', comentario: '' })
   const [guardandoEval, setGuardandoEval] = useState(false)
+  const selectedVacancy = vacantes.find((vacancy) => vacancy.id === expandedManagedVacancyId) || null
 
   const vacantesPagina = vacantes.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
@@ -68,26 +69,67 @@ function EmpresaClosedVacanciesPanel({
         <>
         <div className="empresa-management-list">
           {vacantesPagina.map((vacancy) => (
-            <article key={vacancy.id} className="empresa-management-card">
+            <article
+              key={vacancy.id}
+              className="empresa-management-card"
+            >
               <header className="empresa-management-card__header">
-                <div>
-                  <h3>{vacancy.titulo}</h3>
-                  <p>{vacancy.ciclo} · {vacancy.municipio} · {vacancy.modalidad}</p>
+                <div className="d-flex align-items-center gap-2">
+                  {vacancy.empresa_logo_url ? (
+                    <img
+                      className="empresa-vacancy-card__icon"
+                      src={vacancy.empresa_logo_url}
+                      alt="Logo de la empresa"
+                    />
+                  ) : (
+                    <div className="empresa-vacancy-card__icon">▣</div>
+                  )}
+                  <div>
+                    <h3>{vacancy.titulo}</h3>
+                    <p>{vacancy.ciclo} · {vacancy.municipio} · {vacancy.modalidad}</p>
+                  </div>
                 </div>
+              </header>
+
+              <div className="empresa-management-card__actions">
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
                   onClick={() => onToggleManagedVacancy(vacancy.id)}
                 >
-                  {expandedManagedVacancyId === vacancy.id ? 'Ocultar candidatos' : 'Ver candidatos'}
+                  Ver candidatos
                 </button>
-              </header>
+              </div>
+            </article>
+          ))}
+        </div>
+        <Paginador
+          total={vacantes.length}
+          porPagina={POR_PAGINA}
+          paginaActual={pagina}
+          onChange={setPagina}
+        />
 
-              {expandedManagedVacancyId === vacancy.id && (!vacancy.inscritos?.length ? (
+        {selectedVacancy && (
+          <div className="empresa-modal-backdrop" onClick={() => onToggleManagedVacancy(selectedVacancy.id)}>
+            <div className="empresa-modal" style={{ maxWidth: '960px' }} onClick={(event) => event.stopPropagation()}>
+              <div className="empresa-modal__header">
+                <h2>Candidatos de {selectedVacancy.titulo}</h2>
+                <button
+                  type="button"
+                  className="empresa-modal__close"
+                  onClick={() => onToggleManagedVacancy(selectedVacancy.id)}
+                  aria-label="Cerrar"
+                >
+                  ×
+                </button>
+              </div>
+
+              {!selectedVacancy.inscritos?.length ? (
                 <p className="text-muted fst-italic py-2">Sin candidatos inscritos en esta vacante.</p>
               ) : (
                 <div className="empresa-management-applications">
-                  {vacancy.inscritos.map((inscrito) => (
+                  {selectedVacancy.inscritos.map((inscrito) => (
                     <article key={inscrito.id} className="empresa-management-application">
                       <div className="empresa-avatar empresa-avatar--application">{initialsFromName(inscrito.nombre)}</div>
                       <div>
@@ -201,16 +243,10 @@ function EmpresaClosedVacanciesPanel({
                     </article>
                   ))}
                 </div>
-              ))}
-            </article>
-          ))}
-        </div>
-        <Paginador
-          total={vacantes.length}
-          porPagina={POR_PAGINA}
-          paginaActual={pagina}
-          onChange={setPagina}
-        />
+              )}
+            </div>
+          </div>
+        )}
         </>
       )}
     </section>

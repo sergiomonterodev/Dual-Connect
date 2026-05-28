@@ -51,7 +51,7 @@ function CentroConveniosPanel({ loading, convenios, empresasDisponibles, onLoadE
           )}
           {!showForm && (
             limitAlcanzado ? (
-              <button type="button" className="btn btn-warning btn-sm" onClick={() => navigate('/planes')}>
+              <button type="button" className="btn btn-warning btn-sm" onClick={() => navigate('/planes?scope=centro')}>
                 Actualiza tu plan
               </button>
             ) : (

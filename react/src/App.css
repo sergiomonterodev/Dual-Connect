@@ -1936,6 +1936,25 @@
   transform: rotate(180deg);
 }
 
+.empresa-profile-trigger--icon-only {
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.alumno-topbar__user-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.alumno-topbar__profile-label {
+  color: #2e3e5f;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .empresa-profile-dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -2509,6 +2528,9 @@
   border-radius: 14px;
   background: #ffffff;
   padding: 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .empresa-management-card__header h3 {
@@ -2519,9 +2541,19 @@
 
 .empresa-management-card__header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 10px;
+}
+
+.empresa-management-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.empresa-management-card__actions .btn {
+  white-space: nowrap;
 }
 
 .empresa-management-card__header .empresa-cta {
@@ -2591,10 +2623,18 @@
   font-size: 12px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .empresa-management-card__header {
     align-items: stretch;
-    flex-direction: column;
+  }
+
+  .empresa-management-card__actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .empresa-management-card__actions .btn {
+    width: 100%;
   }
 
   .empresa-management-application {
@@ -3577,8 +3617,8 @@
 
 .landing-planes {
   max-width: 1000px;
-  margin: 0 auto 80px;
-  padding: 0 24px;
+  margin: 20px auto 96px;
+  padding: 12px 24px 8px;
   text-align: center;
 }
 
@@ -3592,7 +3632,42 @@
 .landing-planes > p {
   color: #64748b;
   font-size: 1.05rem;
-  margin-bottom: 32px;
+  margin-bottom: 40px;
+}
+
+.landing-planes .planes-tabs {
+  margin-bottom: 40px;
+}
+
+.landing-planes .planes-grid {
+  gap: 28px;
+}
+
+.landing-planes .planes-card {
+  padding: 30px 26px;
+}
+
+.landing-planes .planes-card__features {
+  margin: 0 0 28px;
+}
+
+@media (max-width: 700px) {
+  .landing-planes {
+    margin: 12px auto 72px;
+    padding: 8px 16px 4px;
+  }
+
+  .landing-planes > p {
+    margin-bottom: 30px;
+  }
+
+  .landing-planes .planes-tabs {
+    margin-bottom: 28px;
+  }
+
+  .landing-planes .planes-grid {
+    gap: 18px;
+  }
 }
 
 .landing-como-funciona h2 {
@@ -4047,6 +4122,14 @@
 [data-theme="dark"] .empresa-empty-state,
 [data-theme="dark"] .empresa-candidate-count {
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .alumno-topbar__profile-label {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .alumno-topbar__user-icon {
+  filter: brightness(0) invert(1);
 }
 
 [data-theme="dark"] .alumno-profile-inline-edit__btn {

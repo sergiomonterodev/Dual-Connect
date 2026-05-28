@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\Candidatura;
+use App\Models\Centro;
 use App\Models\Convenio;
 use App\Models\EntradaDiario;
 use App\Models\Empresa;
@@ -11,10 +12,22 @@ use App\Services\PlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class CentroController extends Controller
 {
+    private function resolveCentroPhotoPath(Centro $centro): ?string
+    {
+        if ($centro->foto_url) {
+            return $centro->foto_url;
+        }
+
+        $defaultPath = 'imagenes/centros/Centro' . str_pad((string) $centro->id_centro, 2, '0', STR_PAD_LEFT) . '.png';
+
+        return Storage::disk('public')->exists($defaultPath) ? $defaultPath : null;
+    }
+
     private function publicStorageUrl(Request $request, ?string $path): ?string
     {
         if (! $path) {
@@ -34,7 +47,12 @@ class CentroController extends Controller
             $normalizedPath = '/storage/' . ltrim($normalizedPath, '/');
         }
 
-        return rtrim($request->getSchemeAndHttpHost(), '/') . $normalizedPath;
+        $baseUrl = rtrim((string) config('app.url', ''), '/');
+        if ($baseUrl === '') {
+            $baseUrl = rtrim($request->getSchemeAndHttpHost(), '/');
+        }
+
+        return $baseUrl . $normalizedPath;
     }
 
     public function dashboard(Request $request): JsonResponse
@@ -90,7 +108,7 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
-                'foto_url' => $this->publicStorageUrl($request, $centro->foto_url),
+                'foto_url' => $this->publicStorageUrl($request, $this->resolveCentroPhotoPath($centro)),
             ],
             'resumen' => [
                 'nombre' => $centro->nombre,
@@ -157,7 +175,7 @@ class CentroController extends Controller
                 'direccion' => $centro->direccion,
                 'telefono' => $centro->telefono,
                 'email' => $centro->email,
-                'foto_url' => $this->publicStorageUrl($request, $centro->foto_url),
+                'foto_url' => $this->publicStorageUrl($request, $this->resolveCentroPhotoPath($centro)),
             ],
         ]);
     }

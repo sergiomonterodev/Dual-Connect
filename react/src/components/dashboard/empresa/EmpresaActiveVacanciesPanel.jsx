@@ -12,6 +12,7 @@ function EmpresaActiveVacanciesPanel({
   editingVacancyId,
   onEditVacancy,
   onDeleteVacancy,
+  onCloseVacancy,
   onShowClosed,
   formatDate,
 }) {
@@ -19,6 +20,13 @@ function EmpresaActiveVacanciesPanel({
     <section className="empresa-panel">
       <div className="empresa-panel__header">
         <h2>Vacantes Activas</h2>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-sm"
+          onClick={onShowClosed}
+        >
+          Ver vacantes cerradas
+        </button>
       </div>
 
       <div className="empresa-card-grid empresa-card-grid--vacancies">
@@ -29,7 +37,15 @@ function EmpresaActiveVacanciesPanel({
         ) : vacantes.map((vacancy) => (
           <article key={vacancy.id} className="empresa-vacancy-card">
             <div className="empresa-vacancy-card__top">
-              <div className="empresa-vacancy-card__icon">▣</div>
+              {vacancy.empresa_logo_url ? (
+                <img
+                  className="empresa-vacancy-card__icon"
+                  src={vacancy.empresa_logo_url}
+                  alt="Logo de la empresa"
+                />
+              ) : (
+                <div className="empresa-vacancy-card__icon">▣</div>
+              )}
               <div>
                 <h3>{vacancy.titulo}</h3>
                 <p>{vacancy.municipio} · {vacancy.modalidad}</p>
@@ -52,6 +68,13 @@ function EmpresaActiveVacanciesPanel({
               <div className="d-flex gap-2">
                 <button
                   type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => onCloseVacancy(vacancy.id)}
+                >
+                  Cerrar vacante
+                </button>
+                <button
+                  type="button"
                   className="btn btn-primary btn-sm"
                   onClick={() => onEditVacancy(vacancy)}
                 >
@@ -70,13 +93,6 @@ function EmpresaActiveVacanciesPanel({
         ))}
       </div>
 
-      <button
-        type="button"
-        className="btn btn-link p-0 mt-3"
-        onClick={onShowClosed}
-      >
-        Ver vacantes cerradas
-      </button>
     </section>
   )
 }
