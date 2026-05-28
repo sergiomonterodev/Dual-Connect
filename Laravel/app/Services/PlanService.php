@@ -23,6 +23,17 @@ class PlanService
         'avanzado' => ['alumnos' => null, 'convenios' => null, 'exportacion_csv' => true, 'historial_extendido' => true],
     ];
 
+    private function isVacanteActiva(Vacante $vacante): bool
+    {
+        $hoy = Carbon::now()->startOfDay();
+        $fechaPublicacion = $vacante->fecha_publicacion instanceof Carbon
+            ? $vacante->fecha_publicacion->copy()
+            : Carbon::parse($vacante->fecha_publicacion);
+
+        return strtolower((string) $vacante->estado) !== 'cerrada'
+            && $hoy->lessThan($fechaPublicacion->copy()->addDays(30)->startOfDay());
+    }
+
     public function getLimitsEmpresa(string $plan): array
     {
         return self::LIMITES_EMPRESA[$plan] ?? self::LIMITES_EMPRESA['start'];
@@ -35,10 +46,9 @@ class PlanService
 
     public function getUsoEmpresa(Empresa $empresa): array
     {
-        $hoy = Carbon::now()->startOfDay();
         $activas = Vacante::where('id_empresa', $empresa->id_empresa)
             ->get()
-            ->filter(fn($v) => $hoy->lessThan(Carbon::parse($v->fecha_publicacion)->addDays(30)->startOfDay()))
+            ->filter(fn($v) => $this->isVacanteActiva($v))
             ->count();
 
         $inicio = Carbon::now()->startOfMonth();

@@ -1,164 +1,280 @@
-import { useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import api from '../../../services/api'
+import lapizIcon from '../../../assets/lapiz.png'
 
 function initialsFromName(name) {
-  if (!name) return 'EM'
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((chunk) => chunk[0]?.toUpperCase() || '').join('')
+  if (!name) {
+    return 'EM'
+  }
+
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() || '')
+    .join('')
 }
 
-function EmpresaPerfilPanel({ perfil, onUpdatePerfil }) {
-  const [isEditing, setIsEditing] = useState(false)
-  const [formData, setFormData] = useState({
-    nombre: '',
-    sector: '',
-    municipio: '',
-    direccion: '',
-    telefono: '',
-    email: '',
-  })
+function normalizeFormData(perfil) {
+  return {
+    nombre: perfil?.nombre || '',
+    sector: perfil?.sector || '',
+    municipio: perfil?.municipio || '',
+    direccion: perfil?.direccion || '',
+    telefono: perfil?.telefono || '',
+    email: perfil?.email || '',
+  }
+}
+
+function EmpresaPerfilPanel({ perfil, onUpdatePerfil }, ref) {
+  const panelRef = useRef(null)
+  const [formData, setFormData] = useState(normalizeFormData(perfil))
+  const [editingFields, setEditingFields] = useState({})
   const [saving, setSaving] = useState(false)
-  const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || null)
+  const [fotoUrl, setFotoUrl] = useState(perfil?.foto_url || perfil?.logo_url || null)
+  const [pendingFotoFile, setPendingFotoFile] = useState(null)
+  const [pendingFotoPreviewUrl, setPendingFotoPreviewUrl] = useState(null)
 
-  const handleFotoChange = async (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-    const formData = new FormData()
-    formData.append('foto', file)
-    try {
-      const res = await api.post('/empresa/perfil/foto', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
-      setFotoUrl(res.data.foto_url)
-    } catch {}
-    e.target.value = ''
-  }
+  useEffect(() => {
+    return () => {
+      if (pendingFotoPreviewUrl) {
+        URL.revokeObjectURL(pendingFotoPreviewUrl)
+      }
+    }
+  }, [pendingFotoPreviewUrl])
 
-  const startEditing = () => {
-    setFormData({
-      nombre: perfil?.nombre || '',
-      sector: perfil?.sector || '',
-      municipio: perfil?.municipio || '',
-      direccion: perfil?.direccion || '',
-      telefono: perfil?.telefono || '',
-      email: perfil?.email || '',
-    })
-    setIsEditing(true)
-  }
+  useEffect(() => {
+    const nextFotoUrl = perfil?.foto_url || perfil?.logo_url || null
+    setFotoUrl(nextFotoUrl)
+    setPendingFotoFile(null)
+    setPendingFotoPreviewUrl(null)
+    setFormData(normalizeFormData(perfil))
+    setEditingFields({})
+  }, [perfil])
+
+  useEffect(() => {
+    const handleOutsidePointerDown = (event) => {
+      const hasOpenInlineField = Object.values(editingFields).some(Boolean)
+
+      if (!hasOpenInlineField) {
+        return
+      }
+
+      const clickInsideEditingField = event.target.closest('.role-profile-item--editing')
+      if (!clickInsideEditingField) {
+        setEditingFields({})
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsidePointerDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsidePointerDown)
+    }
+  }, [editingFields])
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((current) => ({ ...current, [name]: value }))
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const handleFotoChange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    if (pendingFotoPreviewUrl) {
+      URL.revokeObjectURL(pendingFotoPreviewUrl)
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    setPendingFotoFile(file)
+    setPendingFotoPreviewUrl(previewUrl)
+    setFotoUrl(previewUrl)
+
+    e.target.value = ''
+  }
+
+  const enableFieldEdit = (fieldName) => {
+    setEditingFields((current) => ({ ...current, [fieldName]: true }))
+  }
+
+  const disableFieldEdit = (fieldName) => {
+    setEditingFields((current) => ({ ...current, [fieldName]: false }))
+  }
+
+  const isFieldEditing = (fieldName) => Boolean(editingFields[fieldName])
+
+  const handleSaveAllChanges = async () => {
+    if (!hasProfileChanges && !hasPendingFotoChange) {
+      return true
+    }
+
     try {
       setSaving(true)
-      await onUpdatePerfil(formData)
-      setIsEditing(false)
+
+      if (hasProfileChanges) {
+        await onUpdatePerfil(formData)
+      }
+
+      if (hasPendingFotoChange) {
+        const uploadData = new FormData()
+        uploadData.append('foto', pendingFotoFile)
+
+        const res = await api.post('/empresa/perfil/foto', uploadData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        })
+
+        if (pendingFotoPreviewUrl) {
+          URL.revokeObjectURL(pendingFotoPreviewUrl)
+        }
+
+        setFotoUrl(res.data.foto_url)
+        setPendingFotoFile(null)
+        setPendingFotoPreviewUrl(null)
+      }
+
+      setEditingFields({})
+      return true
+    } catch {
+      return false
     } finally {
       setSaving(false)
     }
   }
 
+  const baseFormData = useMemo(() => normalizeFormData(perfil), [perfil])
+  const hasProfileChanges = useMemo(
+    () => Object.keys(baseFormData).some((key) => formData[key] !== baseFormData[key]),
+    [formData, baseFormData],
+  )
+  const hasPendingFotoChange = Boolean(pendingFotoFile)
+  const hasUnsavedChanges = hasProfileChanges || hasPendingFotoChange
+
+  useImperativeHandle(ref, () => ({
+    hasUnsavedChanges: () => hasUnsavedChanges,
+    isSaving: () => saving,
+    saveChanges: handleSaveAllChanges,
+  }), [hasUnsavedChanges, saving, handleSaveAllChanges])
+
   return (
-    <section className="role-panel">
-      <div className="role-panel__header">
-        <h2>Perfil de Empresa</h2>
-        {!isEditing && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={startEditing}>
-            Editar perfil
-          </button>
-        )}
-      </div>
-
-      {!isEditing ? (
-        <>
-          <article className="empresa-profile-card">
-            {perfil?.logo_url ? (
-              <img
-                className="empresa-profile-card__logo"
-                src={perfil.logo_url}
-                alt={`Logo de ${perfil?.nombre || 'empresa'}`}
-              />
-            ) : (
-              <div className="empresa-profile-card__logo empresa-profile-card__logo--placeholder" aria-hidden="true">
-                {initialsFromName(perfil?.nombre)}
-              </div>
-            )}
-            <div className="empresa-profile-card__body">
-              <span className="empresa-profile-card__eyebrow">Perfil de empresa</span>
-              <h3>{perfil?.nombre || '-'}</h3>
-              <p>{perfil?.sector || '-'} · {perfil?.municipio || '-'}</p>
-            </div>
-          </article>
-
-          <div className="role-panel__avatar-section">
+    <section className="role-panel" ref={panelRef}>
+      <article className="alumno-profile-card">
+        <label className="alumno-profile-photo-edit" aria-label={fotoUrl ? 'Cambiar foto de perfil' : 'Subir foto de perfil'}>
+          <span className="alumno-profile-photo-edit__media">
             {fotoUrl ? (
               <img src={fotoUrl} alt="Foto de perfil" className="role-panel__avatar-img" />
             ) : (
-              <div className="role-panel__avatar-placeholder">{initialsFromName(perfil?.nombre)}</div>
+              <div className="role-panel__avatar-placeholder">{initialsFromName(formData.nombre || perfil?.nombre)}</div>
             )}
-            <label className="btn btn-outline-secondary btn-sm">
-              {fotoUrl ? 'Cambiar foto' : 'Subir foto de perfil'}
-              <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
-            </label>
-          </div>
+            <span className="alumno-profile-photo-edit__hover" aria-hidden="true" />
+          </span>
+          <span className="alumno-profile-photo-edit__badge" aria-hidden="true" />
+          <span className="alumno-profile-photo-edit__center-icon" aria-hidden="true">
+            <img src={lapizIcon} alt="" className="alumno-profile-photo-edit__center-icon-image" />
+          </span>
+          <input type="file" accept=".jpg,.jpeg,.png,.webp" style={{ display: 'none' }} onChange={handleFotoChange} />
+        </label>
 
-          <div className="role-profile-grid role-profile-grid--empresa">
-            <article className="role-profile-item"><span>Nombre</span><strong>{perfil?.nombre || '-'}</strong></article>
-            <article className="role-profile-item"><span>CIF</span><strong>{perfil?.cif || '-'}</strong></article>
-            <article className="role-profile-item"><span>Sector</span><strong>{perfil?.sector || '-'}</strong></article>
-            <article className="role-profile-item"><span>Municipio</span><strong>{perfil?.municipio || '-'}</strong></article>
-            <article className="role-profile-item"><span>Dirección</span><strong>{perfil?.direccion || '-'}</strong></article>
-            <article className="role-profile-item"><span>Teléfono</span><strong>{perfil?.telefono || '-'}</strong></article>
-            <article className="role-profile-item"><span>Email</span><strong>{perfil?.email || '-'}</strong></article>
-          </div>
-        </>
-      ) : (
-        <form className="empresa-vacancy-form" onSubmit={handleSubmit}>
-          <div className="empresa-vacancy-form__row">
-            <label>
-              Nombre
-              <input name="nombre" type="text" className="form-control form-control-sm" value={formData.nombre} onChange={handleChange} required />
-            </label>
-            <label>
-              Sector
-              <input name="sector" type="text" className="form-control form-control-sm" value={formData.sector} onChange={handleChange} required />
-            </label>
-          </div>
-          <div className="empresa-vacancy-form__row">
-            <label>
-              Municipio
-              <input name="municipio" type="text" className="form-control form-control-sm" value={formData.municipio} onChange={handleChange} required />
-            </label>
-            <label>
-              Dirección
-              <input name="direccion" type="text" className="form-control form-control-sm" value={formData.direccion} onChange={handleChange} required />
-            </label>
-          </div>
-          <div className="empresa-vacancy-form__row">
-            <label>
-              Teléfono
-              <input name="telefono" type="tel" className="form-control form-control-sm" value={formData.telefono} onChange={handleChange} required pattern="[0-9]{9}" title="9 dígitos" />
-            </label>
-            <label>
-              Email de contacto
-              <input name="email" type="email" className="form-control form-control-sm" value={formData.email} onChange={handleChange} required />
-            </label>
-          </div>
-          <div className="role-panel__form-actions">
-            <button type="submit" className="btn btn-success btn-sm" disabled={saving}>
-              {saving ? 'Guardando...' : 'Guardar cambios'}
-            </button>
-            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setIsEditing(false)} disabled={saving}>
-              Cancelar
-            </button>
-          </div>
-        </form>
-      )}
+        <div className="alumno-profile-card__body">
+          <span className="alumno-profile-card__eyebrow">Perfil de empresa</span>
+          <h3>{formData.nombre || perfil?.nombre || 'Empresa sin nombre'}</h3>
+          <p>{formData.sector || perfil?.sector || '-'} · {formData.municipio || perfil?.municipio || '-'}</p>
+        </div>
+      </article>
+
+      <form className="empresa-vacancy-form" onSubmit={(e) => { e.preventDefault(); handleSaveAllChanges() }}>
+        <div className="role-profile-grid role-profile-grid--empresa">
+          <article className="role-profile-item">
+            <span>CIF</span>
+            <strong>{perfil?.cif || '-'}</strong>
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('nombre') ? 'role-profile-item--editing' : ''}`}>
+            <span>Nombre</span>
+            {isFieldEditing('nombre') ? (
+              <input name="nombre" type="text" className="form-control form-control-sm" value={formData.nombre} onChange={handleChange} onBlur={() => disableFieldEdit('nombre')} required />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.nombre || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('nombre')} disabled={saving} aria-label="Editar nombre">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('sector') ? 'role-profile-item--editing' : ''}`}>
+            <span>Sector</span>
+            {isFieldEditing('sector') ? (
+              <input name="sector" type="text" className="form-control form-control-sm" value={formData.sector} onChange={handleChange} onBlur={() => disableFieldEdit('sector')} required />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.sector || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('sector')} disabled={saving} aria-label="Editar sector">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('municipio') ? 'role-profile-item--editing' : ''}`}>
+            <span>Municipio</span>
+            {isFieldEditing('municipio') ? (
+              <input name="municipio" type="text" className="form-control form-control-sm" value={formData.municipio} onChange={handleChange} onBlur={() => disableFieldEdit('municipio')} required />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.municipio || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('municipio')} disabled={saving} aria-label="Editar municipio">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('direccion') ? 'role-profile-item--editing' : ''}`}>
+            <span>Dirección</span>
+            {isFieldEditing('direccion') ? (
+              <input name="direccion" type="text" className="form-control form-control-sm" value={formData.direccion} onChange={handleChange} onBlur={() => disableFieldEdit('direccion')} required />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.direccion || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('direccion')} disabled={saving} aria-label="Editar dirección">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('telefono') ? 'role-profile-item--editing' : ''}`}>
+            <span>Teléfono</span>
+            {isFieldEditing('telefono') ? (
+              <input name="telefono" type="tel" className="form-control form-control-sm" value={formData.telefono} onChange={handleChange} onBlur={() => disableFieldEdit('telefono')} required pattern="[0-9]{9}" title="9 dígitos" />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.telefono || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('telefono')} disabled={saving} aria-label="Editar teléfono">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+          <article className={`role-profile-item role-profile-item--inline-edit ${isFieldEditing('email') ? 'role-profile-item--editing' : ''}`}>
+            <span>Email</span>
+            {isFieldEditing('email') ? (
+              <input name="email" type="email" className="form-control form-control-sm" value={formData.email} onChange={handleChange} onBlur={() => disableFieldEdit('email')} required />
+            ) : (
+              <div className="alumno-profile-inline-edit">
+                <strong>{formData.email || '-'}</strong>
+                <button type="button" className="alumno-profile-inline-edit__btn" onClick={() => enableFieldEdit('email')} disabled={saving} aria-label="Editar email">
+                  <img src={lapizIcon} alt="" className="alumno-profile-inline-edit__icon" />
+                </button>
+              </div>
+            )}
+          </article>
+        </div>
+
+        <div className="role-panel__form-actions">
+          <button type="submit" className="btn btn-success btn-sm" disabled={saving || (!hasProfileChanges && !hasPendingFotoChange)}>
+            {saving ? 'Guardando...' : 'Guardar cambios'}
+          </button>
+        </div>
+      </form>
     </section>
   )
 }
 
-export default EmpresaPerfilPanel
+export default forwardRef(EmpresaPerfilPanel)
