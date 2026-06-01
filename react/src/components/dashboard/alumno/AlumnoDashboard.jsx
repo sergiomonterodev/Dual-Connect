@@ -4,6 +4,7 @@ import AlumnoTopbar from './AlumnoTopbar'
 import AlumnoPerfilPanel from './AlumnoPerfilPanel'
 import AlumnoCandidaturasPanel from './AlumnoCandidaturasPanel'
 import AlumnoVacantesPanel from './AlumnoVacantesPanel'
+import AlumnoDescubrirMapaPanel from './AlumnoDescubrirMapaPanel'
 import AlumnoDiarioPanel from './AlumnoDiarioPanel'
 import AlumnoNotificacionesPanel from './AlumnoNotificacionesPanel'
 import AlumnoGuardadasPanel from './AlumnoGuardadasPanel'
@@ -28,7 +29,7 @@ function yesNo(value) {
 
 function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidaturas, vacantes, vacantesGuardadas, entradas, notificacionesNoLeidas, onLogout, onApplyToVacancy, applyingVacancyId, onToggleGuardar, onUpdatePerfil, onFotoUpdated, onUploadCv, onRemoveCv, onCrearEntrada, onUpdateEntrada, onDeleteEntrada, onMarcarLeidas }) {
   const [expandedVacancyId, setExpandedVacancyId] = useState(null)
-  const [activeTab, setActiveTab] = useState('vacantes')
+  const [activeTab, setActiveTab] = useState('descubrir')
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
   const profilePanelRef = useRef(null)
@@ -106,7 +107,7 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                 />
               )}
 
-              {activeTab === 'vacantes' && (
+              {activeTab === 'inicio' && (
                 <AlumnoVacantesPanel
                   loading={loading}
                   vacantes={vacantes}
@@ -117,6 +118,13 @@ function AlumnoDashboard({ userName, greeting, loading, error, perfil, candidatu
                   onToggleGuardar={onToggleGuardar}
                   formatDate={formatDate}
                   yesNo={yesNo}
+                />
+              )}
+
+              {activeTab === 'descubrir' && (
+                <AlumnoDescubrirMapaPanel
+                  loading={loading}
+                  vacantes={vacantes}
                 />
               )}
 

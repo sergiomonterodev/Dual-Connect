@@ -4,14 +4,17 @@ import { getTheme, toggleTheme } from '../../services/theme'
 import logoSrc from '../../assets/logo.jpg'
 import iconInicio from '../../assets/casa.png'
 import iconVacantes from '../../assets/vacante-de-trabajo.png'
+import iconDescubrir from '../../assets/icono-descubrir.png'
+import iconGuardadas from '../../assets/icono-guardadas.png'
 import iconPerfil from '../../assets/perfil.png'
 import iconNotificaciones from '../../assets/notificacion.png'
 import iconAjustes from '../../assets/ajustes.png'
 
 const NAV_ITEMS = [
-  { label: 'Inicio',             icon: iconInicio,         tab: 'vacantes'       },
+  { label: 'Inicio',             icon: iconInicio,         tab: 'inicio'         },
+  { label: 'Descubrir',          icon: iconDescubrir,      tab: 'descubrir'      },
   { label: 'Mis Candidaturas',   icon: iconVacantes,       tab: 'candidaturas'   },
-  { label: 'Vacantes Guardadas', icon: iconVacantes,       tab: 'guardadas'      },
+  { label: 'Vacantes Guardadas', icon: iconGuardadas,      tab: 'guardadas'      },
   { label: 'Diario',             icon: iconPerfil,         tab: 'diario'         },
   { label: 'Notificaciones',     icon: iconNotificaciones, tab: 'notificaciones' },
   { label: 'Ajustes',            icon: iconAjustes,        tab: null             },
